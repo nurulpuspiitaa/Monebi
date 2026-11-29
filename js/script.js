@@ -267,19 +267,27 @@ function addTransaction(type){
 
 
   function render(){ensureCategoryLists();fillGoalOptions();updateSummary();renderHistory();renderCharts();renderGoals();}
-  function switchSlide(slide){
-    currentSlide=slide;
-    const slider=byId("transactionSlider");
-    if(slider){const target=byId(slide==="expense"?"expenseSlide":"incomeSlide");if(target)target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});}
-    $$(".transaction-switch button,[data-slide]").forEach(b=>b.classList.toggle("active",b.dataset.slide===slide));
-  }
+
+function switchSlide(slide){
+  currentSlide = slide;
+  const expense = byId("expenseSlide");
+  const income = byId("incomeSlide");
+  if(expense) expense.classList.toggle("active", slide === "expense");
+  if(income) income.classList.toggle("active", slide === "income");
+  $$(".transaction-tab").forEach(button => {
+    const isActive = button.dataset.slide === slide;
+    button.classList.toggle("active", isActive);
+  });
+}
 
 
-  function initSwipe(){
-    const slider=byId("transactionSlider");if(!slider)return;
-    slider.addEventListener("scroll",()=>{const e=byId("expenseSlide"),i=byId("incomeSlide");if(!e||!i)return;currentSlide=slider.scrollLeft>=i.offsetLeft-e.offsetLeft?"income":"expense";$$("[data-slide]").forEach(b=>b.classList.toggle("active",b.dataset.slide===currentSlide));},{passive:true});
-    $$("[data-slide]").forEach(b=>b.addEventListener("click",()=>switchSlide(b.dataset.slide)));
-  }
+function initSwipe(){
+  $$(".transaction-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      switchSlide(button.dataset.slide);
+    });
+  });
+}
 
 
 function openCategoryModal(type){
