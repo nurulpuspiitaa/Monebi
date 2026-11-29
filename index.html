@@ -79,9 +79,28 @@
           </section>
         </div>
 
-        <aside class="dashboard-side">
-          <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">SPENDING BREAKDOWN</p><h2>Expenses by Category</h2></div></div><div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
-          <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h2>Income vs Expenses</h2></div></div><div class="chart-wrap"><canvas id="incomeExpenseChart" role="img" aria-label="Income compared with expenses"></canvas><p class="chart-empty" id="incomeExpenseChartEmpty">Your financial comparison will appear here.</p></div></section>
+<aside class="dashboard-side">
+
+<section class="panel chart-panel"><div class="section-heading">
+<div><p class="eyebrow">SPENDING BREAKDOWN</p>
+<h2>Expenses by Category</h2>
+</div>
+</div>
+<div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
+
+<section class="panel chart-panel"><div class="section-heading">
+<div><p class="eyebrow">FINANCIAL OVERVIEW</p>
+<h2>Income vs Expenses</h2>
+</div>
+</div>
+
+<div class="chart-wrap">
+<canvas id="incomeExpenseChart" role="img" aria-label="Income compared with expenses">
+</canvas>
+<p class="chart-empty" id="incomeExpenseChartEmpty">Your financial comparison will appear here.</p>
+</div>
+</section>
+
           <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">ANALYTICS</p><h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
         </aside>
       </div>
