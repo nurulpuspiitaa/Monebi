@@ -52,6 +52,19 @@
                   <div class="field amount-field"><label for="expenseAmount">Amount (IDR)</label><input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="expenseAmountError"></small></div>
                   <div class="field"><label for="expenseCategory">Category</label><div class="category-select-wrapper"><select id="expenseCategory" name="category" required><option value="">Choose category</option></select><button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button></div><small class="error-message" id="expenseCategoryError"></small></div>
 
+<div class="field">
+  <label for="expensePaymentMethod">Payment Method</label>
+  <select id="expensePaymentMethod" name="paymentMethod" required>
+    <option value="">Choose payment method</option>
+    <option value="Cash">Cash</option>
+    <option value="Bank Transfer">Bank Transfer</option>
+    <option value="Debit Card">Debit Card</option>
+    <option value="Credit Card">Credit Card</option>
+    <option value="E-Wallet">E-Wallet</option>
+    <option value="QRIS">QRIS</option>
+  </select>
+</div>
+
                   <div class="field saving-goal-field" id="savingGoalField" hidden><label for="savingGoal">Link to Goal (optional)</label><select id="savingGoal" name="goalId"><option value="">General saving</option></select><p class="helper-text">Linked contributions will update your goal progress.</p></div>
                   <div class="field"><label for="expenseName">Transaction name (optional)</label><input id="expenseName" name="itemName" type="text" maxlength="60" placeholder="e.g. Lunch, groceries"></div>
                   <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" name="transactionDate" type="date" required><small class="error-message" id="expenseDateError"></small></div>
