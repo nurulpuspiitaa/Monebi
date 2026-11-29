@@ -50,10 +50,23 @@
 <div class="transaction-slider" id="transactionSlider">
 
           <section class="transaction-slide active" id="expenseSlide">
-            <form id="expenseForm" novalidate>
-              <div class="field amount-field"><label for="expenseAmount">Amount (IDR)</label><input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="expenseAmountError"></small></div>
-              <div class="field"><label for="expenseCategory">Category</label><div class="category-select-wrapper"><select id="expenseCategory" name="category" required><option value="">Choose category</option><option value="Food & Drinks">Food & Drinks</option><option value="Transportation">Transportation</option><option value="Shopping">Shopping</option><option value="Bills">Bills</option><option value="Health">Health</option><option value="Entertainment">Entertainment</option><option value="Saving">Saving</option></select><button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button></div><small class="error-message" id="expenseCategoryError"></small></div>
-              <div class="field saving-goal-field" id="savingGoalField" hidden><label for="savingGoal">Link to Goal (optional)</label><select id="savingGoal" name="goalId"><option value="">General saving</option></select><p class="helper-text">Linked contributions will update your goal progress.</p></div>
+ 
+<form id="expenseForm" novalidate>
+<div class="field amount-field">
+<label for="expenseAmount">Amount (IDR)</label>
+<input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required>
+<small class="error-message" id="expenseAmountError"></small>
+</div>
+
+<div class="field">
+<label for="expenseCategory">Category</label><div class="category-select-wrapper">
+<select id="expenseCategory" name="category" required>
+<button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button>
+</div>
+<small class="error-message" id="expenseCategoryError"></small>
+</div>
+
+<div class="field saving-goal-field" id="savingGoalField" hidden><label for="savingGoal">Link to Goal (optional)</label><select id="savingGoal" name="goalId"><option value="">General saving</option></select><p class="helper-text">Linked contributions will update your goal progress.</p></div>
               <div class="field"><label for="expenseName">Transaction name (optional)</label><input id="expenseName" name="itemName" type="text" maxlength="60" placeholder="e.g. Lunch, groceries"></div>
               <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" name="transactionDate" type="date" required><small class="error-message" id="expenseDateError"></small></div>
               <div class="field"><label for="expenseNotes">Notes (optional)</label><textarea id="expenseNotes" name="notes" rows="2" maxlength="250" placeholder="Add a note..."></textarea></div>
@@ -61,11 +74,25 @@
             </form>
           </section>
 
-          <section class="transaction-slide" id="incomeSlide">
-            <form id="incomeForm" novalidate>
-              <div class="field amount-field"><label for="incomeAmount">Amount (IDR)</label><input id="incomeAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="incomeAmountError"></small></div>
-              <div class="field"><label for="incomeCategory">Category</label><div class="category-select-wrapper"><select id="incomeCategory" name="category" required><option value="">Choose category</option><option value="Salary">Salary</option><option value="Business">Business</option><option value="Freelance">Freelance</option><option value="Gift">Gift</option><option value="Other Income">Other Income</option></select><button type="button" class="add-category-trigger" data-category-type="income">+ Add Category</button></div><small class="error-message" id="incomeCategoryError"></small></div>
-              <div class="field"><label for="incomeName">Transaction name (optional)</label><input id="incomeName" name="itemName" type="text" maxlength="60" placeholder="e.g. Salary, freelance"></div>
+<section class="transaction-slide" id="incomeSlide">
+   <form id="incomeForm" novalidate>
+<div class="field amount-field">
+   <label for="incomeAmount">Amount (IDR)</label>
+     <input id="incomeAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required>
+     <small class="error-message" id="incomeAmountError"></small>
+     </div>
+
+<div class="field"><label for="incomeCategory">Category</label>
+<div class="category-select-wrapper">
+   <select id="incomeCategory" name="category" required>
+      <option value="">Choose category</option>
+   </select>
+   <button type="button" class="add-category-trigger" data-category-type="income">+ Add Category</button>
+</div>
+<small class="error-message" id="incomeCategoryError"></small>
+</div>
+
+<div class="field"><label for="incomeName">Transaction name (optional)</label><input id="incomeName" name="itemName" type="text" maxlength="60" placeholder="e.g. Salary, freelance"></div>
               <div class="field"><label for="incomeDate">Date</label><input id="incomeDate" name="transactionDate" type="date" required><small class="error-message" id="incomeDateError"></small></div>
               <div class="field"><label for="incomeNotes">Notes (optional)</label><textarea id="incomeNotes" name="notes" rows="2" maxlength="250" placeholder="Add a note..."></textarea></div>
               <button class="primary-button income-submit" type="submit">Save Income</button><p class="form-feedback" id="incomeFeedback" role="status" aria-live="polite"></p>
