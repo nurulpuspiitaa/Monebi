@@ -404,3 +404,27 @@ textarea { resize:vertical; min-height:60px; }
   height: 180px !important;
 }
 
+/* Payment Method */
+#expensePaymentMethod {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  background: #fff;
+  color: #273248;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+#expensePaymentMethod:focus {
+  outline: none;
+  border-color: #8DA5EE;
+  box-shadow: 0 0 0 3px rgba(141, 165, 238, .15);
+}
+
+#expensePaymentMethod:hover {
+  border-color: #c5d0f3;
+}
+
