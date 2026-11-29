@@ -39,11 +39,18 @@ const defaultCategories = {
     } catch(e){}
     return {transactions:[],categories:{expense:[...defaultCategories.expense],income:[...defaultCategories.income]},goals:[]};
   }
+
+
   function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
   function uid(){ return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+
   function money(n){ return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0); }
+
   function dateString(d){ return new Date(d).toISOString().slice(0,10); }
+
   function today(){ return dateString(new Date()); }
+
   function byId(id){ return document.getElementById(id); }
 
   function ensureCategoryLists(){
@@ -64,7 +71,6 @@ const defaultCategories = {
         `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
       );
     });
-
     if([...select.options].some(option=>option.value===current)){
       select.value=current;
     }
@@ -85,24 +91,44 @@ const defaultCategories = {
 }
 
   function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+
+
   function fillGoalOptions(){
-    const sel=byId("expenseGoal"); if(!sel)return;
-    const current=sel.value; sel.innerHTML='<option value="">No goal</option>';
-    data.goals.forEach(g=>sel.insertAdjacentHTML("beforeend",`<option value="${escapeHTML(g.id)}">${escapeHTML(g.name)}</option>`));
-    if([...sel.options].some(o=>o.value===current))sel.value=current;
+  const sel=byId("savingGoal");
+  if(!sel)return;
+
+  const current=sel.value;
+  sel.innerHTML='<option value="">General saving</option>';
+
+  data.goals.forEach(g=>{
+    sel.insertAdjacentHTML(
+      "beforeend",
+      `<option value="${escapeHTML(g.id)}">${escapeHTML(g.name)}</option>`
+    );
+  });
+
+  if([...sel.options].some(o=>o.value===current)){
+    sel.value=current;
   }
+}
+
+
   function totals(){
     const incomes=data.transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
     const expenses=data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving").reduce((s,t)=>s+t.amount,0);
     const savings=data.transactions.filter(t=>t.type==="expense"&&t.category==="Saving").reduce((s,t)=>s+t.amount,0);
     return {incomes,expenses,savings,balance:incomes-expenses-savings};
   }
+
+
   function setText(selector,value){const el=$(selector);if(el)el.textContent=value;}
   function updateSummary(){
     const t=totals();
     setText("#availableBalance",money(t.balance));setText("#totalIncome",money(t.incomes));setText("#totalExpenses",money(t.expenses));
     setText("[data-summary='balance']",money(t.balance));setText("[data-summary='income']",money(t.incomes));setText("[data-summary='expenses']",money(t.expenses));
   }
+
+
   function addTransaction(type){
     const form=byId(type==="expense"?"expenseForm":"incomeForm"); if(!form)return;
     const amountInput=form.querySelector('[name="amount"],#'+(type==="expense"?"expenseAmount":"incomeAmount"));
@@ -117,6 +143,8 @@ const defaultCategories = {
     data.transactions.push(transaction);persist();form.reset();if(dateInput)dateInput.value=today();
     render();switchSlide(type==="expense"?"expense":"income");
   }
+
+
   function renderHistory(){
     const list=byId("transactionList")||byId("historyList")||$(".transaction-list");if(!list)return;
     const q=(byId("historySearch")?.value||"").toLowerCase();
@@ -132,6 +160,8 @@ const defaultCategories = {
       <button class="delete-transaction" data-delete="${escapeHTML(t.id)}" aria-label="Delete transaction">×</button></div>
     </article>`).join("");
   }
+
+
   function renderCharts(){
     if(!window.Chart)return;
     const grouped={};data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving").forEach(t=>grouped[t.category]=(grouped[t.category]||0)+t.amount);
@@ -141,6 +171,8 @@ const defaultCategories = {
     if(ctx){if(comparisonChart)comparisonChart.destroy();comparisonChart=new Chart(ctx,{type:"bar",data:{labels:["Income","Expenses","Saving"],datasets:[{label:"Amount",data:[t.incomes,t.expenses,t.savings]}]},options:{responsive:true,plugins:{legend:{display:false}}}});}
     renderTrend();
   }
+
+
   function renderTrend(){
     if(!window.Chart)return;
     const ctx=byId("trendChart")||byId("expenseTrendChart");if(!ctx)return;
@@ -152,6 +184,8 @@ const defaultCategories = {
     if(trendPeriod==="year"){const order=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];order.forEach(k=>buckets[k]=buckets[k]||0);}
     if(trendChart)trendChart.destroy();trendChart=new Chart(ctx,{type:"line",data:{labels:Object.keys(buckets),datasets:[{label:"Expenses",data:Object.values(buckets),tension:.3,fill:false}]},options:{responsive:true,plugins:{legend:{display:false}}}});
   }
+
+
   function renderGoals(){
     const goalList=byId("goalList")||$(".goal-list");if(!goalList)return;
     goalList.innerHTML=data.goals.length?data.goals.map(g=>{
@@ -160,6 +194,8 @@ const defaultCategories = {
       return `<div class="goal-card"><strong>${escapeHTML(g.name)}</strong><div>${money(saved)} / ${money(g.target)}</div><progress max="100" value="${pct}"></progress><button data-delete-goal="${escapeHTML(g.id)}">Delete</button></div>`;
     }).join(""):'<p class="empty-state">No goals created yet.</p>';
   }
+
+
   function render(){ensureCategoryLists();fillGoalOptions();updateSummary();renderHistory();renderCharts();renderGoals();}
   function switchSlide(slide){
     currentSlide=slide;
@@ -167,34 +203,48 @@ const defaultCategories = {
     if(slider){const target=byId(slide==="expense"?"expenseSlide":"incomeSlide");if(target)target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});}
     $$(".transaction-switch button,[data-slide]").forEach(b=>b.classList.toggle("active",b.dataset.slide===slide));
   }
+
+
   function initSwipe(){
     const slider=byId("transactionSlider");if(!slider)return;
     slider.addEventListener("scroll",()=>{const e=byId("expenseSlide"),i=byId("incomeSlide");if(!e||!i)return;currentSlide=slider.scrollLeft>=i.offsetLeft-e.offsetLeft?"income":"expense";$$("[data-slide]").forEach(b=>b.classList.toggle("active",b.dataset.slide===currentSlide));},{passive:true});
     $$("[data-slide]").forEach(b=>b.addEventListener("click",()=>switchSlide(b.dataset.slide)));
   }
+
+
   function openCategoryModal(type){
     const modal=byId("categoryModal");if(!modal)return;
     modal.dataset.type=type||"expense";modal.classList.add("open");modal.setAttribute("aria-hidden","false");
     const typeSelect=byId("newCategoryType");if(typeSelect)typeSelect.value=type||"expense";
     byId("newCategoryName")?.focus();
   }
+
+
   function closeCategoryModal(){const modal=byId("categoryModal");if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}}
+
+
   function saveCustomCategory(){
     const name=byId("newCategoryName")?.value.trim(),type=byId("newCategoryType")?.value||"expense";
     if(!name){byId("newCategoryName")?.focus();return;}
     if(data.categories[type].some(c=>c.toLowerCase()===name.toLowerCase())){alert("Category already exists.");return;}
     data.categories[type].push(name);persist();if(byId("newCategoryName"))byId("newCategoryName").value="";closeCategoryModal();render();
   }
+
+
   function createGoal(){
     const name=byId("goalName")?.value.trim(),target=Number(byId("goalTarget")?.value);
     if(!name||!target||target<=0){alert("Please enter a goal name and target amount.");return;}
     data.goals.push({id:uid(),name,target});persist();if(byId("goalName"))byId("goalName").value="";if(byId("goalTarget"))byId("goalTarget").value="";render();
   }
+
+
   function nav(page){
     $$(".page,[data-page]").forEach(el=>{if(el.dataset.page)el.classList.toggle("active",el.dataset.page===page);});
     $$(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
     const pageEl=byId(page+"Page");if(pageEl)pageEl.classList.add("active");
   }
+
+
   function bind(){
     byId("expenseForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("expense");});
     byId("incomeForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("income");});
