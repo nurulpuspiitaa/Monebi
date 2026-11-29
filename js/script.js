@@ -232,13 +232,90 @@ function addTransaction(type){
   }
 
 
-  function renderCharts(){
-    if(!window.Chart)return;
-    const grouped={};data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving").forEach(t=>grouped[t.category]=(grouped[t.category]||0)+t.amount);
+function renderCharts(){
+  if(!window.Chart)return;
+  const grouped={};data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving").forEach(t=>grouped[t.category]=(grouped[t.category]||0)+t.amount);
     const catCtx=byId("categoryChart")||byId("expenseCategoryChart");
     if(catCtx){if(categoryChart)categoryChart.destroy();categoryChart=new Chart(catCtx,{type:"doughnut",data:{labels:Object.keys(grouped),datasets:[{data:Object.values(grouped)}]},options:{responsive:true,plugins:{legend:{position:"bottom"}}}});}
-    const t=totals(),ctx=byId("incomeExpenseChart")||byId("comparisonChart");
-    if(ctx){if(comparisonChart)comparisonChart.destroy();comparisonChart=new Chart(ctx,{type:"bar",data:{labels:["Income","Expenses","Saving"],datasets:[{label:"Amount",data:[t.incomes,t.expenses,t.savings]}]},options:{responsive:true,plugins:{legend:{display:false}}}});}
+    const t = totals();
+const ctx = byId("incomeExpenseChart") || byId("comparisonChart");
+
+if(ctx){
+  if(comparisonChart) comparisonChart.destroy();
+
+  const expensePercent = t.incomes > 0 ? (t.expenses / t.incomes) * 100 : 0;
+  const savingPercent = t.incomes > 0 ? (t.savings / t.incomes) * 100 : 0;
+
+  comparisonChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Income", "Expenses", "Saving"],
+      datasets: [{
+        data: [100, expensePercent, savingPercent],
+        backgroundColor: ["#8DA5EE", "#D87883", "#4F9A79"],
+        borderRadius: 8,
+        barThickness: 22
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          min: 0,
+          max: 100,
+          display: false
+        },
+        y: {
+          grid: {display: false},
+          ticks: {
+            color: "#273248",
+            font: {
+              family: "DM Sans",
+              size: 12
+            }
+          }
+        }
+      },
+      plugins: {
+        legend: {display: false},
+        tooltip: {
+          callbacks: {
+            label: function(context){
+              const index = context.dataIndex;
+              const amounts = [t.incomes, t.expenses, t.savings];
+              const percentages = [100, expensePercent, savingPercent];
+
+              return percentages[index].toFixed(1) + "% · " + money(amounts[index]);
+            }
+          }
+        }
+      }
+    },
+    plugins: [{
+      id: "percentageLabels",
+      afterDatasetsDraw(chart){
+        const {ctx} = chart;
+        ctx.save();
+        ctx.font = "bold 11px DM Sans";
+        ctx.fillStyle = "#273248";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        chart.data.datasets[0].data.forEach((value, index) => {
+          const bar = chart.getDatasetMeta(0).data[index];
+          if(!bar) return;
+
+          const x = Math.min(bar.x + 8, chart.chartArea.right - 35);
+          ctx.fillText(value.toFixed(1) + "%", x, bar.y);
+        });
+
+        ctx.restore();
+      }
+    }]
+  });
+}
     renderTrend();
   }
 
