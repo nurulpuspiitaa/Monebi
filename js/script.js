@@ -187,18 +187,23 @@ function addTransaction(type){
   }
 
   const transaction = {
-    id: uid(),
-    type,
-    amount,
-    category: categoryInput.value,
-    date: dateInput.value || today(),
-    name: nameInput.value.trim(),
-    notes: notesInput.value.trim(),
-    goalId: type === "expense" && categoryInput.value === "Saving"
-      ? (byId("savingGoal")?.value || "")
-      : "",
-    createdAt: Date.now()
-  };
+  id: uid(),
+  type,
+  amount,
+  category: categoryInput.value,
+  date: dateInput.value || today(),
+  name: nameInput.value.trim(),
+  notes: notesInput.value.trim(),
+
+  paymentMethod: type === "expense"
+    ? (byId("expensePaymentMethod")?.value || "")
+    : "",
+
+  goalId: type === "expense" && categoryInput.value === "Saving"
+    ? (byId("savingGoal")?.value || "")
+    : "",
+  createdAt: Date.now()
+};
 
   data.transactions.push(transaction);
   persist();
