@@ -156,13 +156,9 @@ const defaultCategories = {
 function updateSummary(){
   const t = totals();
 
-  setText("#totalBalance", money(t.balance));
+  setText("#availableBalance", money(t.balance));
   setText("#totalIncome", money(t.incomes));
-  setText("#monthlyTotal", money(t.expenses));
-
-  setText("[data-summary='balance']", money(t.balance));
-  setText("[data-summary='income']", money(t.incomes));
-  setText("[data-summary='expenses']", money(t.expenses));
+  setText("#totalExpenses", money(t.expenses));
 }
 
 
