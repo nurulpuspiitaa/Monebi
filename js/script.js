@@ -32,13 +32,42 @@ const defaultCategories = {
   let trendPeriod = "month", trendCategory = "all", sortOrder = "newest";
   let currentSlide = "expense";
 
-  function loadData(){
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if(saved && Array.isArray(saved.transactions)) return saved;
-    } catch(e){}
-    return {transactions:[],categories:{expense:[...defaultCategories.expense],income:[...defaultCategories.income]},goals:[]};
-  }
+ function loadData(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+    if(saved && Array.isArray(saved.transactions)){
+      saved.categories = saved.categories || {};
+
+      saved.categories.expense = [
+        ...new Set([
+          ...defaultCategories.expense,
+          ...(saved.categories.expense || [])
+        ])
+      ];
+
+      saved.categories.income = [
+        ...new Set([
+          ...defaultCategories.income,
+          ...(saved.categories.income || [])
+        ])
+      ];
+
+      saved.goals = saved.goals || [];
+
+      return saved;
+    }
+  } catch(e){}
+
+  return {
+    transactions:[],
+    categories:{
+      expense:[...defaultCategories.expense],
+      income:[...defaultCategories.income]
+    },
+    goals:[]
+  };
+}
 
 
   function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
