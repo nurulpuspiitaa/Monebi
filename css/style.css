@@ -337,3 +337,70 @@ textarea { resize:vertical; min-height:60px; }
 }
 
 
+
+/* Expense / Income Tabs */
+.transaction-tabs {
+  display: flex;
+  width: 100%;
+  padding: 5px;
+  background: #eef1f9;
+  border-radius: 14px;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.transaction-tab {
+  flex: 1;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  background: transparent;
+  color: #8992a6;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.transaction-tab.active {
+  background: #8da5ee;
+  color: white;
+}
+
+/* Switch form without horizontal sliding */
+.transaction-slider {
+  overflow: visible;
+}
+
+.transaction-slide {
+  display: none;
+  min-width: 0;
+  width: 100%;
+}
+
+.transaction-slide.active {
+  display: block;
+}
+
+/* FORCE transaction tab visibility */
+#transactionSlider {
+  display: block !important;
+  overflow: visible !important;
+  width: 100% !important;
+}
+
+#expenseSlide,
+#incomeSlide {
+  display: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#expenseSlide.active,
+#incomeSlide.active {
+  display: block !important;
+}
+
+#incomeExpenseChart {
+  width: 100% !important;
+  height: 180px !important;
+}
+
