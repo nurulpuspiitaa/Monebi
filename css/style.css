@@ -131,9 +131,6 @@ textarea { resize:vertical; min-height:60px; }
   .transaction-switch { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:var(--surface-soft); padding:5px; border-radius:13px; margin-bottom:16px; }
   .switch-button { border:0; background:transparent; color:var(--muted); padding:10px; border-radius:10px; font-weight:700; }
   .switch-button.active { background:white; color:var(--primary-dark); box-shadow:0 2px 8px rgba(30,40,70,.07); }
-  .transaction-slider { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
-  .transaction-slider::-webkit-scrollbar { display:none; }
-  .transaction-slide { flex:0 0 100%; width:100%; scroll-snap-align:start; }
   .transaction-slide form { padding:0 1px; }
   .sort-control { display:block; }
   .sort-control select { max-width:125px; }
@@ -141,6 +138,7 @@ textarea { resize:vertical; min-height:60px; }
   .chart-wrap { min-height:210px; }
   .footer { font-size:10px; padding-bottom:15px; }
 }
+
 @media (min-width:761px) {
   .app-shell { padding-bottom:40px; }
   .bottom-nav { position:static; max-width:480px; margin:30px auto 0; border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:12px; }
@@ -189,4 +187,23 @@ textarea { resize:vertical; min-height:60px; }
 
 .transaction-slide.active {
   display: block;
+}
+
+/* FORCE transaction tab visibility */
+#transactionSlider {
+  display: block !important;
+  overflow: visible !important;
+  width: 100% !important;
+}
+
+#expenseSlide,
+#incomeSlide {
+  display: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#expenseSlide.active,
+#incomeSlide.active {
+  display: block !important;
 }
