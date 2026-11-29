@@ -30,9 +30,26 @@
       </section>
 
       <section class="panel form-panel">
-        <div class="section-heading"><div><p class="eyebrow">QUICK ENTRY</p><h2>New transaction</h2></div></div>
-        <div class="transaction-slider" id="transactionSlider">
-          <section class="transaction-slide" id="expenseSlide">
+        <div class="section-heading">
+  <div>
+    <p class="eyebrow">QUICK ENTRY</p>
+    <h2>New transaction</h2>
+  </div>
+</div>
+
+<!-- Expense / Income Tabs -->
+<div class="transaction-tabs">
+  <button type="button" class="transaction-tab active" data-slide="expense">
+    Expenses
+  </button>
+  <button type="button" class="transaction-tab" data-slide="income">
+    Income
+  </button>
+</div>
+
+<div class="transaction-slider" id="transactionSlider">
+
+          <section class="transaction-slide active" id="expenseSlide">
             <form id="expenseForm" novalidate>
               <div class="field amount-field"><label for="expenseAmount">Amount (IDR)</label><input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="expenseAmountError"></small></div>
               <div class="field"><label for="expenseCategory">Category</label><div class="category-select-wrapper"><select id="expenseCategory" name="category" required><option value="">Choose category</option><option value="Food & Drinks">Food & Drinks</option><option value="Transportation">Transportation</option><option value="Shopping">Shopping</option><option value="Bills">Bills</option><option value="Health">Health</option><option value="Entertainment">Entertainment</option><option value="Saving">Saving</option></select><button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button></div><small class="error-message" id="expenseCategoryError"></small></div>
@@ -55,7 +72,7 @@
             </form>
           </section>
         </div>
-        <div class="slide-indicator" id="slideIndicator" aria-hidden="true"><span class="indicator-dot active"></span><span class="indicator-dot"></span></div>
+        
       </section>
 
       <section class="panel transactions-panel">
