@@ -122,27 +122,68 @@ const defaultCategories = {
 
 
   function setText(selector,value){const el=$(selector);if(el)el.textContent=value;}
-  function updateSummary(){
-    const t=totals();
-    setText("#availableBalance",money(t.balance));setText("#totalIncome",money(t.incomes));setText("#totalExpenses",money(t.expenses));
-    setText("[data-summary='balance']",money(t.balance));setText("[data-summary='income']",money(t.incomes));setText("[data-summary='expenses']",money(t.expenses));
-  }
 
 
-  function addTransaction(type){
-    const form=byId(type==="expense"?"expenseForm":"incomeForm"); if(!form)return;
-    const amountInput=form.querySelector('[name="amount"],#'+(type==="expense"?"expenseAmount":"incomeAmount"));
-    const categoryInput=form.querySelector('[name="category"],#'+(type==="expense"?"expenseCategory":"incomeCategory"));
-    const dateInput=form.querySelector('[name="date"],#'+(type==="expense"?"expenseDate":"incomeDate"));
-    const nameInput=form.querySelector('[name="name"],[name="description"],#'+(type==="expense"?"expenseName":"incomeName"));
-    const notesInput=form.querySelector('[name="notes"],#'+(type==="expense"?"expenseNotes":"incomeNotes"));
-    const amount=Number(amountInput?.value);
-    if(!amount||amount<=0){amountInput?.focus();alert("Please enter a valid amount.");return;}
-    if(!categoryInput?.value){categoryInput?.focus();alert("Please choose a category.");return;}
-    const transaction={id:uid(),type,amount,category:categoryInput.value,date:dateInput?.value||today(),name:nameInput?.value.trim()||"",notes:notesInput?.value.trim()||"",goalId:type==="expense"&&categoryInput.value==="Saving"?(byId("expenseGoal")?.value||""): "",createdAt:Date.now()};
-    data.transactions.push(transaction);persist();form.reset();if(dateInput)dateInput.value=today();
-    render();switchSlide(type==="expense"?"expense":"income");
+function updateSummary(){
+  const t = totals();
+
+  setText("#totalBalance", money(t.balance));
+  setText("#totalIncome", money(t.incomes));
+  setText("#monthlyTotal", money(t.expenses));
+
+  setText("[data-summary='balance']", money(t.balance));
+  setText("[data-summary='income']", money(t.incomes));
+  setText("[data-summary='expenses']", money(t.expenses));
+}
+
+
+function addTransaction(type){
+  const form = byId(type === "expense" ? "expenseForm" : "incomeForm");
+  if(!form) return;
+
+  const amountInput = byId(type === "expense" ? "expenseAmount" : "incomeAmount");
+  const categoryInput = byId(type === "expense" ? "expenseCategory" : "incomeCategory");
+  const dateInput = byId(type === "expense" ? "expenseDate" : "incomeDate");
+  const nameInput = byId(type === "expense" ? "expenseName" : "incomeName");
+  const notesInput = byId(type === "expense" ? "expenseNotes" : "incomeNotes");
+
+  const amount = Number(amountInput.value);
+
+  if(!amount || amount <= 0){
+    amountInput.focus();
+    alert("Please enter a valid amount.");
+    return;
   }
+
+  if(!categoryInput.value){
+    categoryInput.focus();
+    alert("Please choose a category.");
+    return;
+  }
+
+  const transaction = {
+    id: uid(),
+    type,
+    amount,
+    category: categoryInput.value,
+    date: dateInput.value || today(),
+    name: nameInput.value.trim(),
+    notes: notesInput.value.trim(),
+    goalId: type === "expense" && categoryInput.value === "Saving"
+      ? (byId("savingGoal")?.value || "")
+      : "",
+    createdAt: Date.now()
+  };
+
+  data.transactions.push(transaction);
+  persist();
+
+  form.reset();
+  if(dateInput) dateInput.value = today();
+
+  render();
+  switchSlide(type);
+}
 
 
   function renderHistory(){
@@ -212,23 +253,44 @@ const defaultCategories = {
   }
 
 
-  function openCategoryModal(type){
-    const modal=byId("categoryModal");if(!modal)return;
-    modal.dataset.type=type||"expense";modal.classList.add("open");modal.setAttribute("aria-hidden","false");
-    const typeSelect=byId("newCategoryType");if(typeSelect)typeSelect.value=type||"expense";
-    byId("newCategoryName")?.focus();
+function openCategoryModal(type){
+  const modal = byId("categoryModal");
+  if(!modal) return;
+
+  byId("categoryType").value = type || "expense";
+  modal.showModal();
+
+  byId("newCategory").focus();
+}
+
+
+function closeCategoryModal(){
+  const modal = byId("categoryModal");
+  if(modal) modal.close();
+}
+
+
+function saveCustomCategory(){
+  const name = byId("newCategory")?.value.trim();
+  const type = byId("categoryType")?.value || "expense";
+
+  if(!name){
+    byId("newCategory")?.focus();
+    return;
   }
 
-
-  function closeCategoryModal(){const modal=byId("categoryModal");if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}}
-
-
-  function saveCustomCategory(){
-    const name=byId("newCategoryName")?.value.trim(),type=byId("newCategoryType")?.value||"expense";
-    if(!name){byId("newCategoryName")?.focus();return;}
-    if(data.categories[type].some(c=>c.toLowerCase()===name.toLowerCase())){alert("Category already exists.");return;}
-    data.categories[type].push(name);persist();if(byId("newCategoryName"))byId("newCategoryName").value="";closeCategoryModal();render();
+  if(data.categories[type].some(c => c.toLowerCase() === name.toLowerCase())){
+    alert("Category already exists.");
+    return;
   }
+
+  data.categories[type].push(name);
+  persist();
+
+  byId("newCategory").value = "";
+  closeCategoryModal();
+  render();
+}
 
 
   function createGoal(){
