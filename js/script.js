@@ -7,10 +7,25 @@
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const STORAGE_KEY = "monetra_data_v1";
-  const defaultCategories = {
-    expense: ["Food & Drink","Transportation","Shopping","Bills","Health","Education","Entertainment","Other"],
-    income: ["Salary","Business","Freelance","Gift","Other"]
-  };
+const defaultCategories = {
+  expense: [
+    "Food & Drinks",
+    "Transportation",
+    "Shopping",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Saving"
+  ],
+  income: [
+    "Salary",
+    "Business",
+    "Freelance",
+    "Gift",
+    "Other Income"
+  ]
+};
+
   const icons = { "Food & Drink":"🍜","Transportation":"🚗","Shopping":"🛍️","Bills":"🧾","Health":"💊","Education":"📚","Entertainment":"🎬","Other":"📦","Salary":"💼","Business":"🏪","Freelance":"💻","Gift":"🎁","Saving":"💰" };
   let data = loadData();
   let categoryChart, comparisonChart, trendChart;
@@ -32,19 +47,43 @@
   function byId(id){ return document.getElementById(id); }
 
   function ensureCategoryLists(){
-    const selects = [byId("expenseCategory"),byId("incomeCategory"),byId("historyCategory"),byId("trendCategory")].filter(Boolean);
-    selects.forEach(sel=>{
-      const type = sel.id==="incomeCategory" ? "income" : "expense";
-      const current = sel.value;
-      let opts = `<option value="">${sel.id==="historyCategory"||sel.id==="trendCategory"?"All categories":"Select category"}</option>`;
-      data.categories[type].forEach(c=>opts+=`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`);
-      if(sel.id==="historyCategory"||sel.id==="trendCategory"){
-        if(type==="expense") data.categories.income.forEach(c=>opts+=`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`);
-      }
-      sel.innerHTML=opts;
-      if([...sel.options].some(o=>o.value===current))sel.value=current;
+  const expenseSelect = byId("expenseCategory");
+  const incomeSelect = byId("incomeCategory");
+  const historySelect = byId("transactionCategoryFilter");
+  const trendSelect = byId("trendCategory");
+
+  function populate(select, categories, label){
+    if(!select) return;
+
+    const current = select.value;
+    select.innerHTML = `<option value="">${label}</option>`;
+
+    categories.forEach(category=>{
+      select.insertAdjacentHTML(
+        "beforeend",
+        `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+      );
     });
+
+    if([...select.options].some(option=>option.value===current)){
+      select.value=current;
+    }
   }
+
+  populate(expenseSelect,data.categories.expense,"Choose category");
+  populate(incomeSelect,data.categories.income,"Choose category");
+
+  const allCategories = [
+    ...new Set([
+      ...data.categories.expense,
+      ...data.categories.income
+    ])
+  ];
+
+  populate(historySelect,allCategories,"All categories");
+  populate(trendSelect,data.categories.expense,"All categories");
+}
+
   function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
   function fillGoalOptions(){
     const sel=byId("expenseGoal"); if(!sel)return;
