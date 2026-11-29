@@ -40,7 +40,8 @@
       <div class="dashboard-layout">
         <div class="dashboard-main">
           <section class="panel form-panel">
-            <div class="section-heading"><div><p class="eyebrow">QUICK ENTRY</p><h2>New transaction</h2></div></div>
+            <div class="section-heading"><div>
+<h2>New transaction</h2></div></div>
             <div class="transaction-tabs">
               <button type="button" class="transaction-tab active" data-slide="expense">Expenses</button>
               <button type="button" class="transaction-tab" data-slide="income">Income</button>
@@ -50,6 +51,7 @@
                 <form id="expenseForm" novalidate>
                   <div class="field amount-field"><label for="expenseAmount">Amount (IDR)</label><input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="expenseAmountError"></small></div>
                   <div class="field"><label for="expenseCategory">Category</label><div class="category-select-wrapper"><select id="expenseCategory" name="category" required><option value="">Choose category</option></select><button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button></div><small class="error-message" id="expenseCategoryError"></small></div>
+
                   <div class="field saving-goal-field" id="savingGoalField" hidden><label for="savingGoal">Link to Goal (optional)</label><select id="savingGoal" name="goalId"><option value="">General saving</option></select><p class="helper-text">Linked contributions will update your goal progress.</p></div>
                   <div class="field"><label for="expenseName">Transaction name (optional)</label><input id="expenseName" name="itemName" type="text" maxlength="60" placeholder="e.g. Lunch, groceries"></div>
                   <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" name="transactionDate" type="date" required><small class="error-message" id="expenseDateError"></small></div>
@@ -71,7 +73,8 @@
           </section>
 
           <section class="panel transactions-panel">
-            <div class="section-heading transactions-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction History</h2></div><div class="sort-control"><label for="sortSelect" class="visually-hidden">Sort transactions</label><select id="sortSelect"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount-high">Amount: high to low</option><option value="amount-low">Amount: low to high</option><option value="category">Category</option></select></div></div>
+            <div class="section-heading transactions-heading"><div>
+<h2>Transaction History</h2></div><div class="sort-control"><label for="sortSelect" class="visually-hidden">Sort transactions</label><select id="sortSelect"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount-high">Amount: high to low</option><option value="amount-low">Amount: low to high</option><option value="category">Category</option></select></div></div>
             <div class="transaction-filters"><select id="transactionTypeFilter" aria-label="Filter transaction type"><option value="all">All transactions</option><option value="expense">Expenses</option><option value="income">Income</option><option value="saving">Saving</option></select><select id="transactionCategoryFilter" aria-label="Filter category"><option value="all">All categories</option></select></div>
             <div id="transactionList" class="transaction-list" aria-live="polite"><div class="empty-state"><span class="empty-icon">↗</span><strong>No transactions yet</strong><p>Your recorded transactions will appear here.</p></div></div>
           </section>
@@ -80,14 +83,14 @@
 <aside class="dashboard-side">
 
 <section class="panel chart-panel"><div class="section-heading">
-<div><p class="eyebrow">SPENDING BREAKDOWN</p>
+<div>
 <h2>Expenses by Category</h2>
 </div>
 </div>
 <div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
 
 <section class="panel chart-panel"><div class="section-heading">
-<div><p class="eyebrow">FINANCIAL OVERVIEW</p>
+<div>
 <h2>Income vs Expenses</h2>
 </div>
 </div>
@@ -99,7 +102,8 @@
 </div>
 </section>
 
-          <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">ANALYTICS</p><h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
+          <section class="panel chart-panel"><div class="section-heading"><div>
+<h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
         </aside>
       </div>
     </section>
