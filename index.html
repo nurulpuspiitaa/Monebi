@@ -90,10 +90,11 @@
          <section class="panel form-panel">
             <div class="section-heading"><div>
 <h2>New transaction</h2></div></div>
-            <div class="transaction-tabs">
-              <button type="button" class="transaction-tab active" data-slide="expense">Expenses</button>
-              <button type="button" class="transaction-tab" data-slide="income">Income</button>
-            </div>
+<div class="transaction-tabs">
+  <button type="button" class="transaction-tab active" data-slide="expense">Expenses</button>
+  <button type="button" class="transaction-tab" data-slide="income">Income</button>
+  <button type="button" class="transaction-tab" data-slide="allocation">Allocation</button>
+</div>
             <div class="transaction-slider" id="transactionSlider">
               <section class="transaction-slide active" id="expenseSlide">
                 <form id="expenseForm" novalidate>
@@ -113,13 +114,13 @@
   </select>
 </div>
 
-                  <div class="field saving-goal-field" id="savingGoalField" hidden><label for="savingGoal">Link to Goal (optional)</label><select id="savingGoal" name="goalId"><option value="">General saving</option></select><p class="helper-text">Linked contributions will update your goal progress.</p></div>
                   <div class="field"><label for="expenseName">Transaction name (optional)</label><input id="expenseName" name="itemName" type="text" maxlength="60" placeholder="e.g. Lunch, groceries"></div>
                   <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" name="transactionDate" type="date" required><small class="error-message" id="expenseDateError"></small></div>
                   <div class="field"><label for="expenseNotes">Notes (optional)</label><textarea id="expenseNotes" name="notes" rows="2" maxlength="250" placeholder="Add a note..."></textarea></div>
                   <button class="primary-button" type="submit">Save Expense</button><p class="form-feedback" id="expenseFeedback" role="status" aria-live="polite"></p>
                 </form>
               </section>
+
               <section class="transaction-slide" id="incomeSlide">
                 <form id="incomeForm" novalidate>
                   <div class="field amount-field"><label for="incomeAmount">Amount (IDR)</label><input id="incomeAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="incomeAmountError"></small></div>
@@ -130,6 +131,83 @@
                   <button class="primary-button income-submit" type="submit">Save Income</button><p class="form-feedback" id="incomeFeedback" role="status" aria-live="polite"></p>
                 </form>
               </section>
+
+
+<section class="transaction-slide" id="allocationSlide">
+  <form id="allocationForm" novalidate>
+
+    <div class="field amount-field">
+      <label for="allocationAmount">Amount (IDR)</label>
+      <input
+        id="allocationAmount"
+        name="amount"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        placeholder="0"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="allocationGoal">Destination</label>
+      <select id="allocationGoal" name="goalId" required>
+        <option value="">Choose a goal</option>
+        <option value="general">General Allocation</option>
+      </select>
+      <p class="helper-text">
+        Choose a goal to automatically update its progress.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="allocationName">Allocation name (optional)</label>
+      <input
+        id="allocationName"
+        name="itemName"
+        type="text"
+        maxlength="60"
+        placeholder="e.g. Emergency Fund"
+      >
+    </div>
+
+    <div class="field">
+      <label for="allocationDate">Date</label>
+      <input
+        id="allocationDate"
+        name="transactionDate"
+        type="date"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="allocationNotes">Notes (optional)</label>
+      <textarea
+        id="allocationNotes"
+        name="notes"
+        rows="2"
+        maxlength="250"
+        placeholder="Add a note..."
+      ></textarea>
+    </div>
+
+    <button class="primary-button" type="submit">
+      Save Allocation
+    </button>
+
+    <p
+      class="form-feedback"
+      id="allocationFeedback"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+</section>
+
+
             </div>
           </section>
 </dialog>
@@ -139,6 +217,7 @@
         <div class="modal-heading"><div><p class="eyebrow">PERSONALIZE</p><h2>Add Category</h2></div><button type="button" class="modal-close" id="closeCategoryModal" aria-label="Close">&times;</button></div>
         <input type="hidden" id="newCategoryType" name="categoryType" value="expense">
         <div class="field"><label for="newCategoryName">Category name</label><input id="newCategoryName" name="categoryName" type="text" maxlength="24" placeholder="e.g. Skincare, Pets" required></div>
+
         <div class="field"><label for="categoryIcon">Icon</label><select id="categoryIcon" name="categoryIcon"><option value="tag">Tag</option><option value="shopping-bag">Shopping</option><option value="utensils">Food</option><option value="car">Transport</option><option value="heart">Health</option><option value="house">Home</option><option value="gift">Gift</option><option value="briefcase">Work</option><option value="paw-print">Pets</option><option value="book">Education</option><option value="plane">Travel</option><option value="music">Entertainment</option></select></div>
         <p class="form-feedback" id="categoryFeedback" role="status" aria-live="polite"></p><button class="primary-button" type="submit">Create Category</button>
       </form>
