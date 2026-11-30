@@ -85,6 +85,8 @@
     <section class="page-section" id="goalsPage" hidden><header class="page-header"><p class="eyebrow">SAVE FOR WHAT MATTERS</p><h2>Goals</h2></header><div id="goalsContent"></div></section>
     <section class="page-section" id="accountPage" hidden><header class="page-header"><p class="eyebrow">PERSONAL SETTINGS</p><h2>Account</h2></header><div id="accountContent"></div></section>
 
+
+<dialog id="transactionModal" class="transaction-modal">
          <section class="panel form-panel">
             <div class="section-heading"><div>
 <h2>New transaction</h2></div></div>
@@ -130,8 +132,9 @@
               </section>
             </div>
           </section>
+</dialog>
 
-    <dialog id="categoryModal" class="category-modal">
+<dialog id="categoryModal" class="category-modal">
       <form id="categoryForm" novalidate>
         <div class="modal-heading"><div><p class="eyebrow">PERSONALIZE</p><h2>Add Category</h2></div><button type="button" class="modal-close" id="closeCategoryModal" aria-label="Close">&times;</button></div>
         <input type="hidden" id="newCategoryType" name="categoryType" value="expense">
@@ -140,6 +143,7 @@
         <p class="form-feedback" id="categoryFeedback" role="status" aria-live="polite"></p><button class="primary-button" type="submit">Create Category</button>
       </form>
     </dialog>
+
 <footer class="footer">
    <span>Monebi</span><span>Personal Finance, Made Clear.
    </span>
