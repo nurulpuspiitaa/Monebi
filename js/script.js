@@ -392,17 +392,24 @@ function renderCharts(){
 
   function render(){ensureCategoryLists();fillGoalOptions();updateSummary();renderHistory();renderCharts();renderGoals();}
 
+
 function switchSlide(slide){
   currentSlide = slide;
+
   const expense = byId("expenseSlide");
   const income = byId("incomeSlide");
+  const allocation = byId("allocationSlide");
+
   if(expense) expense.classList.toggle("active", slide === "expense");
   if(income) income.classList.toggle("active", slide === "income");
+  if(allocation) allocation.classList.toggle("active", slide === "allocation");
+
   $$(".transaction-tab").forEach(button => {
     const isActive = button.dataset.slide === slide;
     button.classList.toggle("active", isActive);
   });
 }
+
 
 
 function initSwipe(){
