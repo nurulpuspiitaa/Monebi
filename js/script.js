@@ -213,6 +213,7 @@ function addTransaction(type){
 
   render();
   switchSlide(type);
+  byId("transactionModal")?.close();
 }
 
 
@@ -468,8 +469,21 @@ function saveCustomCategory(){
 
 
   function bind(){
+
+
     byId("expenseForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("expense");});
-    byId("incomeForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("income");});
+
+// Transaction Modal
+byId("openTransactionModal")?.addEventListener("click", () => {
+  byId("transactionModal")?.showModal();
+});
+
+byId("transactionModal")?.addEventListener("click", e => {
+  if(e.target === e.currentTarget){
+    e.currentTarget.close();
+  }
+});
+ byId("incomeForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("income");});
     byId("addExpense")?.addEventListener("click",()=>addTransaction("expense"));
     byId("addIncome")?.addEventListener("click",()=>addTransaction("income"));
     $$("[data-add-category]").forEach(b=>b.addEventListener("click",()=>openCategoryModal(b.dataset.addCategory)));
