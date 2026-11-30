@@ -533,3 +533,46 @@ textarea { resize:vertical; min-height:60px; }
   justify-content: space-between;
   align-items: center;
 }
+
+/* TRANSACTION MODAL */
+.transaction-modal {
+  width: min(100% - 32px, 480px);
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 20px;
+  border: none;
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  box-shadow: 0 20px 60px rgba(39, 50, 72, 0.2);
+}
+
+/* Dialog closed: hidden by browser default */
+.transaction-modal:not([open]) {
+  display: none;
+}
+
+/* Dialog backdrop */
+.transaction-modal::backdrop {
+  background: rgba(30, 35, 50, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+/* Remove unnecessary panel spacing inside modal */
+.transaction-modal .form-panel {
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Modal mobile spacing */
+@media (max-width: 760px) {
+  .transaction-modal {
+    width: calc(100% - 24px);
+    max-height: 85vh;
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
