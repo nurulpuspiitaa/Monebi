@@ -154,21 +154,27 @@ textarea { resize:vertical; min-height:60px; }
 /* MOBILE NAV */
 .top-nav {
   position: fixed;
-  z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  z-index: 1000;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+
   display: flex;
+  align-items: center;
   justify-content: space-around;
   gap: 4px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+
+  padding: 10px 8px;
   background: rgba(255,255,255,.96);
-  border-top: 1px solid var(--line);
+  border: 1px solid #edf0f6;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px rgba(39,50,72,.12);
   backdrop-filter: blur(12px);
 }
 
 .top-nav .nav-item {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -195,6 +201,37 @@ textarea { resize:vertical; min-height:60px; }
   background: var(--primary-soft);
   border-radius: 10px;
   padding: 4px 13px;
+}
+
+/* CENTER ADD BUTTON */
+.nav-add {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  margin-top: -22px;
+  border: 4px solid var(--page);
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-size: 30px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(141,165,238,.3);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.nav-add:hover {
+  background: var(--primary-dark);
+  transform: scale(1.05);
+}
+
+/* TRANSACTION MODAL MOBILE */
+.transaction-modal {
+  margin: auto;
+  padding: 16px;
 }
 
 /* MOBILE SUMMARY */
@@ -428,3 +465,71 @@ textarea { resize:vertical; min-height:60px; }
   border-color: #c5d0f3;
 }
 
+
+/* Center Add Button */
+.nav-add {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #8DA5EE;
+  color: white;
+  font-size: 30px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(141, 165, 238, .3);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.nav-add:hover {
+  background: #7892e3;
+  transform: scale(1.05);
+}
+
+/* Transaction Modal */
+.transaction-modal {
+  width: min(100% - 24px, 520px);
+  max-height: 90vh;
+  border: none;
+  border-radius: 22px;
+  padding: 20px;
+  background: #f4f5fb;
+  color: #273248;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.transaction-modal::backdrop {
+  background: rgba(31, 39, 58, .45);
+  backdrop-filter: blur(3px);
+}
+
+.transaction-modal .form-panel {
+  box-shadow: none;
+  margin: 0;
+}
+
+.transaction-modal[open] {
+  animation: modalFade .2s ease;
+}
+
+@keyframes modalFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modal close button */
+.transaction-modal .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
