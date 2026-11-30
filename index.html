@@ -21,12 +21,17 @@
       </div>
       <div class="header-actions">
         <div class="date-chip" id="todayLabel"></div>
-        <nav class="top-nav" aria-label="Main navigation">
-          <button type="button" class="nav-item active" data-page="expenses" aria-current="page"><span>▤</span> Expenses</button>
-          <button type="button" class="nav-item" data-page="budget"><span>◫</span> Budget</button>
-          <button type="button" class="nav-item" data-page="goals"><span>◎</span> Goals</button>
-          <button type="button" class="nav-item" data-page="account"><span>♙</span> Account</button>
-        </nav>
+
+<nav class="top-nav" aria-label="Main navigation">
+  <button type="button" class="nav-item active" data-page="expenses"><span>▤</span> Expenses</button>
+  <button type="button" class="nav-item" data-page="budget"><span>◫</span> Budget</button>
+
+  <button type="button" class="nav-add" id="openTransactionModal" aria-label="Add transaction">+</button>
+
+  <button type="button" class="nav-item" data-page="goals"><span>◎</span> Goals</button>
+  <button type="button" class="nav-item" data-page="account"><span>♙</span> Account</button>
+</nav>
+
       </div>
     </header>
 
@@ -39,7 +44,48 @@
 
       <div class="dashboard-layout">
         <div class="dashboard-main">
-          <section class="panel form-panel">
+ 
+          <section class="panel transactions-panel">
+            <div class="section-heading transactions-heading"><div>
+<h2>Transaction History</h2></div><div class="sort-control"><label for="sortSelect" class="visually-hidden">Sort transactions</label><select id="sortSelect"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount-high">Amount: high to low</option><option value="amount-low">Amount: low to high</option><option value="category">Category</option></select></div></div>
+            <div class="transaction-filters"><select id="transactionTypeFilter" aria-label="Filter transaction type"><option value="all">All transactions</option><option value="expense">Expenses</option><option value="income">Income</option><option value="saving">Saving</option></select><select id="transactionCategoryFilter" aria-label="Filter category"><option value="all">All categories</option></select></div>
+            <div id="transactionList" class="transaction-list" aria-live="polite"><div class="empty-state"><span class="empty-icon">↗</span><strong>No transactions yet</strong><p>Your recorded transactions will appear here.</p></div></div>
+          </section>
+        </div>
+
+<aside class="dashboard-side">
+
+<section class="panel chart-panel"><div class="section-heading">
+<div>
+<h2>Expenses by Category</h2>
+</div>
+</div>
+<div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
+
+<section class="panel chart-panel"><div class="section-heading">
+<div>
+<h2>Income vs Expenses</h2>
+</div>
+</div>
+
+<div class="chart-wrap">
+<canvas id="incomeExpenseChart" role="img" aria-label="Income compared with expenses">
+</canvas>
+<p class="chart-empty" id="incomeExpenseChartEmpty">Your financial comparison will appear here.</p>
+</div>
+</section>
+
+          <section class="panel chart-panel"><div class="section-heading"><div>
+<h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page-section" id="budgetPage" hidden><header class="page-header"><p class="eyebrow">PLAN YOUR SPENDING</p><h2>Budget</h2></header><div id="budgetContent"></div></section>
+    <section class="page-section" id="goalsPage" hidden><header class="page-header"><p class="eyebrow">SAVE FOR WHAT MATTERS</p><h2>Goals</h2></header><div id="goalsContent"></div></section>
+    <section class="page-section" id="accountPage" hidden><header class="page-header"><p class="eyebrow">PERSONAL SETTINGS</p><h2>Account</h2></header><div id="accountContent"></div></section>
+
+         <section class="panel form-panel">
             <div class="section-heading"><div>
 <h2>New transaction</h2></div></div>
             <div class="transaction-tabs">
@@ -84,46 +130,6 @@
               </section>
             </div>
           </section>
-
-          <section class="panel transactions-panel">
-            <div class="section-heading transactions-heading"><div>
-<h2>Transaction History</h2></div><div class="sort-control"><label for="sortSelect" class="visually-hidden">Sort transactions</label><select id="sortSelect"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount-high">Amount: high to low</option><option value="amount-low">Amount: low to high</option><option value="category">Category</option></select></div></div>
-            <div class="transaction-filters"><select id="transactionTypeFilter" aria-label="Filter transaction type"><option value="all">All transactions</option><option value="expense">Expenses</option><option value="income">Income</option><option value="saving">Saving</option></select><select id="transactionCategoryFilter" aria-label="Filter category"><option value="all">All categories</option></select></div>
-            <div id="transactionList" class="transaction-list" aria-live="polite"><div class="empty-state"><span class="empty-icon">↗</span><strong>No transactions yet</strong><p>Your recorded transactions will appear here.</p></div></div>
-          </section>
-        </div>
-
-<aside class="dashboard-side">
-
-<section class="panel chart-panel"><div class="section-heading">
-<div>
-<h2>Expenses by Category</h2>
-</div>
-</div>
-<div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
-
-<section class="panel chart-panel"><div class="section-heading">
-<div>
-<h2>Income vs Expenses</h2>
-</div>
-</div>
-
-<div class="chart-wrap">
-<canvas id="incomeExpenseChart" role="img" aria-label="Income compared with expenses">
-</canvas>
-<p class="chart-empty" id="incomeExpenseChartEmpty">Your financial comparison will appear here.</p>
-</div>
-</section>
-
-          <section class="panel chart-panel"><div class="section-heading"><div>
-<h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
-        </aside>
-      </div>
-    </section>
-
-    <section class="page-section" id="budgetPage" hidden><header class="page-header"><p class="eyebrow">PLAN YOUR SPENDING</p><h2>Budget</h2></header><div id="budgetContent"></div></section>
-    <section class="page-section" id="goalsPage" hidden><header class="page-header"><p class="eyebrow">SAVE FOR WHAT MATTERS</p><h2>Goals</h2></header><div id="goalsContent"></div></section>
-    <section class="page-section" id="accountPage" hidden><header class="page-header"><p class="eyebrow">PERSONAL SETTINGS</p><h2>Account</h2></header><div id="accountContent"></div></section>
 
     <dialog id="categoryModal" class="category-modal">
       <form id="categoryForm" novalidate>
