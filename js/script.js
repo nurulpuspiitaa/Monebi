@@ -80,6 +80,22 @@ const defaultCategories = {
 
   function today(){ return dateString(new Date()); }
 
+  function updateTodayLabel(){
+  const el = byId("todayLabel");
+  if(!el) return;
+
+  const date = new Date();
+
+  const formatted = date.toLocaleDateString("en-US", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+  el.textContent = `Today · ${formatted}`;
+}
+
   function byId(id){ return document.getElementById(id); }
 
   function ensureCategoryLists(){
@@ -511,8 +527,14 @@ byId("transactionModal")?.addEventListener("click", e => {
     $$(".nav-item").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.page)));
     initSwipe();
   }
-  document.addEventListener("DOMContentLoaded",()=>{
-    const expDate=byId("expenseDate"),incDate=byId("incomeDate");if(expDate&&!expDate.value)expDate.value=today();if(incDate&&!incDate.value)incDate.value=today();
-    bind();render();
-  });
+document.addEventListener("DOMContentLoaded",()=>{
+    updateTodayLabel();
+
+    const expDate=byId("expenseDate"),incDate=byId("incomeDate");
+    if(expDate&&!expDate.value)expDate.value=today();
+    if(incDate&&!incDate.value)incDate.value=today();
+
+    bind();
+    render();
+});
 })();
