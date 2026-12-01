@@ -289,39 +289,56 @@ function renderCharts(){
     });
   }
 
-  // Income vs Expenses vs Saving
+  // Income vs Expenses vs Allocation vs Available Balance
   const t = totals();
   const ctx = byId("incomeExpenseChart");
   const comparisonEmpty = byId("incomeExpenseChartEmpty");
 
-  const hasComparisonData = t.incomes > 0 || t.expenses > 0 || t.savings > 0;
+  const allocations = data.transactions
+    .filter(tr => tr.type === "allocation")
+    .reduce((sum, tr) => sum + tr.amount, 0);
+
+  const available = t.incomes - t.expenses - allocations;
+
+  const hasComparisonData = t.incomes > 0;
 
   if(comparisonEmpty){
     comparisonEmpty.style.display = hasComparisonData ? "none" : "block";
   }
 
   if(ctx){
-    if(comparisonChart) {
+    if(comparisonChart){
       comparisonChart.destroy();
       comparisonChart = null;
     }
 
-    // Do not draw chart when there are no transactions
     if(hasComparisonData){
 
-      const expensePercent = t.incomes > 0 ? (t.expenses / t.incomes) * 100 : 0;
-      const savingPercent = t.incomes > 0 ? (t.savings / t.incomes) * 100 : 0;
+      const expensePercent = (t.expenses / t.incomes) * 100;
+      const allocationPercent = (allocations / t.incomes) * 100;
+      const availablePercent = (available / t.incomes) * 100;
 
       comparisonChart = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: ["Income", "Expenses", "Saving"],
-          datasets: [{
-            data: [t.incomes > 0 ? 100 : 0, expensePercent, savingPercent],
-            backgroundColor: ["#8DA5EE", "#D87883", "#4F9A79"],
-            borderRadius: 8,
-            barThickness: 22
-          }]
+          labels: ["Income"],
+          datasets: [
+            {
+              label: "Expenses",
+              data: [expensePercent],
+              backgroundColor: "#F28DA8"
+            },
+            {
+              label: "Allocation",
+              data: [allocationPercent],
+              backgroundColor: "#65BFA1"
+            },
+            {
+              label: "Available Balance",
+              data: [availablePercent],
+              backgroundColor: "#8DA5EE"
+            }
+          ]
         },
         options: {
           indexAxis: "y",
@@ -329,52 +346,47 @@ function renderCharts(){
           maintainAspectRatio: false,
           scales: {
             x: {
+              stacked: true,
               min: 0,
               max: 100,
               display: false
             },
             y: {
-              grid: {display: false}
+              stacked: true,
+              grid: {
+                display: false
+              }
             }
           },
           plugins: {
-            legend: {display: false},
+            legend: {
+              display: true,
+              position: "bottom"
+            },
             tooltip: {
               callbacks: {
                 label: function(context){
-                  const index = context.dataIndex;
-                  const amounts = [t.incomes, t.expenses, t.savings];
-                  const percentages = [100, expensePercent, savingPercent];
+                  const amounts = [
+                    t.expenses,
+                    allocations,
+                    available
+                  ];
 
-                  return percentages[index].toFixed(1) + "% · " + money(amounts[index]);
+                  const percentages = [
+                    expensePercent,
+                    allocationPercent,
+                    availablePercent
+                  ];
+
+                  const index = context.datasetIndex;
+
+                  return percentages[index].toFixed(1) +
+                    "% · " + money(amounts[index]);
                 }
               }
             }
           }
-        },
-        plugins: [{
-          id: "percentageLabels",
-          afterDatasetsDraw(chart){
-            const {ctx} = chart;
-            ctx.save();
-            ctx.font = "bold 11px DM Sans";
-            ctx.fillStyle = "#273248";
-            ctx.textAlign = "left";
-            ctx.textBaseline = "middle";
-
-            chart.data.datasets[0].data.forEach((value, index) => {
-              if(value <= 0) return;
-
-              const bar = chart.getDatasetMeta(0).data[index];
-              if(!bar) return;
-
-              const x = Math.min(bar.x + 8, chart.chartArea.right - 35);
-              ctx.fillText(value.toFixed(1) + "%", x, bar.y);
-            });
-
-            ctx.restore();
-          }
-        }]
+        }
       });
     }
   }
