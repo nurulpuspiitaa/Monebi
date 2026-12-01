@@ -908,15 +908,31 @@ if (totalContainer) {
       categoryChart = new Chart(canvas, {
         type: "doughnut",
 
-        data: {
-          labels,
-          datasets: [{
-            data: values,
-            borderWidth: 2,
-            borderColor: "#ffffff",
-            hoverOffset: 5
-          }]
-        },
+data: {
+  labels,
+  datasets: [{
+    data: values,
+    backgroundColor: labels.map((_, index) => {
+      const palette = [
+        "#8DA5EE",
+        "#65B99A",
+        "#E59A9A",
+        "#F3C878",
+        "#B69AE8",
+        "#79BBD2",
+        "#E6A77C",
+        "#A5C88A",
+        "#D18EB4",
+        "#A0A0C8"
+      ];
+
+      return palette[index % palette.length];
+    }),
+    borderWidth: 2,
+    borderColor: "#ffffff",
+    hoverOffset: 5
+  }]
+},
 
         options: {
           responsive: true,
@@ -929,47 +945,92 @@ if (totalContainer) {
               display: false
             },
 
-            tooltip: {
-              callbacks: {
-                label: context =>
-                  `${context.label}: ${money(context.raw)}`
-              }
-            }
+data: {
+  labels,
+  datasets: [{
+    data: values,
+    backgroundColor: labels.map((_, index) => {
+      const palette = [
+        "#8DA5EE",
+        "#65B99A",
+        "#E59A9A",
+        "#F3C878",
+        "#B69AE8",
+        "#79BBD2",
+        "#E6A77C",
+        "#A5C88A",
+        "#D18EB4",
+        "#A0A0C8"
+      ];
+
+      return palette[index % palette.length];
+    }),
+    borderWidth: 2,
+    borderColor: "#ffffff",
+    hoverOffset: 5
+  }]
+},
           }
         }
       });
     }
 
-    // LEGEND
+// LEGEND
 
-    if (legend) {
+if (legend) {
 
-      legend.innerHTML = hasData
-        ? labels.map((label, index) => {
+  legend.innerHTML = hasData
+    ? labels.map((label, index) => {
 
-            const percentage = total
-              ? (values[index] / total * 100).toFixed(1)
-              : 0;
+        const palette = [
+          "#8DA5EE",
+          "#65B99A",
+          "#E59A9A",
+          "#F3C878",
+          "#B69AE8",
+          "#79BBD2",
+          "#E6A77C",
+          "#A5C88A",
+          "#D18EB4",
+          "#A0A0C8"
+        ];
 
-            return `
-              <div class="chart-legend-item">
+        const color = palette[index % palette.length];
 
-                <div class="chart-legend-info">
-                  <strong>${escapeHTML(label)}</strong>
-                  <small>${percentage}%</small>
-                </div>
+        return `
+          <div class="chart-legend-item">
 
-                <span class="chart-legend-value">
-                  ${money(values[index])}
-                </span>
+            <div class="chart-legend-info">
+              <span class="chart-legend-dot"
+                style="background-color: ${color}">
+              </span>
 
-              </div>
-            `;
+              <strong>${escapeHTML(label)}</strong>
+            </div>
 
-          }).join("")
-        : "";
-    }
+          </div>
+        `;
+
+      }).join("")
+    : "";
+}
   }
+
+function getCategoryColor(category) {
+  const name = String(category || "Other")
+    .trim()
+    .toLowerCase();
+
+  let hash = 0;
+
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const hue = Math.abs(hash) % 360;
+
+  return `hsl(${hue}, 65%, 65%)`;
+}
 
   // -------------------------
   // INCOME VS EXPENSES
