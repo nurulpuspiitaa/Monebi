@@ -179,14 +179,20 @@ function updateSummary(){
 
 
 function addTransaction(type){
-  const form = byId(type === "expense" ? "expenseForm" : "incomeForm");
+  const formId = {
+    expense: "expenseForm",
+    income: "incomeForm",
+    allocation: "allocationForm"
+  };
+
+  const form = byId(formId[type]);
   if(!form) return;
 
-  const amountInput = byId(type === "expense" ? "expenseAmount" : "incomeAmount");
-  const categoryInput = byId(type === "expense" ? "expenseCategory" : "incomeCategory");
-  const dateInput = byId(type === "expense" ? "expenseDate" : "incomeDate");
-  const nameInput = byId(type === "expense" ? "expenseName" : "incomeName");
-  const notesInput = byId(type === "expense" ? "expenseNotes" : "incomeNotes");
+  const amountInput = byId(
+    type === "expense" ? "expenseAmount" :
+    type === "income" ? "incomeAmount" :
+    "allocationAmount"
+  );
 
   const amount = Number(amountInput.value);
 
@@ -196,36 +202,82 @@ function addTransaction(type){
     return;
   }
 
-  if(!categoryInput.value){
-    categoryInput.focus();
-    alert("Please choose a category.");
-    return;
+  let transaction;
+
+  if(type === "allocation"){
+    const goalInput = byId("allocationGoal");
+    const nameInput = byId("allocationName");
+    const dateInput = byId("allocationDate");
+    const notesInput = byId("allocationNotes");
+
+    transaction = {
+      id: uid(),
+      type: "allocation",
+      amount,
+      category: "Allocation",
+      goalId: goalInput?.value || "",
+      name: nameInput?.value.trim() || "",
+      date: dateInput?.value || today(),
+      notes: notesInput?.value.trim() || "",
+      paymentMethod: "",
+      createdAt: Date.now()
+    };
+  } else {
+    const categoryInput = byId(
+      type === "expense" ? "expenseCategory" : "incomeCategory"
+    );
+
+    const dateInput = byId(
+      type === "expense" ? "expenseDate" : "incomeDate"
+    );
+
+    const nameInput = byId(
+      type === "expense" ? "expenseName" : "incomeName"
+    );
+
+    const notesInput = byId(
+      type === "expense" ? "expenseNotes" : "incomeNotes"
+    );
+
+    if(!categoryInput.value){
+      categoryInput.focus();
+      alert("Please choose a category.");
+      return;
+    }
+
+    transaction = {
+      id: uid(),
+      type,
+      amount,
+      category: categoryInput.value,
+      date: dateInput.value || today(),
+      name: nameInput.value.trim(),
+      notes: notesInput.value.trim(),
+
+      paymentMethod: type === "expense"
+        ? (byId("expensePaymentMethod")?.value || "")
+        : "",
+
+      goalId: type === "expense" && categoryInput.value === "Saving"
+        ? (byId("savingGoal")?.value || "")
+        : "",
+
+      createdAt: Date.now()
+    };
   }
-
-  const transaction = {
-  id: uid(),
-  type,
-  amount,
-  category: categoryInput.value,
-  date: dateInput.value || today(),
-  name: nameInput.value.trim(),
-  notes: notesInput.value.trim(),
-
-  paymentMethod: type === "expense"
-    ? (byId("expensePaymentMethod")?.value || "")
-    : "",
-
-  goalId: type === "expense" && categoryInput.value === "Saving"
-    ? (byId("savingGoal")?.value || "")
-    : "",
-  createdAt: Date.now()
-};
 
   data.transactions.push(transaction);
   persist();
 
   form.reset();
-  if(dateInput) dateInput.value = today();
+
+  const dateField = byId(
+    type === "expense" ? "expenseDate" :
+    type === "income" ? "incomeDate" :
+    "allocationDate"
+  );
+
+  if(dateField) dateField.value = today();
 
   render();
   switchSlide(type);
@@ -234,20 +286,80 @@ function addTransaction(type){
 
 
 function renderHistory(){
-    const list=byId("transactionList")||byId("historyList")||$(".transaction-list");if(!list)return;
-    const q=(byId("historySearch")?.value||"").toLowerCase();
-    const category=byId("historyCategory")?.value||"";
-    const type=byId("historyType")?.value||"";
-    let arr=[...data.transactions].filter(t=>(!category||t.category===category)&&(!type||t.type===type)&&(!q||`${t.name} ${t.category} ${t.notes}`.toLowerCase().includes(q)));
-    arr.sort((a,b)=>sortOrder==="newest"?new Date(b.date)-new Date(a.date):new Date(a.date)-new Date(b.date));
-    if(!arr.length){list.innerHTML='<div class="empty-state">No transactions yet.</div>';return;}
-    list.innerHTML=arr.map(t=>`<article class="transaction-item" data-id="${escapeHTML(t.id)}">
-      <div class="transaction-icon">${icons[t.category]||"💳"}</div>
-      <div class="transaction-info"><strong>${escapeHTML(t.name||t.category)}</strong><small>${escapeHTML(t.category)} · ${escapeHTML(t.date)}${t.notes?` · ${escapeHTML(t.notes)}`:""}</small></div>
-      <div class="transaction-amount ${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"−"}${money(t.amount)}
-      <button class="delete-transaction" data-delete="${escapeHTML(t.id)}" aria-label="Delete transaction">×</button></div>
-    </article>`).join("");
+  const list = byId("transactionList") || byId("historyList") || $(".transaction-list");
+  if(!list) return;
+
+  const q = (byId("historySearch")?.value || "").toLowerCase();
+
+  const category = (
+    byId("transactionCategoryFilter")?.value ||
+    byId("historyCategory")?.value ||
+    ""
+  );
+
+  const type = (
+    byId("transactionTypeFilter")?.value ||
+    byId("historyType")?.value ||
+    ""
+  );
+
+  let arr = [...data.transactions].filter(t =>
+    (!category || t.category === category) &&
+    (!type || t.type === type) &&
+    (!q || `${t.name} ${t.category} ${t.notes}`.toLowerCase().includes(q))
+  );
+
+  arr.sort((a,b) =>
+    sortOrder === "newest"
+      ? new Date(b.date) - new Date(a.date)
+      : new Date(a.date) - new Date(b.date)
+  );
+
+  if(!arr.length){
+    list.innerHTML = '<div class="empty-state">No transactions yet.</div>';
+    return;
   }
+
+  list.innerHTML = arr.map(t => {
+    const isIncome = t.type === "income";
+    const isAllocation = t.type === "allocation";
+
+    const typeLabel = isIncome
+      ? "Income"
+      : isAllocation
+      ? "Allocation"
+      : "Expense";
+
+    const amountSign = isIncome ? "+" : "−";
+
+    return `
+      <article class="transaction-item" data-id="${escapeHTML(t.id)}">
+
+        <div class="transaction-icon">
+          ${icons[t.category] || (isAllocation ? "🎯" : "💳")}
+        </div>
+
+        <div class="transaction-info">
+          <strong>${escapeHTML(t.name || t.category)}</strong>
+          <small>
+            ${escapeHTML(typeLabel)} · ${escapeHTML(t.date)}
+            ${t.notes ? ` · ${escapeHTML(t.notes)}` : ""}
+          </small>
+        </div>
+
+        <div class="transaction-amount ${t.type}">
+          ${amountSign}${money(t.amount)}
+          <button
+            class="delete-transaction"
+            data-delete="${escapeHTML(t.id)}"
+            aria-label="Delete transaction"
+          >×</button>
+        </div>
+
+      </article>
+    `;
+  }).join("");
+}
 
 
 function renderCharts(){
