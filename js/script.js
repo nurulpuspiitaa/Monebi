@@ -651,6 +651,134 @@
     };
   }
 
+
+function getDistributionPeriods(period, customUnit, anchorDate) {
+  const anchor = anchorDate
+    ? new Date(`${anchorDate}T12:00:00`)
+    : new Date();
+
+  const format = dateString;
+
+  // Last 3 Weeks: calendar weeks (Monday-Sunday)
+  if (period === "week") {
+    const current = new Date(anchor);
+    const day = current.getDay();
+    const mondayOffset = (day + 6) % 7;
+
+    const currentMonday = new Date(current);
+    currentMonday.setDate(current.getDate() - mondayOffset);
+
+    return [0, 1, 2].map(offset => {
+      const start = new Date(currentMonday);
+      start.setDate(currentMonday.getDate() - (offset * 7));
+
+      const end = new Date(start);
+
+      if (offset === 0) {
+        end.setDate(current.getDate());
+      } else {
+        end.setDate(start.getDate() + 6);
+      }
+
+      return {
+        start: format(start),
+        end: format(end),
+        label: `${format(start)} – ${format(end)}`
+      };
+    });
+  }
+
+  // Last 3 Months: calendar months
+  if (period === "month") {
+    return [0, 1, 2].map(offset => {
+      const start = new Date(
+        anchor.getFullYear(),
+        anchor.getMonth() - offset,
+        1
+      );
+
+      const end = offset === 0
+        ? new Date(anchor)
+        : new Date(
+            start.getFullYear(),
+            start.getMonth() + 1,
+            0
+          );
+
+      return {
+        start: format(start),
+        end: format(end),
+        label: start.toLocaleDateString("en-US", {
+          month: "short",
+          year: "numeric"
+        })
+      };
+    });
+  }
+
+  // Custom: three rolling periods based on selected date
+  const periods = [];
+
+  for (let offset = 0; offset < 3; offset++) {
+    const end = new Date(anchor);
+    const start = new Date(anchor);
+
+    if (customUnit === "week") {
+      end.setDate(anchor.getDate() - (offset * 7));
+      start.setDate(end.getDate() - 6);
+    } else {
+      const endMonth = new Date(
+        anchor.getFullYear(),
+        anchor.getMonth() - offset,
+        1
+      );
+
+      const lastDay = new Date(
+        endMonth.getFullYear(),
+        endMonth.getMonth() + 1,
+        0
+      ).getDate();
+
+      const endDay = Math.min(anchor.getDate(), lastDay);
+
+      end.setFullYear(
+        endMonth.getFullYear(),
+        endMonth.getMonth(),
+        endDay
+      );
+
+      const previousMonth = new Date(
+        end.getFullYear(),
+        end.getMonth() - 1,
+        1
+      );
+
+      const previousLastDay = new Date(
+        previousMonth.getFullYear(),
+        previousMonth.getMonth() + 1,
+        0
+      ).getDate();
+
+      const previousDay = Math.min(end.getDate(), previousLastDay);
+
+      start.setFullYear(
+        previousMonth.getFullYear(),
+        previousMonth.getMonth(),
+        previousDay + 1
+      );
+    }
+
+    periods.push({
+      start: format(start),
+      end: format(end),
+      label: `${format(start)} – ${format(end)}`
+    });
+  }
+
+  return periods;
+}
+
+
   function filterByDate(transactions, start, end) {
     return transactions.filter(transaction =>
       transaction.date >= start &&
@@ -971,149 +1099,183 @@
   // INCOME DISTRIBUTION
   // -------------------------
 
-  function renderDistribution() {
+  
+function renderDistribution() {
+  const canvas = byId("distributionChart");
+  const legend = byId("distributionLegend");
+  const emptyElement = byId("distributionChartEmpty");
 
-    const canvas = byId("distributionChart");
-    const legend = byId("distributionLegend");
-    const emptyElement = byId("distributionChartEmpty");
+  if (!canvas) return;
 
-    if (!canvas) return;
+  const period = byId("distributionPeriod")?.value || "month";
+  const customUnit = byId("distributionCustomUnit")?.value || "month";
+  const anchorDate = byId("distributionEndDate")?.value || "";
 
-    const period =
-      byId("distributionPeriod")?.value || "month";
+  const customContainer = byId("distributionCustomPeriod");
 
-    const startDate =
-      byId("distributionStartDate")?.value || "";
+  if (customContainer) {
+    customContainer.hidden = period !== "custom";
+  }
 
-    const endDate =
-      byId("distributionEndDate")?.value || "";
+  const periods = getDistributionPeriods(
+    period,
+    customUnit,
+    anchorDate
+  );
 
-    const range = getPeriodDates(
-      period,
-      startDate,
-      endDate
-    );
+  const colors = {
+    income: "#65B99A",
+    expense: "#E59A9A",
+    allocation: "#8DA5EE"
+  };
 
-    const customContainer =
-      byId("distributionCustomPeriod");
+  const series = {
+    income: [],
+    expense: [],
+    allocation: []
+  };
 
-    if (customContainer) {
-      customContainer.style.display =
-        period === "custom" ? "flex" : "none";
-    }
+  const labels = [];
+
+  periods.forEach(item => {
+    labels.push(item.label);
 
     const transactions = filterByDate(
-      data.transactions.filter(
-        transaction => transaction.type === "income"
-      ),
-      range.start,
-      range.end
+      data.transactions,
+      item.start,
+      item.end
     );
 
-    const grouped = {};
+    series.income.push(
+      transactions
+        .filter(t => t.type === "income")
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+    );
 
-    transactions.forEach(transaction => {
+    series.expense.push(
+      transactions
+        .filter(t => t.type === "expense" && t.category !== "Saving")
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+    );
 
-      const label = transaction.category || "Other Income";
+    series.allocation.push(
+      transactions
+        .filter(t => t.type === "allocation")
+        .reduce((sum, t) => sum + Number(t.amount || 0), 0)
+    );
+  });
 
-      grouped[label] = (grouped[label] || 0) +
-        Number(transaction.amount || 0);
-    });
+  const hasData = Object.values(series).some(values =>
+    values.some(value => value > 0)
+  );
 
-    const labels = Object.keys(grouped);
-    const values = Object.values(grouped);
+  if (emptyElement) {
+    emptyElement.style.display = hasData ? "none" : "block";
+  }
 
-    const hasData = labels.length > 0;
+  canvas.style.display = hasData ? "block" : "none";
 
-    if (emptyElement) {
-      emptyElement.style.display =
-        hasData ? "none" : "block";
-    }
+  if (distributionChart) {
+    distributionChart.destroy();
+    distributionChart = null;
+  }
 
-    canvas.style.display =
-      hasData ? "block" : "none";
+  if (hasData && window.Chart) {
+    distributionChart = new Chart(canvas, {
+      type: "bar",
 
-    if (distributionChart) {
-      distributionChart.destroy();
-      distributionChart = null;
-    }
+      data: {
+        labels,
 
-    if (hasData && window.Chart) {
+        datasets: [
+          {
+            label: "Income",
+            data: series.income,
+            backgroundColor: colors.income,
+            borderRadius: 4
+          },
+          {
+            label: "Expenses",
+            data: series.expense,
+            backgroundColor: colors.expense,
+            borderRadius: 4
+          },
+          {
+            label: "Allocation",
+            data: series.allocation,
+            backgroundColor: colors.allocation,
+            borderRadius: 4
+          }
+        ]
+      },
 
-      distributionChart = new Chart(canvas, {
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
 
-        type: "doughnut",
-
-        data: {
-          labels,
-
-          datasets: [{
-            data: values,
-            borderWidth: 2,
-            borderColor: "#ffffff",
-            hoverOffset: 5
-          }]
+        scales: {
+          x: {
+            stacked: true,
+            beginAtZero: true
+          },
+          y: {
+            stacked: true
+          }
         },
 
-        options: {
+        plugins: {
+          legend: {
+            display: true,
+            position: "bottom"
+          },
 
-          responsive: true,
-          maintainAspectRatio: false,
-
-          cutout: "65%",
-
-          plugins: {
-
-            legend: {
-              display: false
-            },
-
-            tooltip: {
-              callbacks: {
-                label: context =>
-                  `${context.label}: ${money(context.raw)}`
-              }
+          tooltip: {
+            callbacks: {
+              label: context =>
+                `${context.dataset.label}: ${money(context.raw)}`
             }
           }
         }
-      });
-    }
+      }
+    });
+  }
 
-    // LEGEND
+  if (legend) {
+    legend.innerHTML = "";
 
-    if (legend) {
+    if (hasData) {
+      const totals = {
+        income: series.income.reduce((a, b) => a + b, 0),
+        expense: series.expense.reduce((a, b) => a + b, 0),
+        allocation: series.allocation.reduce((a, b) => a + b, 0)
+      };
 
-      const total = values.reduce(
-        (sum, value) => sum + value,
-        0
-      );
+      legend.innerHTML = `
+        <div class="chart-legend-item">
+          <div class="chart-legend-info">
+            <strong>Income</strong>
+          </div>
+          <span class="chart-legend-value">${money(totals.income)}</span>
+        </div>
 
-      legend.innerHTML = hasData
-        ? labels.map((label, index) => {
+        <div class="chart-legend-item">
+          <div class="chart-legend-info">
+            <strong>Expenses</strong>
+          </div>
+          <span class="chart-legend-value">${money(totals.expense)}</span>
+        </div>
 
-            const percentage = total
-              ? (values[index] / total * 100).toFixed(1)
-              : 0;
-
-            return `
-              <div class="chart-legend-item">
-
-                <div class="chart-legend-info">
-                  <strong>${escapeHTML(label)}</strong>
-                  <small>${percentage}%</small>
-                </div>
-
-                <span class="chart-legend-value">
-                  ${money(values[index])}
-                </span>
-
-              </div>
-            `;
-
-          }).join("")
-        : "";
+        <div class="chart-legend-item">
+          <div class="chart-legend-info">
+            <strong>Allocation</strong>
+          </div>
+          <span class="chart-legend-value">${money(totals.allocation)}</span>
+        </div>
+      `;
     }
   }
+}
 
 
 function renderFinancialTrend() {
@@ -1770,13 +1932,16 @@ byId("comparisonStartDate")?.addEventListener("change", renderComparison);
 
 byId("comparisonEndDate")?.addEventListener("change", renderComparison);
 
+
 // Income Distribution period
 byId("distributionPeriod")?.addEventListener("change", renderDistribution);
 
-// Income Distribution custom dates
-byId("distributionStartDate")?.addEventListener("change", renderDistribution);
+// Income Distribution custom unit
+byId("distributionCustomUnit")?.addEventListener("change", renderDistribution);
 
+// Income Distribution custom date
 byId("distributionEndDate")?.addEventListener("change", renderDistribution);
+
 
 // Financial Trend period
 byId("financialTrendPeriod")?.addEventListener("change", renderFinancialTrend);
