@@ -1,544 +1,1508 @@
 
 /* Monetra — Personal Finance, Made Clear
-   Vanilla JavaScript for transactions, custom categories, charts, swipe input and navigation.
+   Core data, storage, categories and summary.
 */
+
 (() => {
   "use strict";
-  const $ = (s, root=document) => root.querySelector(s);
-  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const STORAGE_KEY = "monetra_data_v1";
-const defaultCategories = {
-  expense: [
-    "Food & Drinks",
-    "Transportation",
-    "Shopping",
-    "Bills",
-    "Health",
-    "Entertainment",
-    "Saving"
-  ],
-  income: [
-    "Salary",
-    "Business",
-    "Freelance",
-    "Gift",
-    "Other Income"
-  ]
-};
 
-  const icons = { "Food & Drink":"🍜","Transportation":"🚗","Shopping":"🛍️","Bills":"🧾","Health":"💊","Education":"📚","Entertainment":"🎬","Other":"📦","Salary":"💼","Business":"🏪","Freelance":"💻","Gift":"🎁","Saving":"💰" };
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+  const STORAGE_KEY = "monetra_data_v1";
+
+  const defaultCategories = {
+    expense: [
+      "Food & Drinks",
+      "Transportation",
+      "Shopping",
+      "Bills",
+      "Health",
+      "Entertainment",
+      "Saving"
+    ],
+    income: [
+      "Salary",
+      "Business",
+      "Freelance",
+      "Gift",
+      "Other Income"
+    ]
+  };
+
+  const icons = {
+    "Food & Drinks": "🍜",
+    "Food & Drink": "🍜",
+    "Transportation": "🚗",
+    "Shopping": "🛍️",
+    "Bills": "🧾",
+    "Health": "💊",
+    "Education": "📚",
+    "Entertainment": "🎬",
+    "Other": "📦",
+    "Salary": "💼",
+    "Business": "🏪",
+    "Freelance": "💻",
+    "Gift": "🎁",
+    "Saving": "💰",
+    "Allocation": "🎯"
+  };
+
   let data = loadData();
-  let categoryChart, comparisonChart, trendChart;
-  let trendPeriod = "month", trendCategory = "all", sortOrder = "newest";
+
+  let categoryChart, comparisonChart, distributionChart, trendChart;
+
+  let trendPeriod = "month";
+  let trendCategory = "all";
+  let sortOrder = "newest";
   let currentSlide = "expense";
 
- function loadData(){
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  // -------------------------
+  // STORAGE
+  // -------------------------
 
-    if(saved && Array.isArray(saved.transactions)){
-      saved.categories = saved.categories || {};
+  function loadData() {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY)
+      );
 
-      saved.categories.expense = [
-        ...new Set([
-          ...defaultCategories.expense,
-          ...(saved.categories.expense || [])
-        ])
-      ];
+      if (saved && Array.isArray(saved.transactions)) {
 
-      saved.categories.income = [
-        ...new Set([
-          ...defaultCategories.income,
-          ...(saved.categories.income || [])
-        ])
-      ];
+        saved.categories = saved.categories || {};
 
-      saved.goals = saved.goals || [];
+        saved.categories.expense = [
+          ...new Set([
+            ...defaultCategories.expense,
+            ...(Array.isArray(saved.categories.expense)
+              ? saved.categories.expense
+              : [])
+          ])
+        ];
 
-      return saved;
+        saved.categories.income = [
+          ...new Set([
+            ...defaultCategories.income,
+            ...(Array.isArray(saved.categories.income)
+              ? saved.categories.income
+              : [])
+          ])
+        ];
+
+        saved.goals = Array.isArray(saved.goals)
+          ? saved.goals
+          : [];
+
+        return saved;
+      }
+
+    } catch (error) {
+      console.warn("Unable to load Monetra data:", error);
     }
-  } catch(e){}
 
-  return {
-    transactions:[],
-    categories:{
-      expense:[...defaultCategories.expense],
-      income:[...defaultCategories.income]
-    },
-    goals:[]
-  };
-}
+    return {
+      transactions: [],
+      categories: {
+        expense: [...defaultCategories.expense],
+        income: [...defaultCategories.income]
+      },
+      goals: []
+    };
+  }
 
+  function persist() {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(data)
+    );
+  }
 
-  function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  // -------------------------
+  // UTILITIES
+  // -------------------------
 
-  function uid(){ return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+  function uid() {
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
 
-  function money(n){ return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0); }
+  function money(amount) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(Number(amount) || 0);
+  }
 
-  function dateString(d){ return new Date(d).toISOString().slice(0,10); }
+  function dateString(date) {
+    const d = new Date(date);
 
-  function today(){ return dateString(new Date()); }
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
 
-  function updateTodayLabel(){
-  const el = byId("todayLabel");
-  if(!el) return;
+    return `${year}-${month}-${day}`;
+  }
 
-  const date = new Date();
+  function today() {
+    return dateString(new Date());
+  }
 
-  const formatted = date.toLocaleDateString("en-US", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  });
+  function byId(id) {
+    return document.getElementById(id);
+  }
 
-  el.textContent = `Today · ${formatted}`;
-}
+  function setText(selector, value) {
+    const element = $(selector);
 
-  function byId(id){ return document.getElementById(id); }
+    if (element) {
+      element.textContent = value;
+    }
+  }
 
-  function ensureCategoryLists(){
-  const expenseSelect = byId("expenseCategory");
-  const incomeSelect = byId("incomeCategory");
-  const historySelect = byId("transactionCategoryFilter");
-  const trendSelect = byId("trendCategory");
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
 
-  function populate(select, categories, label){
-    if(!select) return;
+  // -------------------------
+  // DATE LABEL
+  // -------------------------
+
+  function updateTodayLabel() {
+    const element = byId("todayLabel");
+
+    if (!element) return;
+
+    const date = new Date();
+
+    const formatted = date.toLocaleDateString("en-US", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+
+    element.textContent = `Today · ${formatted}`;
+  }
+
+  // -------------------------
+  // CATEGORY MANAGEMENT
+  // -------------------------
+
+  function ensureCategoryLists() {
+
+    const expenseSelect = byId("expenseCategory");
+    const incomeSelect = byId("incomeCategory");
+    const historySelect = byId("transactionCategoryFilter");
+    const trendSelect = byId("trendCategory");
+
+    function populate(select, categories, label) {
+      if (!select) return;
+
+      const current = select.value;
+
+      select.innerHTML = `<option value="">${label}</option>`;
+
+      categories.forEach(category => {
+        select.insertAdjacentHTML(
+          "beforeend",
+          `<option value="${escapeHTML(category)}">
+            ${escapeHTML(category)}
+          </option>`
+        );
+      });
+
+      if (
+        [...select.options].some(option => option.value === current)
+      ) {
+        select.value = current;
+      }
+    }
+
+    populate(
+      expenseSelect,
+      data.categories.expense,
+      "Choose category"
+    );
+
+    populate(
+      incomeSelect,
+      data.categories.income,
+      "Choose category"
+    );
+
+    const allCategories = [
+      ...new Set([
+        ...data.categories.expense,
+        ...data.categories.income
+      ])
+    ];
+
+    populate(
+      historySelect,
+      allCategories,
+      "All categories"
+    );
+
+    populate(
+      trendSelect,
+      data.categories.expense,
+      "All categories"
+    );
+  }
+
+  // -------------------------
+  // GOAL OPTIONS
+  // -------------------------
+
+  function fillGoalOptions() {
+    const select = byId("savingGoal");
+
+    if (!select) return;
 
     const current = select.value;
-    select.innerHTML = `<option value="">${label}</option>`;
 
-    categories.forEach(category=>{
+    select.innerHTML = `
+      <option value="">General saving</option>
+    `;
+
+    data.goals.forEach(goal => {
       select.insertAdjacentHTML(
         "beforeend",
-        `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+        `<option value="${escapeHTML(goal.id)}">
+          ${escapeHTML(goal.name)}
+        </option>`
       );
     });
-    if([...select.options].some(option=>option.value===current)){
-      select.value=current;
+
+    if (
+      [...select.options].some(option => option.value === current)
+    ) {
+      select.value = current;
     }
   }
 
-  populate(expenseSelect,data.categories.expense,"Choose category");
-  populate(incomeSelect,data.categories.income,"Choose category");
+  // -------------------------
+  // FINANCIAL TOTALS
+  // -------------------------
 
-  const allCategories = [
-    ...new Set([
-      ...data.categories.expense,
-      ...data.categories.income
-    ])
-  ];
+  function totals() {
 
-  populate(historySelect,allCategories,"All categories");
-  populate(trendSelect,data.categories.expense,"All categories");
-}
+    const incomes = data.transactions
+      .filter(transaction => transaction.type === "income")
+      .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+    const expenses = data.transactions
+      .filter(transaction =>
+        transaction.type === "expense" &&
+        transaction.category !== "Saving"
+      )
+      .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
+    const savings = data.transactions
+      .filter(transaction =>
+        transaction.type === "expense" &&
+        transaction.category === "Saving"
+      )
+      .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  function fillGoalOptions(){
-  const sel=byId("savingGoal");
-  if(!sel)return;
+    const allocations = data.transactions
+      .filter(transaction => transaction.type === "allocation")
+      .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
 
-  const current=sel.value;
-  sel.innerHTML='<option value="">General saving</option>';
-
-  data.goals.forEach(g=>{
-    sel.insertAdjacentHTML(
-      "beforeend",
-      `<option value="${escapeHTML(g.id)}">${escapeHTML(g.name)}</option>`
-    );
-  });
-
-  if([...sel.options].some(o=>o.value===current)){
-    sel.value=current;
-  }
-}
-
-
-function totals(){
-  const incomes = data.transactions
-    .filter(t => t.type === "income")
-    .reduce((s,t) => s + t.amount, 0);
-
-  const expenses = data.transactions
-    .filter(t => t.type === "expense" && t.category !== "Saving")
-    .reduce((s,t) => s + t.amount, 0);
-
-  // Legacy Saving transactions
-  const savings = data.transactions
-    .filter(t => t.type === "expense" && t.category === "Saving")
-    .reduce((s,t) => s + t.amount, 0);
-
-  // New Allocation transactions
-  const allocations = data.transactions
-    .filter(t => t.type === "allocation")
-    .reduce((s,t) => s + t.amount, 0);
-
-  return {
-    incomes,
-    expenses,
-    savings,
-    allocations,
-    balance: incomes - expenses - savings - allocations
-  };
-}
-
-
-  function setText(selector,value){const el=$(selector);if(el)el.textContent=value;}
-
-
-function updateSummary(){
-  const t = totals();
-
-  setText("#availableBalance", money(t.balance));
-  setText("#totalIncome", money(t.incomes));
-  setText("#totalExpenses", money(t.expenses));
-}
-
-
-function addTransaction(type){
-  const formId = {
-    expense: "expenseForm",
-    income: "incomeForm",
-    allocation: "allocationForm"
-  };
-
-  const form = byId(formId[type]);
-  if(!form) return;
-
-  const amountInput = byId(
-    type === "expense" ? "expenseAmount" :
-    type === "income" ? "incomeAmount" :
-    "allocationAmount"
-  );
-
-  const amount = Number(amountInput.value);
-
-  if(!amount || amount <= 0){
-    amountInput.focus();
-    alert("Please enter a valid amount.");
-    return;
-  }
-
-  let transaction;
-
-  if(type === "allocation"){
-    const goalInput = byId("allocationGoal");
-    const nameInput = byId("allocationName");
-    const dateInput = byId("allocationDate");
-    const notesInput = byId("allocationNotes");
-
-    transaction = {
-      id: uid(),
-      type: "allocation",
-      amount,
-      category: "Allocation",
-      goalId: goalInput?.value || "",
-      name: nameInput?.value.trim() || "",
-      date: dateInput?.value || today(),
-      notes: notesInput?.value.trim() || "",
-      paymentMethod: "",
-      createdAt: Date.now()
+    return {
+      incomes,
+      expenses,
+      savings,
+      allocations,
+      balance: incomes - expenses - savings - allocations
     };
-  } else {
-    const categoryInput = byId(
-      type === "expense" ? "expenseCategory" : "incomeCategory"
+  }
+
+  // -------------------------
+  // SUMMARY
+  // -------------------------
+
+  function updateSummary() {
+
+    const financialTotals = totals();
+
+    setText(
+      "#availableBalance",
+      money(financialTotals.balance)
     );
 
-    const dateInput = byId(
-      type === "expense" ? "expenseDate" : "incomeDate"
+    setText(
+      "#totalIncome",
+      money(financialTotals.incomes)
     );
 
-    const nameInput = byId(
-      type === "expense" ? "expenseName" : "incomeName"
+    setText(
+      "#totalExpenses",
+      money(financialTotals.expenses)
+    );
+  }
+
+
+  // -------------------------
+  // ADD TRANSACTION
+  // -------------------------
+
+  function addTransaction(type) {
+
+    const formId = {
+      expense: "expenseForm",
+      income: "incomeForm",
+      allocation: "allocationForm"
+    };
+
+    const form = byId(formId[type]);
+
+    if (!form) return;
+
+    const amountInput = byId(
+      type === "expense" ? "expenseAmount" :
+      type === "income" ? "incomeAmount" :
+      "allocationAmount"
     );
 
-    const notesInput = byId(
-      type === "expense" ? "expenseNotes" : "incomeNotes"
-    );
+    if (!amountInput) return;
 
-    if(!categoryInput.value){
-      categoryInput.focus();
-      alert("Please choose a category.");
+    const amount = Number(amountInput.value);
+
+    if (!amount || amount <= 0) {
+      amountInput.focus();
+      alert("Please enter a valid amount.");
       return;
     }
 
-    transaction = {
-      id: uid(),
-      type,
-      amount,
-      category: categoryInput.value,
-      date: dateInput.value || today(),
-      name: nameInput.value.trim(),
-      notes: notesInput.value.trim(),
+    let transaction;
 
-      paymentMethod: type === "expense"
-        ? (byId("expensePaymentMethod")?.value || "")
-        : "",
+    // ALLOCATION
+    if (type === "allocation") {
 
-      goalId: type === "expense" && categoryInput.value === "Saving"
-        ? (byId("savingGoal")?.value || "")
-        : "",
+      const goalInput = byId("allocationGoal");
+      const nameInput = byId("allocationName");
+      const dateInput = byId("allocationDate");
+      const notesInput = byId("allocationNotes");
 
-      createdAt: Date.now()
+      transaction = {
+        id: uid(),
+        type: "allocation",
+        amount,
+        category: "Allocation",
+        goalId: goalInput?.value || "",
+        name: nameInput?.value.trim() || "",
+        date: dateInput?.value || today(),
+        notes: notesInput?.value.trim() || "",
+        paymentMethod: "",
+        createdAt: Date.now()
+      };
+
+    } else {
+
+      // EXPENSE / INCOME
+
+      const categoryInput = byId(
+        type === "expense"
+          ? "expenseCategory"
+          : "incomeCategory"
+      );
+
+      const dateInput = byId(
+        type === "expense"
+          ? "expenseDate"
+          : "incomeDate"
+      );
+
+      const nameInput = byId(
+        type === "expense"
+          ? "expenseName"
+          : "incomeName"
+      );
+
+      const notesInput = byId(
+        type === "expense"
+          ? "expenseNotes"
+          : "incomeNotes"
+      );
+
+      if (!categoryInput?.value) {
+        categoryInput?.focus();
+        alert("Please choose a category.");
+        return;
+      }
+
+      transaction = {
+        id: uid(),
+        type,
+        amount,
+        category: categoryInput.value,
+        date: dateInput?.value || today(),
+        name: nameInput?.value.trim() || "",
+        notes: notesInput?.value.trim() || "",
+
+        paymentMethod: type === "expense"
+          ? (byId("expensePaymentMethod")?.value || "")
+          : "",
+
+        goalId:
+          type === "expense" &&
+          categoryInput.value === "Saving"
+            ? (byId("savingGoal")?.value || "")
+            : "",
+
+        createdAt: Date.now()
+      };
+    }
+
+    data.transactions.push(transaction);
+
+    persist();
+
+    form.reset();
+
+    const dateField = byId(
+      type === "expense" ? "expenseDate" :
+      type === "income" ? "incomeDate" :
+      "allocationDate"
+    );
+
+    if (dateField) {
+      dateField.value = today();
+    }
+
+    render();
+
+    switchSlide(type);
+
+    byId("transactionModal")?.close();
+  }
+
+
+  // -------------------------
+  // TRANSACTION HISTORY
+  // -------------------------
+
+  function renderHistory() {
+
+    const list = byId("transactionList");
+
+    if (!list) return;
+
+    const categoryFilter =
+      byId("transactionCategoryFilter")?.value || "";
+
+    const typeFilter =
+      byId("transactionTypeFilter")?.value || "all";
+
+    const selectedSort =
+      byId("sortSelect")?.value || sortOrder;
+
+    sortOrder = selectedSort;
+
+    let transactions = [...data.transactions];
+
+    // FILTER CATEGORY
+    if (categoryFilter) {
+      transactions = transactions.filter(
+        transaction => transaction.category === categoryFilter
+      );
+    }
+
+    // FILTER TYPE
+    if (typeFilter && typeFilter !== "all") {
+      transactions = transactions.filter(
+        transaction => transaction.type === typeFilter
+      );
+    }
+
+    // SORT
+    transactions.sort((a, b) => {
+
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+
+      return sortOrder === "newest"
+        ? dateB - dateA
+        : dateA - dateB;
+    });
+
+    // EMPTY STATE
+    if (!transactions.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          No transactions found.
+        </div>
+      `;
+      return;
+    }
+
+    // RENDER
+    list.innerHTML = transactions.map(transaction => {
+
+      const isIncome = transaction.type === "income";
+      const isAllocation = transaction.type === "allocation";
+
+      const typeLabel = isIncome
+        ? "Income"
+        : isAllocation
+        ? "Allocation"
+        : "Expense";
+
+      const amountSign = isIncome ? "+" : "−";
+
+      const icon = icons[transaction.category] ||
+        (isAllocation ? "🎯" : "💳");
+
+      return `
+        <article
+          class="transaction-item"
+          data-id="${escapeHTML(transaction.id)}"
+        >
+
+          <div class="transaction-icon">
+            ${icon}
+          </div>
+
+          <div class="transaction-info">
+
+            <strong>
+              ${escapeHTML(
+                transaction.name || transaction.category
+              )}
+            </strong>
+
+            <small>
+              ${escapeHTML(typeLabel)}
+              · ${escapeHTML(transaction.date)}
+              ${
+                transaction.notes
+                  ? ` · ${escapeHTML(transaction.notes)}`
+                  : ""
+              }
+            </small>
+
+          </div>
+
+          <div class="transaction-amount ${transaction.type}">
+
+            ${amountSign}${money(transaction.amount)}
+
+            <button
+              class="delete-transaction"
+              data-delete="${escapeHTML(transaction.id)}"
+              aria-label="Delete transaction"
+              type="button"
+            >
+              ×
+            </button>
+
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+  }
+
+
+  // -------------------------
+  // ANALYTICS DATE HELPERS
+  // -------------------------
+
+  function getPeriodDates(period, startDate, endDate) {
+
+    const now = new Date();
+    const todayDate = dateString(now);
+
+    if (period === "custom") {
+      return {
+        start: startDate || todayDate,
+        end: endDate || todayDate
+      };
+    }
+
+    if (period === "week") {
+      const start = new Date(now);
+      start.setDate(now.getDate() - 6);
+
+      return {
+        start: dateString(start),
+        end: todayDate
+      };
+    }
+
+    if (period === "year") {
+      return {
+        start: `${now.getFullYear()}-01-01`,
+        end: `${now.getFullYear()}-12-31`
+      };
+    }
+
+    return {
+      start: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-01`,
+      end: todayDate
     };
   }
 
-  data.transactions.push(transaction);
-  persist();
-
-  form.reset();
-
-  const dateField = byId(
-    type === "expense" ? "expenseDate" :
-    type === "income" ? "incomeDate" :
-    "allocationDate"
-  );
-
-  if(dateField) dateField.value = today();
-
-  render();
-  switchSlide(type);
-  byId("transactionModal")?.close();
-}
-
-
-function renderHistory(){
-  const list = byId("transactionList") || byId("historyList") || $(".transaction-list");
-  if(!list) return;
-
-  const q = (byId("historySearch")?.value || "").toLowerCase();
-
-  const category = (
-    byId("transactionCategoryFilter")?.value ||
-    byId("historyCategory")?.value ||
-    ""
-  );
-
-  const type = (
-    byId("transactionTypeFilter")?.value ||
-    byId("historyType")?.value ||
-    ""
-  );
-
-  let arr = [...data.transactions].filter(t =>
-    (!category || t.category === category) &&
-    (!type || t.type === type) &&
-    (!q || `${t.name} ${t.category} ${t.notes}`.toLowerCase().includes(q))
-  );
-
-  arr.sort((a,b) =>
-    sortOrder === "newest"
-      ? new Date(b.date) - new Date(a.date)
-      : new Date(a.date) - new Date(b.date)
-  );
-
-  if(!arr.length){
-    list.innerHTML = '<div class="empty-state">No transactions yet.</div>';
-    return;
+  function filterByDate(transactions, start, end) {
+    return transactions.filter(transaction =>
+      transaction.date >= start &&
+      transaction.date <= end
+    );
   }
 
-  list.innerHTML = arr.map(t => {
-    const isIncome = t.type === "income";
-    const isAllocation = t.type === "allocation";
+  // -------------------------
+  // SPENDING BREAKDOWN
+  // -------------------------
 
-    const typeLabel = isIncome
-      ? "Income"
-      : isAllocation
-      ? "Allocation"
-      : "Expense";
+  function renderBreakdown() {
 
-    const amountSign = isIncome ? "+" : "−";
+    const canvas = byId("breakdownChart");
+    const legend = byId("breakdownLegend");
+    const totalElement = byId("breakdownTotal");
+    const totalLabel = byId("breakdownTotalLabel");
+    const emptyElement = byId("breakdownChartEmpty");
 
-    return `
-      <article class="transaction-item" data-id="${escapeHTML(t.id)}">
+    if (!canvas) return;
 
-        <div class="transaction-icon">
-          ${icons[t.category] || (isAllocation ? "🎯" : "💳")}
-        </div>
+    const activeTab =
+      $(".breakdown-tab.active")?.dataset.breakdown || "expense";
 
-        <div class="transaction-info">
-          <strong>${escapeHTML(t.name || t.category)}</strong>
-          <small>
-            ${escapeHTML(typeLabel)} · ${escapeHTML(t.date)}
-            ${t.notes ? ` · ${escapeHTML(t.notes)}` : ""}
-          </small>
-        </div>
+    const period =
+      byId("breakdownPeriod")?.value || "month";
 
-        <div class="transaction-amount ${t.type}">
-          ${amountSign}${money(t.amount)}
-          <button
-            class="delete-transaction"
-            data-delete="${escapeHTML(t.id)}"
-            aria-label="Delete transaction"
-          >×</button>
-        </div>
+    const startDate =
+      byId("breakdownStartDate")?.value || "";
 
-      </article>
-    `;
-  }).join("");
-}
+    const endDate =
+      byId("breakdownEndDate")?.value || "";
 
+    const range = getPeriodDates(
+      period,
+      startDate,
+      endDate
+    );
 
-function renderCharts(){
-  if(!window.Chart) return;
+    const customContainer = byId("breakdownCustomPeriod");
 
-  // Expense by Category
-  const grouped = {};
-
-  data.transactions
-    .filter(t => t.type === "expense" && t.category !== "Saving")
-    .forEach(t => {
-      grouped[t.category] = (grouped[t.category] || 0) + t.amount;
-    });
-
-  const catCtx = byId("categoryChart");
-  const catEmpty = byId("chartEmpty");
-
-  const hasExpenseData = Object.keys(grouped).length > 0;
-
-  if(catEmpty) catEmpty.style.display = hasExpenseData ? "none" : "block";
-
-  if(catCtx){
-    if(categoryChart) categoryChart.destroy();
-
-    categoryChart = new Chart(catCtx, {
-      type: "doughnut",
-      data: {
-        labels: Object.keys(grouped),
-        datasets: [{
-          data: Object.values(grouped)
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: {position: "bottom"}
-        }
-      }
-    });
-  }
-
-  // Income vs Expenses vs Allocation vs Available Balance
-  const t = totals();
-  const ctx = byId("incomeExpenseChart");
-  const comparisonEmpty = byId("incomeExpenseChartEmpty");
-
-  const allocations = data.transactions
-    .filter(tr => tr.type === "allocation")
-    .reduce((sum, tr) => sum + tr.amount, 0);
-
-  const available = t.incomes - t.expenses - allocations;
-
-  const hasComparisonData = t.incomes > 0;
-
-  if(comparisonEmpty){
-    comparisonEmpty.style.display = hasComparisonData ? "none" : "block";
-  }
-
-  if(ctx){
-    if(comparisonChart){
-      comparisonChart.destroy();
-      comparisonChart = null;
+    if (customContainer) {
+      customContainer.style.display =
+        period === "custom" ? "flex" : "none";
     }
 
-    if(hasComparisonData){
+    let transactions = data.transactions.filter(transaction => {
 
-      const expensePercent = (t.expenses / t.incomes) * 100;
-      const allocationPercent = (allocations / t.incomes) * 100;
-      const availablePercent = (available / t.incomes) * 100;
+      if (activeTab === "expense") {
+        return transaction.type === "expense" &&
+          transaction.category !== "Saving";
+      }
 
-      comparisonChart = new Chart(ctx, {
-        type: "bar",
+      if (activeTab === "income") {
+        return transaction.type === "income";
+      }
+
+      if (activeTab === "allocation") {
+        return transaction.type === "allocation";
+      }
+
+      return false;
+    });
+
+    transactions = filterByDate(
+      transactions,
+      range.start,
+      range.end
+    );
+
+    const grouped = {};
+
+    transactions.forEach(transaction => {
+
+      let label = transaction.category;
+
+      if (activeTab === "allocation") {
+        label = transaction.name || "General Allocation";
+      }
+
+      grouped[label] = (grouped[label] || 0) +
+        Number(transaction.amount || 0);
+    });
+
+    const labels = Object.keys(grouped);
+    const values = Object.values(grouped);
+
+    const total = values.reduce(
+      (sum, value) => sum + value,
+      0
+    );
+
+    if (totalElement) {
+      totalElement.textContent = money(total);
+    }
+
+    if (totalLabel) {
+      totalLabel.textContent =
+        activeTab === "expense" ? "Total Expenses" :
+        activeTab === "income" ? "Total Income" :
+        "Total Allocation";
+    }
+
+    const hasData = labels.length > 0;
+
+    if (emptyElement) {
+      emptyElement.style.display = hasData ? "none" : "block";
+    }
+
+    canvas.style.display = hasData ? "block" : "none";
+
+    if (categoryChart) {
+      categoryChart.destroy();
+      categoryChart = null;
+    }
+
+    if (hasData && window.Chart) {
+
+      categoryChart = new Chart(canvas, {
+        type: "doughnut",
+
         data: {
-          labels: ["Income"],
-          datasets: [
-            {
-              label: "Expenses",
-              data: [expensePercent],
-              backgroundColor: "#F28DA8"
-            },
-            {
-              label: "Allocation",
-              data: [allocationPercent],
-              backgroundColor: "#65BFA1"
-            },
-            {
-              label: "Available Balance",
-              data: [availablePercent],
-              backgroundColor: "#8DA5EE"
-            }
-          ]
+          labels,
+          datasets: [{
+            data: values,
+            borderWidth: 2,
+            borderColor: "#ffffff",
+            hoverOffset: 5
+          }]
         },
+
         options: {
-          indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          scales: {
-            x: {
-              stacked: true,
-              min: 0,
-              max: 100,
-              display: false
-            },
-            y: {
-              stacked: true,
-              grid: {
-                display: false
-              }
-            }
-          },
+
+          cutout: "65%",
+
           plugins: {
             legend: {
-              display: true,
-              position: "bottom"
+              display: false
             },
+
             tooltip: {
               callbacks: {
-                label: function(context){
-                  const amounts = [
-                    t.expenses,
-                    allocations,
-                    available
-                  ];
-
-                  const percentages = [
-                    expensePercent,
-                    allocationPercent,
-                    availablePercent
-                  ];
-
-                  const index = context.datasetIndex;
-
-                  return percentages[index].toFixed(1) +
-                    "% · " + money(amounts[index]);
-                }
+                label: context =>
+                  `${context.label}: ${money(context.raw)}`
               }
             }
           }
         }
       });
     }
+
+    // LEGEND
+
+    if (legend) {
+
+      legend.innerHTML = hasData
+        ? labels.map((label, index) => {
+
+            const percentage = total
+              ? (values[index] / total * 100).toFixed(1)
+              : 0;
+
+            return `
+              <div class="chart-legend-item">
+
+                <div class="chart-legend-info">
+                  <strong>${escapeHTML(label)}</strong>
+                  <small>${percentage}%</small>
+                </div>
+
+                <span class="chart-legend-value">
+                  ${money(values[index])}
+                </span>
+
+              </div>
+            `;
+
+          }).join("")
+        : "";
+    }
   }
 
-  renderTrend();
+  // -------------------------
+  // INCOME VS EXPENSES
+  // -------------------------
+
+  function renderComparison() {
+
+    const canvas = byId("comparisonChart");
+    const emptyElement = byId("comparisonChartEmpty");
+
+    if (!canvas) return;
+
+    const period = byId("comparisonPeriod")?.value || "month";
+
+    const startDate = byId("comparisonStartDate")?.value || "";
+    const endDate = byId("comparisonEndDate")?.value || "";
+
+    const range = getPeriodDates(period, startDate, endDate);
+
+    const customContainer = byId("comparisonCustomPeriod");
+
+    if (customContainer) {
+      customContainer.style.display =
+        period === "custom" ? "flex" : "none";
+    }
+
+    const transactions = filterByDate(
+      data.transactions,
+      range.start,
+      range.end
+    );
+
+    const income = transactions
+      .filter(t => t.type === "income")
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    const expenses = transactions
+      .filter(t => t.type === "expense" && t.category !== "Saving")
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    // Legacy Saving transactions
+    const legacySavings = transactions
+      .filter(t => t.type === "expense" && t.category === "Saving")
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    const allocations = transactions
+      .filter(t => t.type === "allocation")
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    const totalAllocation = allocations + legacySavings;
+
+    const remaining = income - expenses - totalAllocation;
+
+    const hasData = transactions.some(t =>
+      t.type === "income" ||
+      t.type === "expense" ||
+      t.type === "allocation"
+    );
+
+    if (emptyElement) {
+      emptyElement.style.display = hasData ? "none" : "block";
+    }
+
+    canvas.style.display = hasData ? "block" : "none";
+
+    if (comparisonChart) {
+      comparisonChart.destroy();
+      comparisonChart = null;
+    }
+
+    if (!hasData || !window.Chart) return;
+
+    comparisonChart = new Chart(canvas, {
+
+      type: "bar",
+
+      data: {
+        labels: ["Financial Overview"],
+
+        datasets: [
+          {
+            label: "Income",
+            data: [income],
+            backgroundColor: "#8DA5EE"
+          },
+          {
+            label: "Expenses",
+            data: [expenses],
+            backgroundColor: "#F28DA8"
+          },
+          {
+            label: "Allocation",
+            data: [totalAllocation],
+            backgroundColor: "#B9A1E8"
+          },
+          {
+            label: "Remaining",
+            data: [remaining],
+            backgroundColor: "#65BFA1"
+          }
+        ]
+      },
+
+      options: {
+
+        responsive: true,
+        maintainAspectRatio: false,
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: value => money(value)
+            }
+          }
+        },
+
+        plugins: {
+          legend: {
+            position: "bottom"
+          },
+
+          tooltip: {
+            callbacks: {
+              label: context =>
+                `${context.dataset.label}: ${money(context.raw)}`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // -------------------------
+  // INCOME DISTRIBUTION
+  // -------------------------
+
+  function renderDistribution() {
+
+    const canvas = byId("distributionChart");
+    const legend = byId("distributionLegend");
+    const emptyElement = byId("distributionChartEmpty");
+
+    if (!canvas) return;
+
+    const period =
+      byId("distributionPeriod")?.value || "month";
+
+    const startDate =
+      byId("distributionStartDate")?.value || "";
+
+    const endDate =
+      byId("distributionEndDate")?.value || "";
+
+    const range = getPeriodDates(
+      period,
+      startDate,
+      endDate
+    );
+
+    const customContainer =
+      byId("distributionCustomPeriod");
+
+    if (customContainer) {
+      customContainer.style.display =
+        period === "custom" ? "flex" : "none";
+    }
+
+    const transactions = filterByDate(
+      data.transactions.filter(
+        transaction => transaction.type === "income"
+      ),
+      range.start,
+      range.end
+    );
+
+    const grouped = {};
+
+    transactions.forEach(transaction => {
+
+      const label = transaction.category || "Other Income";
+
+      grouped[label] = (grouped[label] || 0) +
+        Number(transaction.amount || 0);
+    });
+
+    const labels = Object.keys(grouped);
+    const values = Object.values(grouped);
+
+    const hasData = labels.length > 0;
+
+    if (emptyElement) {
+      emptyElement.style.display =
+        hasData ? "none" : "block";
+    }
+
+    canvas.style.display =
+      hasData ? "block" : "none";
+
+    if (distributionChart) {
+      distributionChart.destroy();
+      distributionChart = null;
+    }
+
+    if (hasData && window.Chart) {
+
+      distributionChart = new Chart(canvas, {
+
+        type: "doughnut",
+
+        data: {
+          labels,
+
+          datasets: [{
+            data: values,
+            borderWidth: 2,
+            borderColor: "#ffffff",
+            hoverOffset: 5
+          }]
+        },
+
+        options: {
+
+          responsive: true,
+          maintainAspectRatio: false,
+
+          cutout: "65%",
+
+          plugins: {
+
+            legend: {
+              display: false
+            },
+
+            tooltip: {
+              callbacks: {
+                label: context =>
+                  `${context.label}: ${money(context.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // LEGEND
+
+    if (legend) {
+
+      const total = values.reduce(
+        (sum, value) => sum + value,
+        0
+      );
+
+      legend.innerHTML = hasData
+        ? labels.map((label, index) => {
+
+            const percentage = total
+              ? (values[index] / total * 100).toFixed(1)
+              : 0;
+
+            return `
+              <div class="chart-legend-item">
+
+                <div class="chart-legend-info">
+                  <strong>${escapeHTML(label)}</strong>
+                  <small>${percentage}%</small>
+                </div>
+
+                <span class="chart-legend-value">
+                  ${money(values[index])}
+                </span>
+
+              </div>
+            `;
+
+          }).join("")
+        : "";
+    }
+  }
+
+
+function renderFinancialTrend() {
+
+  const canvas = byId("financialTrendChart");
+  const legend = byId("financialTrendLegend");
+  const emptyElement = byId("financialTrendChartEmpty");
+
+  if (!canvas) return;
+
+  const period =
+    byId("financialTrendPeriod")?.value || "month";
+
+  const startDate =
+    byId("financialTrendStartDate")?.value || "";
+
+  const endDate =
+    byId("financialTrendEndDate")?.value || "";
+
+  const range = getPeriodDates(
+    period,
+    startDate,
+    endDate
+  );
+
+  const customContainer =
+    byId("financialTrendCustomPeriod");
+
+  if (customContainer) {
+    customContainer.style.display =
+      period === "custom" ? "flex" : "none";
+  }
+
+  const transactions = filterByDate(
+    data.transactions.filter(transaction =>
+      ["income", "expense", "allocation"].includes(transaction.type)
+    ),
+    range.start,
+    range.end
+  );
+
+  // Determine chart intervals
+  const start = new Date(range.start + "T00:00:00");
+  const end = new Date(range.end + "T00:00:00");
+
+  if (isNaN(start) || isNaN(end) || start > end) {
+    if (emptyElement) emptyElement.style.display = "block";
+    canvas.style.display = "none";
+    if (legend) legend.innerHTML = "";
+    if (trendChart) {
+      trendChart.destroy();
+      trendChart = null;
+    }
+    return;
+  }
+
+  const days = Math.floor(
+    (end - start) / 86400000
+  ) + 1;
+
+  const useMonthlyIntervals =
+    period === "year" ||
+    (period === "custom" && days > 31);
+
+  const labels = [];
+  const incomeValues = [];
+  const expenseValues = [];
+  const allocationValues = [];
+
+  const buckets = {};
+
+  if (useMonthlyIntervals) {
+
+    let current = new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      1
+    );
+
+    while (current <= end) {
+
+      const key =
+        `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}`;
+
+      buckets[key] = {
+        income: 0,
+        expense: 0,
+        allocation: 0
+      };
+
+      labels.push(
+        current.toLocaleDateString("en-US", {
+          month: "short",
+          year: "numeric"
+        })
+      );
+
+      current.setMonth(current.getMonth() + 1);
+    }
+
+  } else {
+
+    const current = new Date(start);
+
+    while (current <= end) {
+
+      const key = [
+        current.getFullYear(),
+        String(current.getMonth() + 1).padStart(2, "0"),
+        String(current.getDate()).padStart(2, "0")
+      ].join("-");
+
+      buckets[key] = {
+        income: 0,
+        expense: 0,
+        allocation: 0
+      };
+
+      labels.push(
+        current.toLocaleDateString("en-US", {
+          day: "numeric",
+          month: "short"
+        })
+      );
+
+      current.setDate(current.getDate() + 1);
+    }
+  }
+
+  transactions.forEach(transaction => {
+
+    const date = transaction.date;
+    if (!date) return;
+
+    const key = useMonthlyIntervals
+      ? date.slice(0, 7)
+      : date.slice(0, 10);
+
+    if (!buckets[key]) return;
+
+    const amount = Number(transaction.amount || 0);
+
+    if (transaction.type === "income") {
+      buckets[key].income += amount;
+    }
+
+    if (
+      transaction.type === "expense" &&
+      transaction.category !== "Saving"
+    ) {
+      buckets[key].expense += amount;
+    }
+
+    if (transaction.type === "allocation") {
+      buckets[key].allocation += amount;
+    }
+  });
+
+  Object.values(buckets).forEach(bucket => {
+    incomeValues.push(bucket.income);
+    expenseValues.push(bucket.expense);
+    allocationValues.push(bucket.allocation);
+  });
+
+  const hasData = transactions.length > 0;
+
+  if (emptyElement) {
+    emptyElement.style.display =
+      hasData ? "none" : "block";
+  }
+
+  canvas.style.display =
+    hasData ? "block" : "none";
+
+  if (trendChart) {
+    trendChart.destroy();
+    trendChart = null;
+  }
+
+  if (hasData && window.Chart) {
+
+    trendChart = new Chart(canvas, {
+
+      type: "line",
+
+      data: {
+        labels,
+
+        datasets: [
+          {
+            label: "Income",
+            data: incomeValues,
+            borderColor: "#6D8FE8",
+            backgroundColor: "#6D8FE8",
+            tension: 0.35
+          },
+          {
+            label: "Expenses",
+            data: expenseValues,
+            borderColor: "#E98B9A",
+            backgroundColor: "#E98B9A",
+            tension: 0.35
+          },
+          {
+            label: "Allocation",
+            data: allocationValues,
+            borderColor: "#A78BDB",
+            backgroundColor: "#A78BDB",
+            tension: 0.35
+          }
+        ]
+      },
+
+      options: {
+
+        responsive: true,
+        maintainAspectRatio: false,
+
+        interaction: {
+          intersect: false,
+          mode: "index"
+        },
+
+        plugins: {
+          legend: {
+            display: false
+          },
+
+          tooltip: {
+            callbacks: {
+              label: context =>
+                `${context.dataset.label}: ${money(context.raw)}`
+            }
+          }
+        },
+
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: value => money(value)
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // LEGEND
+
+  if (legend) {
+
+    const items = [
+      { label: "Income", color: "#6D8FE8" },
+      { label: "Expenses", color: "#E98B9A" },
+      { label: "Allocation", color: "#A78BDB" }
+    ];
+
+    legend.innerHTML = items.map(item => `
+      <div class="chart-legend-item">
+        <div class="chart-legend-info">
+          <strong>
+            <span style="color:${item.color}">●</span>
+            ${item.label}
+          </strong>
+        </div>
+      </div>
+    `).join("");
+  }
 }
 
 
-  function renderTrend(){
-    if(!window.Chart)return;
-    const ctx=byId("trendChart")||byId("expenseTrendChart");if(!ctx)return;
-    const now=new Date();let filtered=data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving"&&(trendCategory==="all"||t.category===trendCategory));
-    if(trendPeriod==="month"){filtered=filtered.filter(t=>{const d=new Date(t.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});}
-    else if(trendPeriod==="year"){filtered=filtered.filter(t=>new Date(t.date).getFullYear()===now.getFullYear());}
-    const buckets={};
-    filtered.forEach(t=>{const d=new Date(t.date);const key=trendPeriod==="year"?d.toLocaleString("en",{month:"short"}):t.date.slice(0,10);buckets[key]=(buckets[key]||0)+t.amount;});
-    if(trendPeriod==="year"){const order=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];order.forEach(k=>buckets[k]=buckets[k]||0);}
-    if(trendChart)trendChart.destroy();trendChart=new Chart(ctx,{type:"line",data:{labels:Object.keys(buckets),datasets:[{label:"Expenses",data:Object.values(buckets),tension:.3,fill:false}]},options:{responsive:true,plugins:{legend:{display:false}}}});
+function renderTopSpender() {
+
+  const container = byId("topSpenderList");
+
+  if (!container) return;
+
+  const period =
+    byId("topSpenderPeriod")?.value || "month";
+
+  const startDate =
+    byId("topSpenderStartDate")?.value || "";
+
+  const endDate =
+    byId("topSpenderEndDate")?.value || "";
+
+  const range = getPeriodDates(
+    period,
+    startDate,
+    endDate
+  );
+
+  const customContainer =
+    byId("topSpenderCustomPeriod");
+
+  if (customContainer) {
+    customContainer.style.display =
+      period === "custom" ? "flex" : "none";
   }
+
+  const transactions = filterByDate(
+    data.transactions.filter(transaction =>
+      transaction.type === "expense" &&
+      transaction.category !== "Saving"
+    ),
+    range.start,
+    range.end
+  );
+
+  // Group expenses by category
+  const grouped = {};
+
+  transactions.forEach(transaction => {
+
+    const category = transaction.category || "Other";
+
+    grouped[category] =
+      (grouped[category] || 0) +
+      Number(transaction.amount || 0);
+
+  });
+
+  // Sort from highest to lowest
+  const ranking = Object.entries(grouped)
+    .sort((a, b) => b[1] - a[1]);
+
+  if (ranking.length === 0) {
+
+    container.innerHTML = `
+      <div class="empty-state">
+        <strong>No spending data yet</strong>
+        <p>Your spending ranking will appear here.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  const highestAmount = ranking[0][1];
+
+  container.innerHTML = ranking.map(
+    ([category, amount], index) => {
+
+      const percentage = highestAmount
+        ? (amount / highestAmount) * 100
+        : 0;
+
+      return `
+        <div class="top-spender-item">
+
+          <div class="top-spender-info">
+
+            <span class="top-spender-rank">
+              ${index + 1}
+            </span>
+
+            <div class="top-spender-details">
+              <strong>${escapeHTML(category)}</strong>
+
+              <div class="top-spender-bar">
+                <span style="width:${percentage}%"></span>
+              </div>
+            </div>
+
+            <span class="top-spender-amount">
+              ${money(amount)}
+            </span>
+
+          </div>
+
+        </div>
+      `;
+
+    }
+  ).join("");
+
+}
+
+
+
+// Analytics chart entry point
+function renderCharts() {
+  renderBreakdown();
+  renderComparison();
+  renderDistribution();
+  renderFinancialTrend();
+  renderTopSpender();
+}
 
 
   function renderGoals(){
@@ -554,31 +1518,38 @@ function renderCharts(){
   function render(){ensureCategoryLists();fillGoalOptions();updateSummary();renderHistory();renderCharts();renderGoals();}
 
 
-function switchSlide(slide){
-  currentSlide = slide;
+function switchSlide(slide) {
 
-  const expense = byId("expenseSlide");
-  const income = byId("incomeSlide");
-  const allocation = byId("allocationSlide");
+    currentSlide = slide;
 
-  if(expense) expense.classList.toggle("active", slide === "expense");
-  if(income) income.classList.toggle("active", slide === "income");
-  if(allocation) allocation.classList.toggle("active", slide === "allocation");
+    const expense = byId("expenseSlide");
+    const income = byId("incomeSlide");
+    const allocation = byId("allocationSlide");
 
-  $$(".transaction-tab").forEach(button => {
-    const isActive = button.dataset.slide === slide;
-    button.classList.toggle("active", isActive);
-  });
-}
+    if (expense) {
+      expense.classList.toggle("active", slide === "expense");
+    }
 
+    if (income) {
+      income.classList.toggle("active", slide === "income");
+    }
 
+    if (allocation) {
+      allocation.classList.toggle("active", slide === "allocation");
+    }
 
-function initSwipe(){
-  $$(".transaction-tab").forEach(button => {
-    button.addEventListener("click", () => {
-      switchSlide(button.dataset.slide);
+    $$(".transaction-tab").forEach(button => {
+
+      const isActive = button.dataset.slide === slide;
+
+      button.classList.toggle("active", isActive);
     });
-  });
+  }
+
+
+
+function initSwipe() {
+  // Swipe gesture will be implemented later.
 }
 
 
@@ -629,63 +1600,213 @@ function saveCustomCategory(){
   }
 
 
-  function nav(page){
-    $$(".page,[data-page]").forEach(el=>{if(el.dataset.page)el.classList.toggle("active",el.dataset.page===page);});
-    $$(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
-    const pageEl=byId(page+"Page");if(pageEl)pageEl.classList.add("active");
+  // -------------------------
+  // PAGE NAVIGATION
+  // -------------------------
+
+  function nav(page) {
+
+    $$(".page").forEach(element => {
+      element.classList.toggle(
+        "active",
+        element.dataset.page === page
+      );
+    });
+
+    $$(".nav-item").forEach(element => {
+      element.classList.toggle(
+        "active",
+        element.dataset.page === page
+      );
+    });
+
+    const pageElement = byId(page + "Page");
+
+    if (pageElement) {
+      pageElement.classList.add("active");
+    }
   }
 
 
-  function bind(){
+  // -------------------------
+  // EVENT BINDINGS
+  // -------------------------
 
+  function bind() {
 
-    byId("expenseForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("expense");});
+    // Expense form
+    byId("expenseForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      addTransaction("expense");
+    });
 
-// Transaction Modal
-byId("openTransactionModal")?.addEventListener("click", () => {
-  byId("transactionModal")?.showModal();
-});
+    // Income form
+    byId("incomeForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      addTransaction("income");
+    });
 
-byId("transactionModal")?.addEventListener("click", e => {
-  if(e.target === e.currentTarget){
-    e.currentTarget.close();
+    // Allocation form
+    byId("allocationForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      addTransaction("allocation");
+    });
+
+    // Open transaction modal
+    byId("openTransactionModal")?.addEventListener("click", () => {
+      byId("transactionModal")?.showModal();
+      switchSlide("expense");
+    });
+
+    // Close transaction modal when clicking backdrop
+    byId("transactionModal")?.addEventListener("click", e => {
+      if (e.target === e.currentTarget) {
+        e.currentTarget.close();
+      }
+    });
+
+    // Transaction tabs
+    $$(".transaction-tab").forEach(button => {
+      button.addEventListener("click", () => {
+        switchSlide(button.dataset.slide);
+      });
+    });
+
+    // Category modal triggers
+    $$("[data-add-category]").forEach(button => {
+      button.addEventListener("click", () => {
+        openCategoryModal(button.dataset.addCategory);
+      });
+    });
+
+    byId("addCategoryBtn")?.addEventListener("click", () => {
+      openCategoryModal(
+        byId("newCategoryType")?.value || "expense"
+      );
+    });
+
+    // Category modal save
+    byId("saveCategory")?.addEventListener("click", saveCustomCategory);
+
+    byId("categoryForm")?.addEventListener("submit", e => {
+      e.preventDefault();
+      saveCustomCategory();
+    });
+
+    // Category modal close
+    byId("closeCategoryModal")?.addEventListener("click", closeCategoryModal);
+
+    byId("cancelCategory")?.addEventListener("click", closeCategoryModal);
+
+    byId("categoryModal")?.addEventListener("click", e => {
+      if (e.target === e.currentTarget) {
+        closeCategoryModal();
+      }
+    });
+
+    // Transaction filters
+    byId("transactionCategoryFilter")?.addEventListener("change", renderHistory);
+
+    byId("transactionTypeFilter")?.addEventListener("change", renderHistory);
+
+    // Transaction sort
+    byId("sortSelect")?.addEventListener("change", e => {
+      sortOrder = e.target.value;
+      renderHistory();
+    });
+
+    // Delete transaction
+    byId("transactionList")?.addEventListener("click", e => {
+
+      const button = e.target.closest("[data-delete]");
+
+      if (!button) return;
+
+      if (!confirm("Delete this transaction?")) return;
+
+      data.transactions = data.transactions.filter(
+        transaction => transaction.id !== button.dataset.delete
+      );
+
+      persist();
+      render();
+    });
+
+    // Navigation
+    $$(".nav-item").forEach(button => {
+      button.addEventListener("click", () => {
+        nav(button.dataset.page);
+      });
+    });
+
+    // Spending Breakdown tabs
+    $$("#breakdownTabs .breakdown-tab").forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        $$("#breakdownTabs .breakdown-tab").forEach(tab => {
+          tab.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        renderBreakdown();
+      });
+    });
+
+    // Spending Breakdown period
+    byId("breakdownPeriod")?.addEventListener("change", renderBreakdown);
+
+    // Spending Breakdown custom dates
+    byId("breakdownStartDate")?.addEventListener("change", renderBreakdown);
+
+    byId("breakdownEndDate")?.addEventListener("change", renderBreakdown);
+
+// Income vs Expenses period
+byId("comparisonPeriod")?.addEventListener("change", renderComparison);
+
+// Income vs Expenses custom dates
+byId("comparisonStartDate")?.addEventListener("change", renderComparison);
+
+byId("comparisonEndDate")?.addEventListener("change", renderComparison);
+
+// Income Distribution period
+byId("distributionPeriod")?.addEventListener("change", renderDistribution);
+
+// Income Distribution custom dates
+byId("distributionStartDate")?.addEventListener("change", renderDistribution);
+
+byId("distributionEndDate")?.addEventListener("change", renderDistribution);
+
+// Financial Trend period
+byId("financialTrendPeriod")?.addEventListener("change", renderFinancialTrend);
+
+// Financial Trend custom dates
+byId("financialTrendStartDate")?.addEventListener("change", renderFinancialTrend);
+
+byId("financialTrendEndDate")?.addEventListener("change", renderFinancialTrend);
+
+// Top Spender period
+byId("topSpenderPeriod")?.addEventListener("change", renderTopSpender);
+
+// Top Spender custom dates
+byId("topSpenderStartDate")?.addEventListener("change", renderTopSpender);
+
+byId("topSpenderEndDate")?.addEventListener("change", renderTopSpender);
+
   }
-});
- byId("incomeForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("income");});
 
-byId("allocationForm")?.addEventListener("submit",e=>{
-  e.preventDefault();
-  addTransaction("allocation");
-});
+  // -------------------------
+  // INITIALIZE APP
+  // -------------------------
 
-    byId("addExpense")?.addEventListener("click",()=>addTransaction("expense"));
-    byId("addIncome")?.addEventListener("click",()=>addTransaction("income"));
-    $$("[data-add-category]").forEach(b=>b.addEventListener("click",()=>openCategoryModal(b.dataset.addCategory)));
-    byId("addCategoryBtn")?.addEventListener("click",()=>openCategoryModal(byId("newCategoryType")?.value||"expense"));
-    byId("saveCategory")?.addEventListener("click",saveCustomCategory);
-    byId("categoryForm")?.addEventListener("submit",e=>{e.preventDefault();saveCustomCategory();});
-    byId("closeCategoryModal")?.addEventListener("click",closeCategoryModal);
-    byId("cancelCategory")?.addEventListener("click",closeCategoryModal);
-    byId("categoryModal")?.addEventListener("click",e=>{if(e.target===e.currentTarget)closeCategoryModal();});
-    byId("goalForm")?.addEventListener("submit",e=>{e.preventDefault();createGoal();});
-    byId("createGoal")?.addEventListener("click",createGoal);
-    byId("transactionList")?.addEventListener("click",e=>{const btn=e.target.closest("[data-delete]");if(btn&&confirm("Delete this transaction?")){data.transactions=data.transactions.filter(t=>t.id!==btn.dataset.delete);persist();render();}});
-    byId("goalList")?.addEventListener("click",e=>{const btn=e.target.closest("[data-delete-goal]");if(btn&&confirm("Delete this goal?")){data.goals=data.goals.filter(g=>g.id!==btn.dataset.deleteGoal);persist();render();}});
-    ["historySearch","historyCategory","historyType"].forEach(id=>byId(id)?.addEventListener("input",renderHistory));
-    byId("historySort")?.addEventListener("change",e=>{sortOrder=e.target.value;renderHistory();});
-    byId("trendPeriod")?.addEventListener("change",e=>{trendPeriod=e.target.value;renderTrend();});
-    byId("trendCategory")?.addEventListener("change",e=>{trendCategory=e.target.value||"all";renderTrend();});
-    $$(".nav-item").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.page)));
-    initSwipe();
-  }
-document.addEventListener("DOMContentLoaded",()=>{
+  function init() {
     updateTodayLabel();
-
-    const expDate=byId("expenseDate"),incDate=byId("incomeDate");
-    if(expDate&&!expDate.value)expDate.value=today();
-    if(incDate&&!incDate.value)incDate.value=today();
-
     bind();
+    initSwipe();
     render();
-});
+  }
+
+  init();
+
 })();
