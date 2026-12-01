@@ -1002,15 +1002,26 @@ function getCategoryColor(category) {
     .trim()
     .toLowerCase();
 
+  const palette = [
+    "#8DA5EE", // Blue
+    "#65B99A", // Green
+    "#E59A9A", // Pink
+    "#F3C878", // Yellow
+    "#B69AE8", // Lavender
+    "#79BBD2", // Cyan
+    "#E6A77C", // Orange
+    "#A5C88A", // Lime
+    "#D18EB4", // Rose
+    "#A0A0C8"  // Violet
+  ];
+
   let hash = 0;
 
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
 
-  const hue = Math.abs(hash) % 360;
-
-  return `hsl(${hue}, 65%, 65%)`;
+  return palette[Math.abs(hash) % palette.length];
 }
 
   // -------------------------
