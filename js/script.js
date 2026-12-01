@@ -158,12 +158,33 @@ const defaultCategories = {
 }
 
 
-  function totals(){
-    const incomes=data.transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
-    const expenses=data.transactions.filter(t=>t.type==="expense"&&t.category!=="Saving").reduce((s,t)=>s+t.amount,0);
-    const savings=data.transactions.filter(t=>t.type==="expense"&&t.category==="Saving").reduce((s,t)=>s+t.amount,0);
-    return {incomes,expenses,savings,balance:incomes-expenses-savings};
-  }
+function totals(){
+  const incomes = data.transactions
+    .filter(t => t.type === "income")
+    .reduce((s,t) => s + t.amount, 0);
+
+  const expenses = data.transactions
+    .filter(t => t.type === "expense" && t.category !== "Saving")
+    .reduce((s,t) => s + t.amount, 0);
+
+  // Legacy Saving transactions
+  const savings = data.transactions
+    .filter(t => t.type === "expense" && t.category === "Saving")
+    .reduce((s,t) => s + t.amount, 0);
+
+  // New Allocation transactions
+  const allocations = data.transactions
+    .filter(t => t.type === "allocation")
+    .reduce((s,t) => s + t.amount, 0);
+
+  return {
+    incomes,
+    expenses,
+    savings,
+    allocations,
+    balance: incomes - expenses - savings - allocations
+  };
+}
 
 
   function setText(selector,value){const el=$(selector);if(el)el.textContent=value;}
