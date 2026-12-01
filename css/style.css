@@ -779,6 +779,12 @@ textarea {
   align-items: center;
 }
 
+/* Income Distribution */
+.distribution-panel .chart-wrap {
+  height: 220px;
+  max-height: 220px;
+}
+
 .chart-wrap canvas {
   display: block;
 
