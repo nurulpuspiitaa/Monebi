@@ -794,9 +794,10 @@ function getDistributionPeriods(period, customUnit, anchorDate) {
 
     const canvas = byId("breakdownChart");
     const legend = byId("breakdownLegend");
-    const totalElement = byId("breakdownTotal");
-    const totalLabel = byId("breakdownTotalLabel");
-    const emptyElement = byId("breakdownChartEmpty");
+const totalContainer = $(".breakdown-total");
+const totalElement = byId("breakdownTotal");
+const totalLabel = byId("breakdownTotalLabel");
+const emptyElement = byId("breakdownChartEmpty");
 
     if (!canvas) return;
 
@@ -882,13 +883,20 @@ function getDistributionPeriods(period, customUnit, anchorDate) {
         "Total Allocation";
     }
 
-    const hasData = labels.length > 0;
+const hasData = labels.length > 0;
 
-    if (emptyElement) {
-      emptyElement.style.display = hasData ? "none" : "block";
-    }
+// Empty state
+if (emptyElement) {
+  emptyElement.style.display = hasData ? "none" : "block";
+}
 
-    canvas.style.display = hasData ? "block" : "none";
+// Chart
+canvas.style.display = hasData ? "block" : "none";
+
+// Total Amount
+if (totalContainer) {
+  totalContainer.style.display = hasData ? "block" : "none";
+}
 
     if (categoryChart) {
       categoryChart.destroy();
