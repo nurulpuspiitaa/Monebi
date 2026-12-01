@@ -631,6 +631,12 @@ byId("transactionModal")?.addEventListener("click", e => {
   }
 });
  byId("incomeForm")?.addEventListener("submit",e=>{e.preventDefault();addTransaction("income");});
+
+byId("allocationForm")?.addEventListener("submit",e=>{
+  e.preventDefault();
+  addTransaction("allocation");
+});
+
     byId("addExpense")?.addEventListener("click",()=>addTransaction("expense"));
     byId("addIncome")?.addEventListener("click",()=>addTransaction("income"));
     $$("[data-add-category]").forEach(b=>b.addEventListener("click",()=>openCategoryModal(b.dataset.addCategory)));
