@@ -872,6 +872,33 @@ textarea {
   white-space: nowrap;
 }
 
+.breakdown-panel .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.breakdown-panel .chart-legend-item {
+  display: flex;
+  align-items: center;
+}
+
+.breakdown-panel .chart-legend-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 12px;
+}
+
+.breakdown-panel .chart-legend-dot {
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 
 /* =========================================
    BREAKDOWN TABS
