@@ -792,6 +792,36 @@ textarea {
   max-width: 100%;
 }
 
+.breakdown-chart-wrap {
+  position: relative;
+}
+
+.breakdown-chart-wrap .breakdown-total {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+
+  width: 60%;
+}
+
+.breakdown-total p {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.breakdown-total h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
 .chart-empty {
   position: absolute;
 
