@@ -903,77 +903,58 @@ if (totalContainer) {
       categoryChart = null;
     }
 
-    if (hasData && window.Chart) {
+if (hasData && window.Chart) {
 
-      categoryChart = new Chart(canvas, {
-        type: "doughnut",
+  categoryChart = new Chart(canvas, {
+    type: "doughnut",
 
-data: {
-  labels,
-  datasets: [{
-    data: values,
-    backgroundColor: labels.map((_, index) => {
-      const palette = [
-        "#8DA5EE",
-        "#65B99A",
-        "#E59A9A",
-        "#F3C878",
-        "#B69AE8",
-        "#79BBD2",
-        "#E6A77C",
-        "#A5C88A",
-        "#D18EB4",
-        "#A0A0C8"
-      ];
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: labels.map(label => getCategoryColor(label)),
+        borderWidth: 2,
+        borderColor: "#ffffff",
+        hoverOffset: 5
+      }]
+    },
 
-      return palette[index % palette.length];
-    }),
-    borderWidth: 2,
-    borderColor: "#ffffff",
-    hoverOffset: 5
-  }]
-},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
 
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
+      cutout: "65%",
 
-          cutout: "65%",
+      plugins: {
+        legend: {
+          display: false
+        },
 
-          plugins: {
-            legend: {
-              display: false
-            },
+        tooltip: {
+          callbacks: {
+            label: context => {
+              const total = context.dataset.data.reduce(
+                (sum, value) => sum + Number(value || 0),
+                0
+              );
 
-data: {
-  labels,
-  datasets: [{
-    data: values,
-    backgroundColor: labels.map((_, index) => {
-      const palette = [
-        "#8DA5EE",
-        "#65B99A",
-        "#E59A9A",
-        "#F3C878",
-        "#B69AE8",
-        "#79BBD2",
-        "#E6A77C",
-        "#A5C88A",
-        "#D18EB4",
-        "#A0A0C8"
-      ];
+              const value = Number(context.raw || 0);
 
-      return palette[index % palette.length];
-    }),
-    borderWidth: 2,
-    borderColor: "#ffffff",
-    hoverOffset: 5
-  }]
-},
+              const percentage = total
+                ? (value / total * 100).toFixed(1)
+                : 0;
+
+              return [
+                money(value),
+                `${percentage}%`
+              ];
+            }
           }
         }
-      });
+      }
     }
+  });
+}
 
 // LEGEND
 
