@@ -1,234 +1,965 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Monetra — Personal Finance, Made Clear.">
+  <meta name="description" content="Monebi — Personal Finance, Made Clear.">
   <meta name="theme-color" content="#8DA5EE">
+
   <title>Monebi — Personal Finance, Made Clear.</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/style.css">
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="js/script.js" defer></script>
 </head>
+
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <h1>Monebi<span>.</span></h1>
-      </div>
-      <div class="header-actions">
-        <div class="date-chip" id="todayLabel"></div>
 
-<nav class="top-nav" aria-label="Main navigation">
-  <button type="button" class="nav-item active" data-page="expenses"><span>▤</span> Expenses</button>
-  <button type="button" class="nav-item" data-page="budget"><span>◫</span> Budget</button>
+<main class="app-shell">
 
-  <button type="button" class="nav-add" id="openTransactionModal" aria-label="Add transaction">+</button>
+  <!-- HEADER -->
+  <header class="topbar">
 
-  <button type="button" class="nav-item" data-page="goals"><span>◎</span> Goals</button>
-  <button type="button" class="nav-item" data-page="account"><span>♙</span> Account</button>
-</nav>
+    <div class="brand">
+      <h1>Monebi<span>.</span></h1>
+    </div>
 
-      </div>
-    </header>
+    <div class="header-actions">
 
-    <section class="page-section active" id="expensesPage">
-      <section class="summary-grid" aria-label="Financial summary">
-        <article class="summary-card balance-card"><p class="card-label">Available Balance</p><h2 id="availableBalance">Rp0</h2><p class="card-note">Income - expenses - savings</p></article>
-        <article class="summary-card income-card"><p class="card-label">Income</p><h2 id="totalIncome">Rp0</h2><p class="card-note">Recorded income</p></article>
-        <article class="summary-card expense-card"><p class="card-label">Expenses</p><h2 id="totalExpenses">Rp0</h2><p class="card-note">Recorded expenses</p></article>
-      </section>
+      <div class="date-chip" id="todayLabel"></div>
 
-      <div class="dashboard-layout">
-        <div class="dashboard-main">
- 
-          <section class="panel transactions-panel">
-            <div class="section-heading transactions-heading"><div>
-<h2>Transaction History</h2></div><div class="sort-control"><label for="sortSelect" class="visually-hidden">Sort transactions</label><select id="sortSelect"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount-high">Amount: high to low</option><option value="amount-low">Amount: low to high</option><option value="category">Category</option></select></div></div>
-            <div class="transaction-filters"><select id="transactionTypeFilter" aria-label="Filter transaction type"><option value="all">All transactions</option><option value="expense">Expenses</option><option value="income">Income</option><option value="saving">Saving</option></select><select id="transactionCategoryFilter" aria-label="Filter category"><option value="all">All categories</option></select></div>
-            <div id="transactionList" class="transaction-list" aria-live="polite"><div class="empty-state"><span class="empty-icon">↗</span><strong>No transactions yet</strong><p>Your recorded transactions will appear here.</p></div></div>
-          </section>
-        </div>
+      <nav class="top-nav" aria-label="Main navigation">
 
-<aside class="dashboard-side">
+        <button type="button" class="nav-item active" data-page="expenses">
+          <span>▤</span> Expenses
+        </button>
 
-<section class="panel chart-panel"><div class="section-heading">
-<div>
-<h2>Expenses by Category</h2>
-</div>
-</div>
-<div class="chart-wrap"><canvas id="categoryChart" role="img" aria-label="Expenses by category chart"></canvas><p class="chart-empty" id="chartEmpty">Your category breakdown will appear here.</p></div><div class="chart-legend" id="chartLegend"></div></section>
+        <button type="button" class="nav-item" data-page="budget">
+          <span>◫</span> Budget
+        </button>
 
-<section class="panel chart-panel"><div class="section-heading">
-<div>
-<h2>Income vs Expenses</h2>
-</div>
-</div>
+        <button type="button" class="nav-add" id="openTransactionModal" aria-label="Add transaction">
+          +
+        </button>
 
-<div class="chart-wrap">
-<canvas id="incomeExpenseChart" role="img" aria-label="Income compared with expenses">
-</canvas>
-<p class="chart-empty" id="incomeExpenseChartEmpty">Your financial comparison will appear here.</p>
-</div>
-</section>
+        <button type="button" class="nav-item" data-page="goals">
+          <span>◎</span> Goals
+        </button>
 
-          <section class="panel chart-panel"><div class="section-heading"><div>
-<h2>Expense Trends</h2></div></div><div class="chart-filters"><select id="trendPeriod" aria-label="Trend period"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select><select id="trendCategory" aria-label="Trend category"><option value="all">All categories</option></select></div><div class="chart-wrap"><canvas id="expenseTrendChart" role="img" aria-label="Expense trends chart"></canvas></div></section>
-        </aside>
-      </div>
+        <button type="button" class="nav-item" data-page="account">
+          <span>♙</span> Account
+        </button>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================
+       EXPENSES / DASHBOARD PAGE
+  ========================== -->
+
+  <section class="page-section active" id="expensesPage">
+
+    <!-- 01. FINANCIAL SUMMARY -->
+
+    <section class="summary-grid" aria-label="Financial summary">
+
+      <article class="summary-card balance-card">
+        <p class="card-label">Available Balance</p>
+        <h2 id="availableBalance">Rp0</h2>
+        <p class="card-note">Income - expenses - allocations</p>
+      </article>
+
+      <article class="summary-card income-card">
+        <p class="card-label">Income</p>
+        <h2 id="totalIncome">Rp0</h2>
+        <p class="card-note">Recorded income</p>
+      </article>
+
+      <article class="summary-card expense-card">
+        <p class="card-label">Expenses</p>
+        <h2 id="totalExpenses">Rp0</h2>
+        <p class="card-note">Recorded expenses</p>
+      </article>
+
     </section>
 
-    <section class="page-section" id="budgetPage" hidden><header class="page-header"><p class="eyebrow">PLAN YOUR SPENDING</p><h2>Budget</h2></header><div id="budgetContent"></div></section>
-    <section class="page-section" id="goalsPage" hidden><header class="page-header"><p class="eyebrow">SAVE FOR WHAT MATTERS</p><h2>Goals</h2></header><div id="goalsContent"></div></section>
-    <section class="page-section" id="accountPage" hidden><header class="page-header"><p class="eyebrow">PERSONAL SETTINGS</p><h2>Account</h2></header><div id="accountContent"></div></section>
+
+    <!-- DASHBOARD CONTENT -->
+
+    <div class="dashboard-layout">
 
 
-<dialog id="transactionModal" class="transaction-modal">
-         <section class="panel form-panel">
-            <div class="section-heading"><div>
-<h2>New transaction</h2></div></div>
-<div class="transaction-tabs">
-  <button type="button" class="transaction-tab active" data-slide="expense">Expenses</button>
-  <button type="button" class="transaction-tab" data-slide="income">Income</button>
-  <button type="button" class="transaction-tab" data-slide="allocation">Allocation</button>
-</div>
-            <div class="transaction-slider" id="transactionSlider">
-              <section class="transaction-slide active" id="expenseSlide">
-                <form id="expenseForm" novalidate>
-                  <div class="field amount-field"><label for="expenseAmount">Amount (IDR)</label><input id="expenseAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="expenseAmountError"></small></div>
-                  <div class="field"><label for="expenseCategory">Category</label><div class="category-select-wrapper"><select id="expenseCategory" name="category" required><option value="">Choose category</option></select><button type="button" class="add-category-trigger" data-category-type="expense">+ Add Category</button></div><small class="error-message" id="expenseCategoryError"></small></div>
+      <!-- 02. TRANSACTION HISTORY -->
 
-<div class="field">
-  <label for="expensePaymentMethod">Payment Method</label>
-  <select id="expensePaymentMethod" name="paymentMethod" required>
-    <option value="">Choose payment method</option>
-    <option value="Cash">Cash</option>
-    <option value="Bank Transfer">Bank Transfer</option>
-    <option value="Debit Card">Debit Card</option>
-    <option value="Credit Card">Credit Card</option>
-    <option value="E-Wallet">E-Wallet</option>
-    <option value="QRIS">QRIS</option>
-  </select>
-</div>
+      <section class="panel transactions-panel">
 
-                  <div class="field"><label for="expenseName">Transaction name (optional)</label><input id="expenseName" name="itemName" type="text" maxlength="60" placeholder="e.g. Lunch, groceries"></div>
-                  <div class="field"><label for="expenseDate">Date</label><input id="expenseDate" name="transactionDate" type="date" required><small class="error-message" id="expenseDateError"></small></div>
-                  <div class="field"><label for="expenseNotes">Notes (optional)</label><textarea id="expenseNotes" name="notes" rows="2" maxlength="250" placeholder="Add a note..."></textarea></div>
-                  <button class="primary-button" type="submit">Save Expense</button><p class="form-feedback" id="expenseFeedback" role="status" aria-live="polite"></p>
-                </form>
-              </section>
+        <div class="section-heading transactions-heading">
 
-              <section class="transaction-slide" id="incomeSlide">
-                <form id="incomeForm" novalidate>
-                  <div class="field amount-field"><label for="incomeAmount">Amount (IDR)</label><input id="incomeAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required><small class="error-message" id="incomeAmountError"></small></div>
-                  <div class="field"><label for="incomeCategory">Category</label><div class="category-select-wrapper"><select id="incomeCategory" name="category" required><option value="">Choose category</option></select><button type="button" class="add-category-trigger" data-category-type="income">+ Add Category</button></div><small class="error-message" id="incomeCategoryError"></small></div>
-                  <div class="field"><label for="incomeName">Transaction name (optional)</label><input id="incomeName" name="itemName" type="text" maxlength="60" placeholder="e.g. Salary, freelance"></div>
-                  <div class="field"><label for="incomeDate">Date</label><input id="incomeDate" name="transactionDate" type="date" required><small class="error-message" id="incomeDateError"></small></div>
-                  <div class="field"><label for="incomeNotes">Notes (optional)</label><textarea id="incomeNotes" name="notes" rows="2" maxlength="250" placeholder="Add a note..."></textarea></div>
-                  <button class="primary-button income-submit" type="submit">Save Income</button><p class="form-feedback" id="incomeFeedback" role="status" aria-live="polite"></p>
-                </form>
-              </section>
+          <div>
+            <h2>Transaction History</h2>
+          </div>
+
+          <div class="sort-control">
+
+            <label for="sortSelect" class="visually-hidden">
+              Sort transactions
+            </label>
+
+            <select id="sortSelect">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="amount-high">Amount: high to low</option>
+              <option value="amount-low">Amount: low to high</option>
+              <option value="category">Category</option>
+            </select>
+
+          </div>
+
+        </div>
 
 
-<section class="transaction-slide" id="allocationSlide">
-  <form id="allocationForm" novalidate>
+        <div class="transaction-filters">
 
-    <div class="field amount-field">
-      <label for="allocationAmount">Amount (IDR)</label>
-      <input
-        id="allocationAmount"
-        name="amount"
-        type="number"
-        min="1"
-        step="1"
-        inputmode="numeric"
-        placeholder="0"
-        required
-      >
+          <select id="transactionTypeFilter" aria-label="Filter transaction type">
+            <option value="all">All transactions</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
+            <option value="allocation">Allocation</option>
+          </select>
+
+          <select id="transactionCategoryFilter" aria-label="Filter category">
+            <option value="all">All categories</option>
+          </select>
+
+        </div>
+
+
+        <div id="transactionList" class="transaction-list" aria-live="polite">
+
+          <div class="empty-state">
+            <span class="empty-icon">↗</span>
+            <strong>No transactions yet</strong>
+            <p>Your recorded transactions will appear here.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- 03. SPENDING BREAKDOWN -->
+
+      <section class="panel chart-panel breakdown-panel">
+
+        <div class="section-heading">
+          <div>
+            <h2>Spending Breakdown</h2>
+          </div>
+        </div>
+
+
+        <div class="breakdown-tabs" id="breakdownTabs">
+
+          <button type="button" class="breakdown-tab active" data-breakdown="expense">
+            Expenses
+          </button>
+
+          <button type="button" class="breakdown-tab" data-breakdown="income">
+            Income
+          </button>
+
+          <button type="button" class="breakdown-tab" data-breakdown="allocation">
+            Allocation
+          </button>
+
+        </div>
+
+
+        <div class="breakdown-period">
+
+          <label for="breakdownPeriod" class="visually-hidden">
+            Breakdown period
+          </label>
+
+          <select id="breakdownPeriod">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Annual</option>
+            <option value="custom">Custom</option>
+          </select>
+
+
+          <div class="custom-period" id="breakdownCustomPeriod" hidden>
+
+            <input type="date" id="breakdownStartDate" aria-label="Start date">
+
+            <input type="date" id="breakdownEndDate" aria-label="End date">
+
+          </div>
+
+        </div>
+
+
+        <div class="breakdown-total">
+
+          <p id="breakdownTotalLabel">Total Expenses</p>
+
+          <h3 id="breakdownTotal">Rp0</h3>
+
+        </div>
+
+
+        <div class="chart-wrap breakdown-chart-wrap">
+
+          <canvas id="breakdownChart" role="img" aria-label="Financial breakdown chart"></canvas>
+
+          <p class="chart-empty" id="breakdownChartEmpty">
+            Your breakdown will appear here.
+          </p>
+
+        </div>
+
+
+        <div id="breakdownLegend" class="chart-legend"></div>
+
+      </section>
+
+
+      <!-- 04. INCOME VS EXPENSES -->
+
+      <section class="panel chart-panel comparison-panel">
+
+        <div class="section-heading">
+          <div>
+            <h2>Income vs Expenses</h2>
+          </div>
+        </div>
+
+
+        <div class="chart-filters">
+
+          <select id="comparisonPeriod" aria-label="Comparison period">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Annual</option>
+            <option value="custom">Custom</option>
+          </select>
+
+
+          <div class="custom-period" id="comparisonCustomPeriod" hidden>
+
+            <input type="date" id="comparisonStartDate" aria-label="Start date">
+
+            <input type="date" id="comparisonEndDate" aria-label="End date">
+
+          </div>
+
+        </div>
+
+
+        <div class="chart-wrap">
+
+          <canvas id="comparisonChart" role="img" aria-label="Income versus expenses chart"></canvas>
+
+          <p class="chart-empty" id="comparisonChartEmpty">
+            Your financial comparison will appear here.
+          </p>
+
+        </div>
+
+      </section>
+
+
+      <!-- 05. INCOME DISTRIBUTION -->
+
+      <section class="panel chart-panel distribution-panel">
+
+        <div class="section-heading">
+          <div>
+            <h2>Income Distribution</h2>
+          </div>
+        </div>
+
+
+        <div class="chart-filters">
+
+          <select id="distributionPeriod" aria-label="Distribution period">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Annual</option>
+            <option value="custom">Custom</option>
+          </select>
+
+
+          <div class="custom-period" id="distributionCustomPeriod" hidden>
+
+            <input type="date" id="distributionStartDate" aria-label="Start date">
+
+            <input type="date" id="distributionEndDate" aria-label="End date">
+
+          </div>
+
+        </div>
+
+
+        <div class="chart-wrap">
+
+          <canvas id="distributionChart" role="img" aria-label="Income distribution chart"></canvas>
+
+          <p class="chart-empty" id="distributionChartEmpty">
+            Your income distribution will appear here.
+          </p>
+
+        </div>
+
+
+        <div id="distributionLegend" class="chart-legend"></div>
+
+      </section>
+
+
+      <!-- 06. FINANCIAL TREND -->
+
+      <section class="panel chart-panel financial-trend-panel">
+
+        <div class="section-heading">
+          <div>
+            <h2>Financial Trend</h2>
+          </div>
+        </div>
+
+
+        <div class="chart-filters">
+
+          <select id="financialTrendPeriod" aria-label="Financial trend period">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Annual</option>
+            <option value="custom">Custom</option>
+          </select>
+
+
+          <div class="custom-period" id="financialTrendCustomPeriod" hidden>
+
+            <input type="date" id="financialTrendStartDate" aria-label="Start date">
+
+            <input type="date" id="financialTrendEndDate" aria-label="End date">
+
+          </div>
+
+        </div>
+
+
+        <div class="chart-wrap">
+
+          <canvas id="financialTrendChart" role="img" aria-label="Financial trend chart"></canvas>
+
+          <p class="chart-empty" id="financialTrendChartEmpty">
+            Your financial trend will appear here.
+          </p>
+
+        </div>
+
+
+        <div id="financialTrendLegend" class="chart-legend"></div>
+
+      </section>
+
+
+      <!-- 07. TOP SPENDER -->
+
+      <section class="panel top-spender-panel">
+
+        <div class="section-heading">
+          <div>
+            <h2>Top Spender</h2>
+          </div>
+        </div>
+
+
+        <div class="chart-filters">
+
+          <select id="topSpenderPeriod" aria-label="Top spender period">
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Annual</option>
+            <option value="custom">Custom</option>
+          </select>
+
+
+          <div class="custom-period" id="topSpenderCustomPeriod" hidden>
+
+            <input type="date" id="topSpenderStartDate" aria-label="Start date">
+
+            <input type="date" id="topSpenderEndDate" aria-label="End date">
+
+          </div>
+
+        </div>
+
+
+        <div id="topSpenderList">
+
+          <div class="empty-state">
+            Your spending ranking will appear here.
+          </div>
+
+        </div>
+
+      </section>
+
+
     </div>
 
-    <div class="field">
-      <label for="allocationGoal">Destination</label>
-      <select id="allocationGoal" name="goalId" required>
-        <option value="">Choose a goal</option>
-        <option value="general">General Allocation</option>
-      </select>
-      <p class="helper-text">
-        Choose a goal to automatically update its progress.
-      </p>
-    </div>
+  </section>
 
-    <div class="field">
-      <label for="allocationName">Allocation name (optional)</label>
-      <input
-        id="allocationName"
-        name="itemName"
-        type="text"
-        maxlength="60"
-        placeholder="e.g. Emergency Fund"
-      >
-    </div>
 
-    <div class="field">
-      <label for="allocationDate">Date</label>
-      <input
-        id="allocationDate"
-        name="transactionDate"
-        type="date"
-        required
-      >
-    </div>
+  <!-- =========================
+       BUDGET PAGE
+  ========================== -->
 
-    <div class="field">
-      <label for="allocationNotes">Notes (optional)</label>
-      <textarea
-        id="allocationNotes"
-        name="notes"
-        rows="2"
-        maxlength="250"
-        placeholder="Add a note..."
-      ></textarea>
-    </div>
+  <section class="page-section" id="budgetPage" hidden>
 
-    <button class="primary-button" type="submit">
-      Save Allocation
-    </button>
+    <header class="page-header">
 
-    <p
-      class="form-feedback"
-      id="allocationFeedback"
-      role="status"
-      aria-live="polite"
-    ></p>
+      <p class="eyebrow">PLAN YOUR SPENDING</p>
 
-  </form>
-</section>
+      <h2>Budget</h2>
 
+    </header>
+
+    <div id="budgetContent"></div>
+
+  </section>
+
+
+  <!-- =========================
+       GOALS PAGE
+  ========================== -->
+
+  <section class="page-section" id="goalsPage" hidden>
+
+    <header class="page-header">
+
+      <p class="eyebrow">SAVE FOR WHAT MATTERS</p>
+
+      <h2>Goals</h2>
+
+    </header>
+
+    <div id="goalsContent"></div>
+
+  </section>
+
+
+  <!-- =========================
+       ACCOUNT PAGE
+  ========================== -->
+
+  <section class="page-section" id="accountPage" hidden>
+
+    <header class="page-header">
+
+      <p class="eyebrow">PERSONAL SETTINGS</p>
+
+      <h2>Account</h2>
+
+    </header>
+
+    <div id="accountContent"></div>
+
+  </section>
+
+
+  <!-- =========================
+       TRANSACTION MODAL
+  ========================== -->
+
+  <dialog id="transactionModal" class="transaction-modal">
+
+    <section class="panel form-panel">
+
+      <div class="section-heading">
+        <div>
+          <h2>New transaction</h2>
+        </div>
+      </div>
+
+
+      <!-- TRANSACTION TABS -->
+
+      <div class="transaction-tabs">
+
+        <button type="button" class="transaction-tab active" data-slide="expense">
+          Expenses
+        </button>
+
+        <button type="button" class="transaction-tab" data-slide="income">
+          Income
+        </button>
+
+        <button type="button" class="transaction-tab" data-slide="allocation">
+          Allocation
+        </button>
+
+      </div>
+
+
+      <div class="transaction-slider" id="transactionSlider">
+
+
+        <!-- EXPENSE FORM -->
+
+        <section class="transaction-slide active" id="expenseSlide">
+
+          <form id="expenseForm" novalidate>
+
+
+            <div class="field amount-field">
+
+              <label for="expenseAmount">Amount (IDR)</label>
+
+              <input
+                id="expenseAmount"
+                name="amount"
+                type="number"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                required
+              >
+
+              <small class="error-message" id="expenseAmountError"></small>
 
             </div>
-          </section>
-</dialog>
 
-<dialog id="categoryModal" class="category-modal">
-      <form id="categoryForm" novalidate>
-        <div class="modal-heading"><div><p class="eyebrow">PERSONALIZE</p><h2>Add Category</h2></div><button type="button" class="modal-close" id="closeCategoryModal" aria-label="Close">&times;</button></div>
-        <input type="hidden" id="newCategoryType" name="categoryType" value="expense">
-        <div class="field"><label for="newCategoryName">Category name</label><input id="newCategoryName" name="categoryName" type="text" maxlength="24" placeholder="e.g. Skincare, Pets" required></div>
 
-        <div class="field"><label for="categoryIcon">Icon</label><select id="categoryIcon" name="categoryIcon"><option value="tag">Tag</option><option value="shopping-bag">Shopping</option><option value="utensils">Food</option><option value="car">Transport</option><option value="heart">Health</option><option value="house">Home</option><option value="gift">Gift</option><option value="briefcase">Work</option><option value="paw-print">Pets</option><option value="book">Education</option><option value="plane">Travel</option><option value="music">Entertainment</option></select></div>
-        <p class="form-feedback" id="categoryFeedback" role="status" aria-live="polite"></p><button class="primary-button" type="submit">Create Category</button>
-      </form>
-    </dialog>
+            <div class="field">
 
-<footer class="footer">
-   <span>Monebi</span><span>Personal Finance, Made Clear.
-   </span>
-</footer>
+              <label for="expenseCategory">Category</label>
+
+              <div class="category-select-wrapper">
+
+                <select id="expenseCategory" name="category" required>
+                  <option value="">Choose category</option>
+                </select>
+
+                <button type="button" class="add-category-trigger" data-category-type="expense">
+                  + Add Category
+                </button>
+
+              </div>
+
+              <small class="error-message" id="expenseCategoryError"></small>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="expensePaymentMethod">Payment Method</label>
+
+              <select id="expensePaymentMethod" name="paymentMethod" required>
+
+                <option value="">Choose payment method</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="E-Wallet">E-Wallet</option>
+                <option value="QRIS">QRIS</option>
+
+              </select>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="expenseName">Transaction name (optional)</label>
+
+              <input
+                id="expenseName"
+                name="itemName"
+                type="text"
+                maxlength="60"
+                placeholder="e.g. Lunch, groceries"
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="expenseDate">Date</label>
+
+              <input
+                id="expenseDate"
+                name="transactionDate"
+                type="date"
+                required
+              >
+
+              <small class="error-message" id="expenseDateError"></small>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="expenseNotes">Notes (optional)</label>
+
+              <textarea
+                id="expenseNotes"
+                name="notes"
+                rows="2"
+                maxlength="250"
+                placeholder="Add a note..."
+              ></textarea>
+
+            </div>
+
+
+            <button class="primary-button" type="submit">
+              Save Expense
+            </button>
+
+            <p class="form-feedback" id="expenseFeedback" role="status" aria-live="polite"></p>
+
+
+          </form>
+
+        </section>
+
+
+        <!-- INCOME FORM -->
+
+        <section class="transaction-slide" id="incomeSlide">
+
+          <form id="incomeForm" novalidate>
+
+
+            <div class="field amount-field">
+
+              <label for="incomeAmount">Amount (IDR)</label>
+
+              <input
+                id="incomeAmount"
+                name="amount"
+                type="number"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                required
+              >
+
+              <small class="error-message" id="incomeAmountError"></small>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="incomeCategory">Category</label>
+
+              <div class="category-select-wrapper">
+
+                <select id="incomeCategory" name="category" required>
+                  <option value="">Choose category</option>
+                </select>
+
+                <button type="button" class="add-category-trigger" data-category-type="income">
+                  + Add Category
+                </button>
+
+              </div>
+
+              <small class="error-message" id="incomeCategoryError"></small>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="incomeName">Transaction name (optional)</label>
+
+              <input
+                id="incomeName"
+                name="itemName"
+                type="text"
+                maxlength="60"
+                placeholder="e.g. Salary, freelance"
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="incomeDate">Date</label>
+
+              <input
+                id="incomeDate"
+                name="transactionDate"
+                type="date"
+                required
+              >
+
+              <small class="error-message" id="incomeDateError"></small>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="incomeNotes">Notes (optional)</label>
+
+              <textarea
+                id="incomeNotes"
+                name="notes"
+                rows="2"
+                maxlength="250"
+                placeholder="Add a note..."
+              ></textarea>
+
+            </div>
+
+
+            <button class="primary-button income-submit" type="submit">
+              Save Income
+            </button>
+
+            <p class="form-feedback" id="incomeFeedback" role="status" aria-live="polite"></p>
+
+
+          </form>
+
+        </section>
+
+
+        <!-- ALLOCATION FORM -->
+
+        <section class="transaction-slide" id="allocationSlide">
+
+          <form id="allocationForm" novalidate>
+
+
+            <div class="field amount-field">
+
+              <label for="allocationAmount">Amount (IDR)</label>
+
+              <input
+                id="allocationAmount"
+                name="amount"
+                type="number"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="allocationGoal">Destination</label>
+
+              <select id="allocationGoal" name="goalId" required>
+
+                <option value="">Choose a goal</option>
+                <option value="general">General Allocation</option>
+
+              </select>
+
+              <p class="helper-text">
+                Choose a goal to automatically update its progress.
+              </p>
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="allocationName">Allocation name (optional)</label>
+
+              <input
+                id="allocationName"
+                name="itemName"
+                type="text"
+                maxlength="60"
+                placeholder="e.g. Emergency Fund"
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="allocationDate">Date</label>
+
+              <input
+                id="allocationDate"
+                name="transactionDate"
+                type="date"
+                required
+              >
+
+            </div>
+
+
+            <div class="field">
+
+              <label for="allocationNotes">Notes (optional)</label>
+
+              <textarea
+                id="allocationNotes"
+                name="notes"
+                rows="2"
+                maxlength="250"
+                placeholder="Add a note..."
+              ></textarea>
+
+            </div>
+
+
+            <button class="primary-button" type="submit">
+              Save Allocation
+            </button>
+
+            <p class="form-feedback" id="allocationFeedback" role="status" aria-live="polite"></p>
+
+
+          </form>
+
+        </section>
+
+
+      </div>
+
+    </section>
+
+  </dialog>
+
+
+  <!-- =========================
+       CATEGORY MODAL
+  ========================== -->
+
+  <dialog id="categoryModal" class="category-modal">
+
+    <form id="categoryForm" novalidate>
+
+
+      <div class="modal-heading">
+
+        <div>
+
+          <p class="eyebrow">PERSONALIZE</p>
+
+          <h2>Add Category</h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closeCategoryModal"
+          aria-label="Close"
+        >
+          &times;
+        </button>
+
+      </div>
+
+
+      <input
+        type="hidden"
+        id="newCategoryType"
+        name="categoryType"
+        value="expense"
+      >
+
+
+      <div class="field">
+
+        <label for="newCategoryName">Category name</label>
+
+        <input
+          id="newCategoryName"
+          name="categoryName"
+          type="text"
+          maxlength="24"
+          placeholder="e.g. Skincare, Pets"
+          required
+        >
+
+      </div>
+
+
+      <div class="field">
+
+        <label for="categoryIcon">Icon</label>
+
+        <select id="categoryIcon" name="categoryIcon">
+
+          <option value="tag">Tag</option>
+          <option value="shopping-bag">Shopping</option>
+          <option value="utensils">Food</option>
+          <option value="car">Transport</option>
+          <option value="heart">Health</option>
+          <option value="house">Home</option>
+          <option value="gift">Gift</option>
+          <option value="briefcase">Work</option>
+          <option value="paw-print">Pets</option>
+          <option value="book">Education</option>
+          <option value="plane">Travel</option>
+          <option value="music">Entertainment</option>
+
+        </select>
+
+      </div>
+
+
+      <p class="form-feedback" id="categoryFeedback" role="status" aria-live="polite"></p>
+
+
+      <button class="primary-button" type="submit">
+        Create Category
+      </button>
+
+
+    </form>
+
+  </dialog>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <span>Monebi</span>
+
+    <span>Personal Finance, Made Clear.</span>
+
+  </footer>
 
 
 </main>
+
 </body>
 </html>
