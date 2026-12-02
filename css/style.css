@@ -1589,3 +1589,70 @@ textarea {
   }
 
 }
+
+/* CATEGORY 2 CUSTOM DROPDOWN */
+.category2-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.category2-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category2-options {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.category2-dropdown.open .category2-options {
+    display: block;
+}
+
+.category2-option {
+    width: 100%;
+    display: block;
+    text-align: left;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.category2-option:hover {
+    background: var(--hover-bg, #f5f5f5);
+}
+
+.category2-add-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-top: 1px solid var(--border-color, #ddd);
+}
+
+.category2-add-row input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+.category2-add-row button {
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.category2-add-row [hidden] {
+    display: none !important;
+}
