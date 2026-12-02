@@ -624,3 +624,270 @@ function createGoal() {
   render();
 }
 
+
+
+// -------------------------
+// OPEN CATEGORY MODAL
+// -------------------------
+
+function openCategoryModal(type = "expense") {
+  const modal = byId("categoryModal");
+  if (!modal) return;
+
+  byId("newCategoryType").value = type;
+  byId("newCategoryName").value = "";
+  byId("categoryIcon").value = "tag";
+  byId("categoryFeedback").textContent = "";
+
+  modal.showModal();
+  byId("newCategoryName").focus();
+}
+
+
+// -------------------------
+// CLOSE CATEGORY MODAL
+// -------------------------
+
+function closeCategoryModal() {
+  const modal = byId("categoryModal");
+  if (modal) modal.close();
+}
+
+
+// -------------------------
+// SAVE CUSTOM CATEGORY
+// -------------------------
+
+function saveCustomCategory() {
+  const name = byId("newCategoryName")?.value.trim();
+  const type = byId("newCategoryType")?.value || "expense";
+  const selectedIcon = byId("categoryIcon")?.value || "tag";
+  const feedback = byId("categoryFeedback");
+
+  if (!name) {
+    if (feedback) {
+      feedback.textContent = "Please enter a category name.";
+    }
+
+    byId("newCategoryName")?.focus();
+    return;
+  }
+
+  if (!data.categories[type]) {
+    return;
+  }
+
+  const alreadyExists = data.categories[type].some(
+    category => category.toLowerCase() === name.toLowerCase()
+  );
+
+  if (alreadyExists) {
+    if (feedback) {
+      feedback.textContent = "Category already exists.";
+    }
+    return;
+  }
+
+  data.categories[type].push(name);
+
+  icons[name] = selectedIcon;
+
+  persist();
+  closeCategoryModal();
+  render();
+}
+
+
+// -------------------------
+// EVENT BINDINGS
+// TRANSACTION FORMS & MODALS
+// -------------------------
+
+function bind() {
+
+  // Expense form
+  byId("expenseForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    addTransaction("expense");
+  });
+
+  // Income form
+  byId("incomeForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    addTransaction("income");
+  });
+
+  // Allocation form
+  byId("allocationForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    addTransaction("allocation");
+  });
+
+  // Open transaction modal
+  byId("openTransactionModal")?.addEventListener("click", () => {
+    byId("transactionModal")?.showModal();
+    switchSlide("expense");
+  });
+
+  // Close transaction modal when clicking backdrop
+  byId("transactionModal")?.addEventListener("click", event => {
+    if (event.target === event.currentTarget) {
+      event.currentTarget.close();
+    }
+  });
+
+  // Transaction tabs
+  $$(".transaction-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      switchSlide(button.dataset.slide);
+    });
+  });
+
+  // Category modal triggers
+  $$(".add-category-trigger").forEach(button => {
+    button.addEventListener("click", () => {
+      openCategoryModal(button.dataset.categoryType);
+    });
+  });
+
+  // Category form submission
+  byId("categoryForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    saveCustomCategory();
+  });
+
+  // Close category modal
+  byId("closeCategoryModal")?.addEventListener(
+    "click",
+    closeCategoryModal
+  );
+
+  // Close category modal when clicking backdrop
+  byId("categoryModal")?.addEventListener("click", event => {
+    if (event.target === event.currentTarget) {
+      closeCategoryModal();
+    }
+  });
+
+
+// -------------------------
+// SPENDING BREAKDOWN
+// -------------------------
+
+$$("#breakdownTabs .breakdown-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    $$("#breakdownTabs .breakdown-tab").forEach(tab => {
+      tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    renderBreakdown();
+  });
+});
+
+byId("breakdownPeriod")?.addEventListener("change", renderBreakdown);
+byId("breakdownStartDate")?.addEventListener("change", renderBreakdown);
+byId("breakdownEndDate")?.addEventListener("change", renderBreakdown);
+
+
+// -------------------------
+// INCOME VS EXPENSES
+// -------------------------
+
+byId("comparisonPeriod")?.addEventListener("change", renderComparison);
+byId("comparisonStartDate")?.addEventListener("change", renderComparison);
+byId("comparisonEndDate")?.addEventListener("change", renderComparison);
+
+
+// -------------------------
+// INCOME DISTRIBUTION
+// -------------------------
+
+byId("distributionPeriod")?.addEventListener("change", renderDistribution);
+byId("distributionCustomUnit")?.addEventListener("change", renderDistribution);
+byId("distributionEndDate")?.addEventListener("change", renderDistribution);
+
+
+// -------------------------
+// FINANCIAL TREND
+// -------------------------
+
+byId("financialTrendPeriod")?.addEventListener("change", renderFinancialTrend);
+byId("financialTrendStartDate")?.addEventListener("change", renderFinancialTrend);
+byId("financialTrendEndDate")?.addEventListener("change", renderFinancialTrend);
+
+
+// -------------------------
+// TOP SPENDER
+// -------------------------
+
+byId("topSpenderPeriod")?.addEventListener("change", renderTopSpender);
+byId("topSpenderStartDate")?.addEventListener("change", renderTopSpender);
+byId("topSpenderEndDate")?.addEventListener("change", renderTopSpender);
+
+
+// -------------------------
+// TRANSACTION FILTERS
+// -------------------------
+
+byId("transactionCategoryFilter")?.addEventListener(
+  "change",
+  renderHistory
+);
+
+byId("transactionTypeFilter")?.addEventListener(
+  "change",
+  renderHistory
+);
+
+// Transaction sort
+byId("sortSelect")?.addEventListener("change", event => {
+  sortOrder = event.target.value;
+  renderHistory();
+});
+
+
+// -------------------------
+// DELETE TRANSACTION
+// -------------------------
+
+byId("transactionList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-delete]");
+
+  if (!button) return;
+
+  if (!confirm("Delete this transaction?")) return;
+
+  data.transactions = data.transactions.filter(
+    transaction => transaction.id !== button.dataset.delete
+  );
+
+  persist();
+  render();
+});
+
+
+// -------------------------
+// PAGE NAVIGATION
+// -------------------------
+
+$$(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    nav(button.dataset.page);
+  });
+});
+
+}
+
+// -------------------------
+// INITIALIZE APP
+// -------------------------
+
+function init() {
+  updateTodayLabel();
+  bind();
+  initSwipe();
+  render();
+}
+
+init();
