@@ -530,3 +530,97 @@ function render() {
   renderCharts();
   renderGoals();
 }
+
+
+// -------------------------
+// TRANSACTION SLIDE
+// -------------------------
+
+function switchSlide(slide) {
+  currentSlide = slide;
+
+  const expense = byId("expenseSlide");
+  const income = byId("incomeSlide");
+  const allocation = byId("allocationSlide");
+
+  if (expense) {
+    expense.classList.toggle("active", slide === "expense");
+  }
+
+  if (income) {
+    income.classList.toggle("active", slide === "income");
+  }
+
+  if (allocation) {
+    allocation.classList.toggle("active", slide === "allocation");
+  }
+
+  $$(".transaction-tab").forEach(button => {
+    const isActive = button.dataset.slide === slide;
+    button.classList.toggle("active", isActive);
+  });
+}
+
+
+// -------------------------
+// SWIPE INITIALIZATION
+// -------------------------
+
+function initSwipe() {
+  // Swipe gesture will be implemented later.
+}
+
+
+// -------------------------
+// PAGE NAVIGATION
+// -------------------------
+
+function nav(page) {
+  $$(".page-section").forEach(element => {
+    element.classList.toggle(
+      "active",
+      element.dataset.page === page
+    );
+  });
+
+  $$(".nav-item").forEach(element => {
+    element.classList.toggle(
+      "active",
+      element.dataset.page === page
+    );
+  });
+}
+
+
+// -------------------------
+// CREATE SAVING GOAL
+// -------------------------
+
+function createGoal() {
+  const name = byId("goalName")?.value.trim();
+  const target = Number(byId("goalTarget")?.value);
+
+  if (!name || !target || target <= 0) {
+    alert("Please enter a goal name and target amount.");
+    return;
+  }
+
+  data.goals.push({
+    id: uid(),
+    name,
+    target
+  });
+
+  persist();
+
+  if (byId("goalName")) {
+    byId("goalName").value = "";
+  }
+
+  if (byId("goalTarget")) {
+    byId("goalTarget").value = "";
+  }
+
+  render();
+}
+
