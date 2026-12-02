@@ -461,3 +461,72 @@ function renderHistory() {
     `;
   }).join("");
 }
+
+
+ // -------------------------
+// RENDER GOALS
+// -------------------------
+
+function renderGoals() {
+  const goalList = byId("goalList") || $(".goal-list");
+  if (!goalList) return;
+
+  goalList.innerHTML = data.goals.length
+    ? data.goals.map(goal => {
+        const saved = data.transactions
+          .filter(transaction =>
+            transaction.category === "Saving" &&
+            transaction.goalId === goal.id
+          )
+          .reduce(
+            (sum, transaction) => sum + Number(transaction.amount || 0),
+            0
+          );
+
+        const percentage = goal.target
+          ? Math.min(100, saved / goal.target * 100)
+          : 0;
+
+        return `
+          <div class="goal-card">
+            <strong>${escapeHTML(goal.name)}</strong>
+            <div>${money(saved)} / ${money(goal.target)}</div>
+            <progress max="100" value="${percentage}"></progress>
+            <button
+              type="button"
+              data-delete-goal="${escapeHTML(goal.id)}"
+            >
+              Delete
+            </button>
+          </div>
+        `;
+      }).join("")
+    : '<p class="empty-state">No goals created yet.</p>';
+}
+
+
+// -------------------------
+// RENDER CHARTS
+// -------------------------
+
+function renderCharts() {
+  renderBreakdown();
+  renderComparison();
+  renderDistribution();
+  renderFinancialTrend();
+  renderTopSpender();
+}
+
+
+// -------------------------
+// MAIN RENDER
+// -------------------------
+
+function render() {
+  ensureCategoryLists();
+  fillGoalOptions();
+  updateSummary();
+  renderHistory();
+  renderCharts();
+  renderGoals();
+}
