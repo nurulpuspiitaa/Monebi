@@ -233,3 +233,231 @@ function updateSummary() {
     money(financialTotals.expenses)
   );
 }
+
+
+
+// -------------------------
+// ADD TRANSACTION
+// -------------------------
+
+function addTransaction(type) {
+  const formId = {
+    expense: "expenseForm",
+    income: "incomeForm",
+    allocation: "allocationForm"
+  };
+
+  const form = byId(formId[type]);
+  if (!form) return;
+
+  const amountInput = byId(
+    type === "expense" ? "expenseAmount" :
+    type === "income" ? "incomeAmount" :
+    "allocationAmount"
+  );
+
+  if (!amountInput) return;
+
+  const amount = Number(amountInput.value);
+
+  if (!amount || amount <= 0) {
+    amountInput.focus();
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  let transaction;
+
+  if (type === "allocation") {
+    const goalInput = byId("allocationGoal");
+    const nameInput = byId("allocationName");
+    const dateInput = byId("allocationDate");
+    const notesInput = byId("allocationNotes");
+
+    transaction = {
+      id: uid(),
+      type: "allocation",
+      amount,
+      category: "Allocation",
+      goalId: goalInput?.value || "",
+      name: nameInput?.value.trim() || "",
+      date: dateInput?.value || today(),
+      notes: notesInput?.value.trim() || "",
+      paymentMethod: "",
+      createdAt: Date.now()
+    };
+  } else {
+    const categoryInput = byId(
+      type === "expense" ? "expenseCategory" : "incomeCategory"
+    );
+
+    const dateInput = byId(
+      type === "expense" ? "expenseDate" : "incomeDate"
+    );
+
+    const nameInput = byId(
+      type === "expense" ? "expenseName" : "incomeName"
+    );
+
+    const notesInput = byId(
+      type === "expense" ? "expenseNotes" : "incomeNotes"
+    );
+
+    if (!categoryInput?.value) {
+      categoryInput?.focus();
+      alert("Please choose a category.");
+      return;
+    }
+
+    transaction = {
+      id: uid(),
+      type,
+      amount,
+      category: categoryInput.value,
+      date: dateInput?.value || today(),
+      name: nameInput?.value.trim() || "",
+      notes: notesInput?.value.trim() || "",
+
+      paymentMethod: type === "expense"
+        ? (byId("expensePaymentMethod")?.value || "")
+        : "",
+
+      goalId:
+        type === "expense" &&
+        categoryInput.value === "Saving"
+          ? (byId("savingGoal")?.value || "")
+          : "",
+
+      createdAt: Date.now()
+    };
+  }
+
+  data.transactions.push(transaction);
+  persist();
+  form.reset();
+
+  const dateField = byId(
+    type === "expense" ? "expenseDate" :
+    type === "income" ? "incomeDate" :
+    "allocationDate"
+  );
+
+  if (dateField) {
+    dateField.value = today();
+  }
+
+  render();
+  switchSlide(type);
+  byId("transactionModal")?.close();
+}
+
+
+// -------------------------
+// TRANSACTION HISTORY
+// -------------------------
+
+function renderHistory() {
+  const list = byId("transactionList");
+  if (!list) return;
+
+  const categoryFilter =
+    byId("transactionCategoryFilter")?.value || "";
+
+  const typeFilter =
+    byId("transactionTypeFilter")?.value || "all";
+
+  const selectedSort =
+    byId("sortSelect")?.value || sortOrder;
+
+  sortOrder = selectedSort;
+
+  let transactions = [...data.transactions];
+
+  if (categoryFilter) {
+    transactions = transactions.filter(
+      transaction => transaction.category === categoryFilter
+    );
+  }
+
+  if (typeFilter && typeFilter !== "all") {
+    transactions = transactions.filter(
+      transaction => transaction.type === typeFilter
+    );
+  }
+
+  transactions.sort((a, b) => {
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+
+    return sortOrder === "newest"
+      ? dateB - dateA
+      : dateA - dateB;
+  });
+
+  if (!transactions.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        No transactions found.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = transactions.map(transaction => {
+    const isIncome = transaction.type === "income";
+    const isAllocation = transaction.type === "allocation";
+
+    const typeLabel = isIncome
+      ? "Income"
+      : isAllocation
+      ? "Allocation"
+      : "Expense";
+
+    const amountSign = isIncome ? "+" : "−";
+
+    const icon = icons[transaction.category] ||
+      (isAllocation ? "🎯" : "💳");
+
+    return `
+      <article
+        class="transaction-item"
+        data-id="${escapeHTML(transaction.id)}"
+      >
+        <div class="transaction-icon">
+          ${icon}
+        </div>
+
+        <div class="transaction-info">
+          <strong>
+            ${escapeHTML(
+              transaction.name || transaction.category
+            )}
+          </strong>
+
+          <small>
+            ${escapeHTML(typeLabel)}
+            · ${escapeHTML(transaction.date)}
+            ${
+              transaction.notes
+                ? ` · ${escapeHTML(transaction.notes)}`
+                : ""
+            }
+          </small>
+        </div>
+
+        <div class="transaction-amount ${transaction.type}">
+          ${amountSign}${money(transaction.amount)}
+
+          <button
+            class="delete-transaction"
+            data-delete="${escapeHTML(transaction.id)}"
+            aria-label="Delete transaction"
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
