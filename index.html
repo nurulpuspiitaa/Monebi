@@ -559,79 +559,50 @@
             </div>
 
 
-            <!-- CATEGORY 2: BUDGET CONNECTION -->
-            <div class="field">
-              <label for="expenseCategory2">
-                Category 2 <span class="optional-label">(Optional)</span>
-              </label>
+<!-- CATEGORY 2: BUDGET CONNECTION -->
+  <div class="field">
+    <label>Category 2 <span>(Optional)</span></label>
 
-              <select
-                id="expenseCategory2"
-                name="budgetId"
-              >
-                <option value="">No linked budget</option>
-              </select>
+    <div class="category2-dropdown" id="category2Dropdown">
+        <button
+            type="button"
+            class="category2-trigger"
+            id="category2Trigger"
+        >
+            <span id="category2Selected">Select budget category</span>
+            <span>⌄</span>
+        </button>
 
-              <small class="helper-text">
-                Select a budget if this expense belongs to a planned activity
-                or purchase.
-              </small>
+        <div class="category2-options" id="category2Options">
+            <div id="category2List">
+                <!-- Budget categories will appear here -->
             </div>
 
-
-            <!-- ADD CATEGORY 2 / BUDGET -->
-            <div class="field category2-create-field">
-              <button
-                type="button"
-                class="add-category-trigger"
-                id="toggleCategory2Form"
-                aria-expanded="false"
-                aria-controls="category2CreateForm"
-              >
-                + Add Category 2
-              </button>
-
-              <div id="category2CreateForm" hidden>
-                <label for="newCategory2Name">
-                  New Category 2 name
-                </label>
+            <div class="category2-add-row" id="category2AddRow">
+                <button type="button" id="toggleCategory2Input">
+                    + Add
+                </button>
 
                 <input
-                  id="newCategory2Name"
-                  type="text"
-                  maxlength="50"
-                  placeholder="e.g. Singapore Trip, New Laptop"
+                    type="text"
+                    id="newCategory2Name"
+                    placeholder="Category name"
+                    hidden
                 >
 
-                <small class="helper-text">
-                  Creating this category will also create a linked Budget.
-                  You can complete its budget plan on the Budget page.
-                </small>
-
-                <small
-                  class="error-message"
-                  id="category2Error"
-                ></small>
-
-                <div class="form-actions">
-                  <button
+                <button
                     type="button"
-                    class="secondary-button"
-                    id="cancelCategory2"
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="button"
-                    class="primary-button"
                     id="saveCategory2"
-                  >
-                    Create Category 2
-                  </button>
-                </div>
-              </div>
+                    hidden
+                >
+                    Save
+                </button>
             </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="expenseCategory2" value="">
+</div>
 
 
             <!-- PAYMENT METHOD -->
