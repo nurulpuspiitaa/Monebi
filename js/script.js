@@ -813,11 +813,54 @@ const emptyElement = byId("breakdownChartEmpty");
     const endDate =
       byId("breakdownEndDate")?.value || "";
 
-    const range = getPeriodDates(
-      period,
-      startDate,
-      endDate
-    );
+// Breakdown-specific period calculation
+let range = { start: "", end: "" };
+
+const today = new Date();
+const formatDate = date => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+if (period === "weekly") {
+  const monday = new Date(today);
+  const day = today.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+
+  monday.setDate(today.getDate() + diff);
+
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  range.start = formatDate(monday);
+  range.end = formatDate(sunday);
+
+} else if (period === "month") {
+  const firstDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    1
+  );
+
+  const lastDay = new Date(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    0
+  );
+
+  range.start = formatDate(firstDay);
+  range.end = formatDate(lastDay);
+
+} else if (period === "annual") {
+  range.start = `${today.getFullYear()}-01-01`;
+  range.end = `${today.getFullYear()}-12-31`;
+
+} else if (period === "custom") {
+  range.start = startDate;
+  range.end = endDate;
+}
 
     const customContainer = byId("breakdownCustomPeriod");
 
