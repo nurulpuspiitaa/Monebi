@@ -1,0 +1,664 @@
+
+/* ==================================================
+   MONEBI - COMPLETE FORM STYLESHEET
+   Transaction Forms, Modals, Dropdowns & Buttons
+================================================== */
+
+
+/* ==================================================
+   01. GLOBAL FORM VARIABLES
+================================================== */
+
+:root {
+  --monebi-blue: #8DA5EE;
+  --monebi-blue-hover: #7895E6;
+  --monebi-blue-light: #EDF1FC;
+
+  --monebi-border: #D9D9D9;
+  --monebi-placeholder: #B5B5B5;
+
+  --monebi-text: #111111;
+  --monebi-muted: #888888;
+
+  --monebi-error: #E54848;
+
+  --monebi-white: #FFFFFF;
+}
+
+
+/* ==================================================
+   02. TRANSACTION MODAL
+================================================== */
+
+.transaction-modal {
+  width: min(800px, calc(100% - 32px));
+  max-width: 800px;
+  max-height: 90vh;
+
+  padding: 0;
+  border: none;
+  border-radius: 32px;
+
+  background: var(--monebi-white);
+  color: var(--monebi-text);
+
+  overflow-y: auto;
+}
+
+.transaction-modal::backdrop,
+.category-modal::backdrop {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.transaction-modal .form-panel {
+  padding: 40px 48px;
+
+  border: none;
+  border-radius: 32px;
+
+  background: var(--monebi-white);
+  box-shadow: none;
+}
+
+.transaction-modal .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 24px;
+}
+
+.transaction-modal .section-heading h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #000000;
+}
+
+
+/* ==================================================
+   03. MODAL CLOSE BUTTON
+================================================== */
+
+.transaction-modal .modal-close,
+.category-modal .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #777777;
+
+  font-size: 28px;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.transaction-modal .modal-close:hover,
+.category-modal .modal-close:hover {
+  background: #F3F4F8;
+}
+
+
+/* ==================================================
+   04. TRANSACTION TABS
+================================================== */
+
+.transaction-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 7px;
+  margin-bottom: 28px;
+
+  background: var(--monebi-blue-light);
+  border-radius: 18px;
+}
+
+.transaction-tab {
+  flex: 1;
+
+  min-height: 58px;
+  padding: 12px;
+
+  border: none;
+  border-radius: 14px;
+
+  background: transparent;
+  color: #AEB5C5;
+
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.transaction-tab:hover {
+  color: var(--monebi-blue);
+}
+
+.transaction-tab.active {
+  background: var(--monebi-blue);
+  color: var(--monebi-white);
+}
+
+
+/* ==================================================
+   05. TRANSACTION SLIDER
+================================================== */
+
+.transaction-slider {
+  width: 100%;
+}
+
+.transaction-slide {
+  display: none;
+  width: 100%;
+}
+
+.transaction-slide.active {
+  display: block;
+}
+
+
+/* ==================================================
+   06. FORM LAYOUT
+================================================== */
+
+#expenseForm,
+#incomeForm,
+#savingsForm,
+#categoryForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  width: 100%;
+}
+
+.field label {
+  color: var(--monebi-text);
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+
+/* ==================================================
+   07. REQUIRED & OPTIONAL LABELS
+================================================== */
+
+.required-mark {
+  color: #F04444;
+}
+
+.optional-label {
+  color: var(--monebi-muted);
+  font-weight: 400;
+}
+
+
+/* ==================================================
+   08. INPUT, SELECT & TEXTAREA
+================================================== */
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 58px;
+
+  padding: 14px 18px;
+
+  border: 1px solid var(--monebi-border);
+  border-radius: 14px;
+
+  background: var(--monebi-white);
+  color: #222222;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+
+  outline: none;
+  box-sizing: border-box;
+
+  transition: border-color 0.2s ease;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--monebi-placeholder);
+}
+
+.field select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--monebi-blue);
+}
+
+.field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.amount-field input {
+  font-size: 20px;
+}
+
+
+/* ==================================================
+   09. HELPER & ERROR MESSAGES
+================================================== */
+
+.helper-text {
+  color: var(--monebi-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.error-message {
+  color: var(--monebi-error);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.form-feedback {
+  text-align: center;
+  font-size: 13px;
+}
+
+
+/* ==================================================
+   10. CATEGORY 2 DROPDOWN
+================================================== */
+
+.category2-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.category2-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 58px;
+
+  padding: 14px 18px;
+
+  border: 1px solid var(--monebi-border);
+  border-radius: 14px;
+
+  background: var(--monebi-white);
+  color: #222222;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  text-align: left;
+
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.category2-trigger:hover,
+.category2-dropdown.open .category2-trigger {
+  border-color: var(--monebi-blue);
+}
+
+.category2-trigger:focus {
+  outline: none;
+  border-color: var(--monebi-blue);
+}
+
+.dropdown-arrow {
+  flex-shrink: 0;
+  color: #BDBDBD;
+  font-size: 22px;
+}
+
+.category2-options {
+  display: none;
+
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+
+  width: 100%;
+  max-height: 240px;
+
+  padding: 8px;
+
+  border: 1px solid var(--monebi-border);
+  border-radius: 14px;
+
+  background: var(--monebi-white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  overflow-y: auto;
+  z-index: 30;
+  box-sizing: border-box;
+}
+
+.category2-dropdown.open .category2-options {
+  display: block;
+}
+
+.category2-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.category2-list button,
+.category2-list .category2-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  padding: 12px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #222222;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.category2-list button:hover,
+.category2-list .category2-option:hover,
+.category2-list .selected {
+  background: var(--monebi-blue-light);
+}
+
+
+/* ==================================================
+   11. CATEGORY 2 - INLINE ADD
+================================================== */
+
+.category2-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 4px 4px;
+  margin-top: 4px;
+
+  border-top: 1px solid #EEEEEE;
+}
+
+.category2-add-row button {
+  flex-shrink: 0;
+
+  padding: 8px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--monebi-blue);
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.category2-add-row button:hover {
+  background: var(--monebi-blue-light);
+}
+
+.category2-add-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+
+  padding: 8px 10px;
+
+  border: 1px solid var(--monebi-border);
+  border-radius: 9px;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+}
+
+
+/* ==================================================
+   12. INCOME CATEGORY ADD BUTTON
+================================================== */
+
+.category-select-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-category-trigger {
+  align-self: flex-start;
+
+  padding: 4px 0;
+
+  border: none;
+  background: transparent;
+  color: var(--monebi-blue);
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.add-category-trigger:hover {
+  color: var(--monebi-blue-hover);
+}
+
+
+/* ==================================================
+   13. INCOME CATEGORY MODAL
+================================================== */
+
+.category-modal {
+  width: min(480px, calc(100% - 32px));
+  max-width: 480px;
+  max-height: 90vh;
+
+  padding: 32px;
+
+  border: none;
+  border-radius: 24px;
+
+  background: var(--monebi-white);
+  color: var(--monebi-text);
+
+  overflow-y: auto;
+}
+
+.category-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.category-modal .modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-bottom: 8px;
+}
+
+.category-modal .modal-heading h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #000000;
+}
+
+.category-modal .eyebrow {
+  margin-bottom: 6px;
+
+  color: var(--monebi-blue);
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+
+/* ==================================================
+   14. PRIMARY BUTTON
+================================================== */
+
+.primary-button {
+  align-self: center;
+
+  min-width: 190px;
+  min-height: 58px;
+
+  margin-top: 12px;
+  padding: 14px 26px;
+
+  border: none;
+  border-radius: 16px;
+
+  background: var(--monebi-blue);
+  color: var(--monebi-white);
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.primary-button:hover {
+  background: var(--monebi-blue-hover);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ==================================================
+   15. RESPONSIVE - MOBILE
+================================================== */
+
+@media (max-width: 600px) {
+
+  /* Transaction modal */
+
+  .transaction-modal {
+    width: calc(100% - 20px);
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 24px;
+  }
+
+  .transaction-modal .form-panel {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+
+  .transaction-modal .section-heading h2 {
+    font-size: 24px;
+  }
+
+
+  /* Category modal */
+
+  .category-modal {
+    width: calc(100% - 32px);
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .category-modal .modal-heading h2 {
+    font-size: 21px;
+  }
+
+
+  /* Transaction tabs */
+
+  .transaction-tab {
+    min-height: 50px;
+    font-size: 14px;
+  }
+
+
+  /* Form fields */
+
+  .field label {
+    font-size: 15px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 52px;
+    font-size: 15px;
+  }
+
+  .amount-field input {
+    font-size: 18px;
+  }
+
+
+  /* Category 2 dropdown */
+
+  .category2-trigger {
+    min-height: 52px;
+    font-size: 15px;
+  }
+
+  .category2-options {
+    max-height: 200px;
+  }
+
+
+  /* Primary button */
+
+  .primary-button {
+    min-height: 52px;
+    font-size: 15px;
+  }
+}
