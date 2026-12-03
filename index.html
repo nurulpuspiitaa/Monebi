@@ -486,214 +486,210 @@
         <!-- =================================
              EXPENSE FORM
         ================================== -->
-        <section class="transaction-slide active" id="expenseSlide">
 
-          <form id="expenseForm" novalidate>
+<section class="transaction-slide active" id="expenseSlide">
 
-            <div class="field amount-field">
-              <label for="expenseAmount">Amount (IDR)</label>
+  <form id="expenseForm" novalidate>
 
-              <input
-                id="expenseAmount"
-                name="amount"
-                type="number"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                placeholder="0"
-                required
-              >
+    <!-- AMOUNT -->
+    <div class="field amount-field">
+      <label for="expenseAmount">
+        Amount <span class="required-mark">*</span>
+      </label>
 
-              <small
-                class="error-message"
-                id="expenseAmountError"
-              ></small>
-            </div>
+      <input
+        id="expenseAmount"
+        name="amount"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        placeholder="IDR"
+        required
+      >
 
-
-            <!-- CATEGORY 1: MAIN CATEGORY -->
-            <div class="field">
-              <label for="expenseCategory1">Category 1</label>
-
-              <select
-                id="expenseCategory1"
-                name="category1"
-                required
-              >
-                <option value="">Choose main category</option>
-                <option value="food-beverage">Food &amp; Beverage</option>
-                <option value="transportation">Transportation</option>
-                <option value="electricity">Electricity</option>
-                <option value="others">Others</option>
-              </select>
-
-              <small
-                class="error-message"
-                id="expenseCategory1Error"
-              ></small>
-            </div>
+      <small class="error-message" id="expenseAmountError"></small>
+    </div>
 
 
-            <!-- CUSTOM MAIN CATEGORY -->
-            <div class="field" id="expenseCustomCategoryField" hidden>
-              <label for="expenseCustomCategoryName">
-                Custom category name
-              </label>
+    <!-- CATEGORY 1 -->
+    <div class="field">
+      <label for="expenseCategory1">
+        Category 1 <span class="required-mark">*</span>
+      </label>
 
-              <input
-                id="expenseCustomCategoryName"
-                name="customCategoryName"
-                type="text"
-                maxlength="40"
-                placeholder="e.g. Healthcare, Education"
-              >
+      <select id="expenseCategory1" name="category1" required>
+        <option value="">Main category</option>
+        <option value="food-beverage">Food &amp; Beverage</option>
+        <option value="transportation">Transportation</option>
+        <option value="electricity">Electricity</option>
+        <option value="others">Others</option>
+      </select>
 
-              <small class="helper-text">
-                Enter the name of your main expense category.
-              </small>
-
-              <small
-                class="error-message"
-                id="expenseCustomCategoryError"
-              ></small>
-            </div>
+      <small class="error-message" id="expenseCategory1Error"></small>
+    </div>
 
 
-<!-- CATEGORY 2: BUDGET CONNECTION -->
-  <div class="field">
-    <label>Category 2 <span>(Optional)</span></label>
+    <!-- CUSTOM MAIN CATEGORY -->
+    <div class="field" id="expenseCustomCategoryField" hidden>
+      <label for="expenseCustomCategoryName">Custom category name</label>
 
-    <div class="category2-dropdown" id="category2Dropdown">
+      <input
+        id="expenseCustomCategoryName"
+        name="customCategoryName"
+        type="text"
+        maxlength="40"
+        placeholder="Enter category name"
+      >
+
+      <small class="error-message" id="expenseCustomCategoryError"></small>
+    </div>
+
+
+    <!-- CATEGORY 2 -->
+    <div class="field">
+      <label for="expenseCategory2">
+        Category 2 <span class="optional-label">(Optional)</span>
+      </label>
+
+      <div class="category2-dropdown" id="category2Dropdown">
+
         <button
-            type="button"
-            class="category2-trigger"
-            id="category2Trigger"
+          type="button"
+          class="category2-trigger"
+          id="category2Trigger"
         >
-            <span id="category2Selected">Select budget category</span>
-            <span>⌄</span>
+          <span id="category2Selected">Linked to budget pages</span>
+          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
         </button>
 
         <div class="category2-options" id="category2Options">
-            <div id="category2List">
-                <!-- Budget categories will appear here -->
-            </div>
 
-            <div class="category2-add-row" id="category2AddRow">
-                <button type="button" id="toggleCategory2Input">
-                    + Add
-                </button>
+          <div class="category2-list" id="category2List">
+            <!-- Budget categories generated by JavaScript -->
+          </div>
 
-                <input
-                    type="text"
-                    id="newCategory2Name"
-                    placeholder="Category name"
-                    hidden
-                >
+          <div class="category2-add-row" id="category2AddRow">
 
-                <button
-                    type="button"
-                    id="saveCategory2"
-                    hidden
-                >
-                    Save
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <input type="hidden" id="expenseCategory2" value="">
-</div>
-
-
-            <!-- PAYMENT METHOD -->
-            <div class="field">
-              <label for="expensePaymentMethod">Payment Method</label>
-
-              <select
-                id="expensePaymentMethod"
-                name="paymentMethod"
-                required
-              >
-                <option value="">Choose payment method</option>
-                <option value="Cash">Cash</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Debit Card">Debit Card</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="E-Wallet">E-Wallet</option>
-                <option value="QRIS">QRIS</option>
-              </select>
-
-              <small
-                class="error-message"
-                id="expensePaymentMethodError"
-              ></small>
-            </div>
-
-
-            <!-- TRANSACTION NAME -->
-            <div class="field">
-              <label for="expenseName">
-                Transaction name <span class="optional-label">(Optional)</span>
-              </label>
-
-              <input
-                id="expenseName"
-                name="itemName"
-                type="text"
-                maxlength="60"
-                placeholder="e.g. Lunch, groceries"
-              >
-            </div>
-
-
-            <!-- DATE -->
-            <div class="field">
-              <label for="expenseDate">Date</label>
-
-              <input
-                id="expenseDate"
-                name="transactionDate"
-                type="date"
-                required
-              >
-
-              <small
-                class="error-message"
-                id="expenseDateError"
-              ></small>
-            </div>
-
-
-            <!-- NOTES -->
-            <div class="field">
-              <label for="expenseNotes">
-                Notes <span class="optional-label">(Optional)</span>
-              </label>
-
-              <textarea
-                id="expenseNotes"
-                name="notes"
-                rows="2"
-                maxlength="250"
-                placeholder="Add a note..."
-              ></textarea>
-            </div>
-
-
-            <button class="primary-button" type="submit">
-              Save Expense
+            <button type="button" id="toggleCategory2Input">
+              + Add
             </button>
 
-            <p
-              class="form-feedback"
-              id="expenseFeedback"
-              role="status"
-              aria-live="polite"
-            ></p>
+            <input
+              type="text"
+              id="newCategory2Name"
+              placeholder="Category name"
+              maxlength="40"
+              hidden
+            >
 
-          </form>
-        </section>
+            <button
+              type="button"
+              id="saveCategory2"
+              hidden
+            >
+              Save
+            </button>
 
+          </div>
+        </div>
+      </div>
+
+      <input
+        type="hidden"
+        id="expenseCategory2"
+        name="category2"
+        value=""
+      >
+    </div>
+
+
+    <!-- TRANSACTION NAME -->
+    <div class="field">
+      <label for="expenseName">
+        Transaction name
+        <span class="optional-label">(Optional)</span>
+      </label>
+
+      <input
+        id="expenseName"
+        name="itemName"
+        type="text"
+        maxlength="60"
+        placeholder="e.g. for breakfast, buy shoes"
+      >
+    </div>
+
+
+    <!-- DATE -->
+    <div class="field">
+      <label for="expenseDate">
+        Date <span class="required-mark">*</span>
+      </label>
+
+      <input
+        id="expenseDate"
+        name="transactionDate"
+        type="date"
+        required
+      >
+
+      <small class="error-message" id="expenseDateError"></small>
+    </div>
+
+
+    <!-- PAYMENT METHOD -->
+    <div class="field">
+      <label for="expensePaymentMethod">
+        Payment Method <span class="required-mark">*</span>
+      </label>
+
+      <select
+        id="expensePaymentMethod"
+        name="paymentMethod"
+        required
+      >
+        <option value="">Choose payment method</option>
+        <option value="Cash">Cash</option>
+        <option value="Bank Transfer">Transfer</option>
+        <option value="QRIS">QR Code</option>
+        <option value="Card">Card</option>
+      </select>
+
+      <small class="error-message" id="expensePaymentMethodError"></small>
+    </div>
+
+
+    <!-- NOTES -->
+    <div class="field">
+      <label for="expenseNotes">
+        Notes <span class="optional-label">(Optional)</span>
+      </label>
+
+      <textarea
+        id="expenseNotes"
+        name="notes"
+        rows="4"
+        maxlength="250"
+        placeholder=" "
+      ></textarea>
+    </div>
+
+
+    <!-- SUBMIT -->
+    <button class="primary-button" type="submit">
+      Save Expense
+    </button>
+
+    <p
+      class="form-feedback"
+      id="expenseFeedback"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+</section>
 
 
         <!-- =================================
