@@ -424,585 +424,563 @@
   </section>
 
 
-  <!-- =====================================
-       NEW TRANSACTION MODAL
-  ====================================== -->
-  <dialog id="transactionModal" class="transaction-modal">
 
-    <section class="panel form-panel">
+<!-- =====================================
+     NEW TRANSACTION MODAL
+====================================== -->
+<dialog id="transactionModal" class="transaction-modal">
 
-      <div class="section-heading">
-        <div>
-          <h2>New Transaction</h2>
-        </div>
+  <section class="panel form-panel">
 
-        <button
-          type="button"
-          class="modal-close"
-          id="closeTransactionModal"
-          aria-label="Close transaction form"
-        >
-          &times;
-        </button>
+    <div class="section-heading">
+      <div>
+        <h2>Add Transaction</h2>
       </div>
 
-
-      <!-- TRANSACTION TABS -->
-      <div class="transaction-tabs">
-
-        <button
-          type="button"
-          class="transaction-tab active"
-          data-slide="expense"
-          aria-selected="true"
-        >
-          Expenses
-        </button>
-
-        <button
-          type="button"
-          class="transaction-tab"
-          data-slide="income"
-          aria-selected="false"
-        >
-          Income
-        </button>
-
-        <button
-          type="button"
-          class="transaction-tab"
-          data-slide="savings"
-          aria-selected="false"
-        >
-          Savings
-        </button>
-
-      </div>
-
-
-      <div class="transaction-slider" id="transactionSlider">
-
-
-        <!-- =================================
-             EXPENSE FORM
-        ================================== -->
-
-<section class="transaction-slide active" id="expenseSlide">
-
-  <form id="expenseForm" novalidate>
-
-    <!-- AMOUNT -->
-    <div class="field amount-field">
-      <label for="expenseAmount">
-        Amount <span class="required-mark">*</span>
-      </label>
-
-      <input
-        id="expenseAmount"
-        name="amount"
-        type="number"
-        min="1"
-        step="1"
-        inputmode="numeric"
-        placeholder="IDR"
-        required
+      <button
+        type="button"
+        class="modal-close"
+        id="closeTransactionModal"
+        aria-label="Close transaction form"
       >
-
-      <small class="error-message" id="expenseAmountError"></small>
+        &times;
+      </button>
     </div>
 
+    <!-- TRANSACTION TABS -->
+    <div class="transaction-tabs">
 
-    <!-- CATEGORY 1 -->
-    <div class="field">
-      <label for="expenseCategory1">
-        Category 1 <span class="required-mark">*</span>
-      </label>
-
-      <select id="expenseCategory1" name="category1" required>
-        <option value="">Main category</option>
-        <option value="food-beverage">Food &amp; Beverage</option>
-        <option value="transportation">Transportation</option>
-        <option value="electricity">Electricity</option>
-        <option value="others">Others</option>
-      </select>
-
-      <small class="error-message" id="expenseCategory1Error"></small>
-    </div>
-
-
-    <!-- CUSTOM MAIN CATEGORY -->
-    <div class="field" id="expenseCustomCategoryField" hidden>
-      <label for="expenseCustomCategoryName">Custom category name</label>
-
-      <input
-        id="expenseCustomCategoryName"
-        name="customCategoryName"
-        type="text"
-        maxlength="40"
-        placeholder="Enter category name"
+      <button
+        type="button"
+        class="transaction-tab active"
+        data-slide="expense"
+        aria-selected="true"
       >
+        Expenses
+      </button>
 
-      <small class="error-message" id="expenseCustomCategoryError"></small>
+      <button
+        type="button"
+        class="transaction-tab"
+        data-slide="income"
+        aria-selected="false"
+      >
+        Income
+      </button>
+
+      <button
+        type="button"
+        class="transaction-tab"
+        data-slide="savings"
+        aria-selected="false"
+      >
+        Savings
+      </button>
+
     </div>
 
+    <div class="transaction-slider" id="transactionSlider">
 
-    <!-- CATEGORY 2 -->
-    <div class="field">
-      <label for="expenseCategory2">
-        Category 2 <span class="optional-label">(Optional)</span>
-      </label>
+      <!-- =================================
+           EXPENSE FORM
+      ================================== -->
+      <section class="transaction-slide active" id="expenseSlide">
 
-      <div class="category2-dropdown" id="category2Dropdown">
+        <form id="expenseForm" novalidate>
 
-        <button
-          type="button"
-          class="category2-trigger"
-          id="category2Trigger"
-        >
-          <span id="category2Selected">Linked to budget pages</span>
-          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
-        </button>
-
-        <div class="category2-options" id="category2Options">
-
-          <div class="category2-list" id="category2List">
-            <!-- Budget categories generated by JavaScript -->
-          </div>
-
-          <div class="category2-add-row" id="category2AddRow">
-
-            <button type="button" id="toggleCategory2Input">
-              + Add
-            </button>
+          <!-- AMOUNT -->
+          <div class="field amount-field">
+            <label for="expenseAmount">
+              Amount <span class="required-mark">*</span>
+            </label>
 
             <input
-              type="text"
-              id="newCategory2Name"
-              placeholder="Category name"
-              maxlength="40"
-              hidden
+              id="expenseAmount"
+              name="amount"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              placeholder="IDR"
+              required
             >
 
-            <button
-              type="button"
-              id="saveCategory2"
-              hidden
-            >
-              Save
-            </button>
-
+            <small class="error-message" id="expenseAmountError"></small>
           </div>
-        </div>
+
+          <!-- CATEGORY 1 -->
+          <div class="field">
+            <label for="expenseCategory1">
+              Category 1 <span class="required-mark">*</span>
+            </label>
+
+            <select id="expenseCategory1" name="category1" required>
+              <option value="">Main category</option>
+              <option value="food-beverage">Food &amp; Beverage</option>
+              <option value="transportation">Transportation</option>
+              <option value="electricity">Electricity</option>
+              <option value="others">Others</option>
+            </select>
+
+            <small class="error-message" id="expenseCategory1Error"></small>
+          </div>
+
+          <!-- CUSTOM MAIN CATEGORY -->
+          <div class="field" id="expenseCustomCategoryField" hidden>
+            <label for="expenseCustomCategoryName">
+              Custom category name
+            </label>
+
+            <input
+              id="expenseCustomCategoryName"
+              name="customCategoryName"
+              type="text"
+              maxlength="40"
+              placeholder="Enter category name"
+            >
+
+            <small class="error-message" id="expenseCustomCategoryError"></small>
+          </div>
+
+          <!-- CATEGORY 2 -->
+          <div class="field">
+            <label for="expenseCategory2">
+              Category 2 <span class="optional-label">(Optional)</span>
+            </label>
+
+            <div class="category2-dropdown" id="category2Dropdown">
+
+              <button
+                type="button"
+                class="category2-trigger"
+                id="category2Trigger"
+              >
+                <span id="category2Selected">Linked to budget pages</span>
+                <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+              </button>
+
+              <div class="category2-options" id="category2Options">
+
+                <div class="category2-list" id="category2List">
+                  <!-- Budget categories generated by JavaScript -->
+                </div>
+
+                <div class="category2-add-row" id="category2AddRow">
+
+                  <button type="button" id="toggleCategory2Input">
+                    + Add
+                  </button>
+
+                  <input
+                    type="text"
+                    id="newCategory2Name"
+                    placeholder="Category name"
+                    maxlength="40"
+                    hidden
+                  >
+
+                  <button
+                    type="button"
+                    id="saveCategory2"
+                    hidden
+                  >
+                    Save
+                  </button>
+
+                </div>
+              </div>
+            </div>
+
+            <input
+              type="hidden"
+              id="expenseCategory2"
+              name="category2"
+              value=""
+            >
+          </div>
+
+          <!-- TRANSACTION NAME -->
+          <div class="field">
+            <label for="expenseName">
+              Transaction name
+              <span class="optional-label">(Optional)</span>
+            </label>
+
+            <input
+              id="expenseName"
+              name="itemName"
+              type="text"
+              maxlength="60"
+              placeholder="e.g. Breakfast, new shoes"
+            >
+          </div>
+
+          <!-- DATE -->
+          <div class="field">
+            <label for="expenseDate">
+              Date <span class="required-mark">*</span>
+            </label>
+
+            <input
+              id="expenseDate"
+              name="transactionDate"
+              type="date"
+              required
+            >
+
+            <small class="error-message" id="expenseDateError"></small>
+          </div>
+
+          <!-- PAYMENT METHOD -->
+          <div class="field">
+            <label for="expensePaymentMethod">
+              Payment Method <span class="required-mark">*</span>
+            </label>
+
+            <select
+              id="expensePaymentMethod"
+              name="paymentMethod"
+              required
+            >
+              <option value="">Choose payment method</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Transfer</option>
+              <option value="QRIS">QR Code</option>
+              <option value="Card">Card</option>
+            </select>
+
+            <small class="error-message" id="expensePaymentMethodError"></small>
+          </div>
+
+          <!-- NOTES -->
+          <div class="field">
+            <label for="expenseNotes">
+              Notes <span class="optional-label">(Optional)</span>
+            </label>
+
+            <textarea
+              id="expenseNotes"
+              name="notes"
+              rows="4"
+              maxlength="250"
+              placeholder="Add a note..."
+            ></textarea>
+          </div>
+
+          <button class="primary-button" type="submit">
+            Save Expense
+          </button>
+
+          <p
+            class="form-feedback"
+            id="expenseFeedback"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+        </form>
+      </section>
+
+      <!-- =================================
+           INCOME FORM
+      ================================== -->
+      <section class="transaction-slide" id="incomeSlide">
+
+        <form id="incomeForm" novalidate>
+
+          <!-- AMOUNT -->
+          <div class="field amount-field">
+            <label for="incomeAmount">
+              Amount <span class="required-mark">*</span>
+            </label>
+
+            <input
+              id="incomeAmount"
+              name="amount"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              placeholder="IDR"
+              required
+            >
+
+            <small class="error-message" id="incomeAmountError"></small>
+          </div>
+
+          <!-- CATEGORY -->
+          <div class="field">
+            <label for="incomeCategory">
+              Category <span class="required-mark">*</span>
+            </label>
+
+            <div class="category-select-wrapper">
+              <select
+                id="incomeCategory"
+                name="category"
+                required
+              >
+                <option value="">Choose category</option>
+              </select>
+
+              <button
+                type="button"
+                class="add-category-trigger"
+                data-category-type="income"
+              >
+                + Add Category
+              </button>
+            </div>
+
+            <small class="error-message" id="incomeCategoryError"></small>
+          </div>
+
+          <!-- TRANSACTION NAME -->
+          <div class="field">
+            <label for="incomeName">
+              Transaction name
+              <span class="optional-label">(Optional)</span>
+            </label>
+
+            <input
+              id="incomeName"
+              name="itemName"
+              type="text"
+              maxlength="60"
+              placeholder="e.g. Salary, freelance"
+            >
+          </div>
+
+          <!-- DATE -->
+          <div class="field">
+            <label for="incomeDate">
+              Date <span class="required-mark">*</span>
+            </label>
+
+            <input
+              id="incomeDate"
+              name="transactionDate"
+              type="date"
+              required
+            >
+
+            <small class="error-message" id="incomeDateError"></small>
+          </div>
+
+          <!-- NOTES -->
+          <div class="field">
+            <label for="incomeNotes">
+              Notes <span class="optional-label">(Optional)</span>
+            </label>
+
+            <textarea
+              id="incomeNotes"
+              name="notes"
+              rows="4"
+              maxlength="250"
+              placeholder="Add a note..."
+            ></textarea>
+          </div>
+
+          <button
+            class="primary-button income-submit"
+            type="submit"
+          >
+            Save Income
+          </button>
+
+          <p
+            class="form-feedback"
+            id="incomeFeedback"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+        </form>
+      </section>
+
+      <!-- =================================
+           SAVINGS FORM
+      ================================== -->
+      <section class="transaction-slide" id="savingsSlide">
+
+        <form id="savingsForm" novalidate>
+
+          <!-- AMOUNT -->
+          <div class="field amount-field">
+            <label for="savingsAmount">
+              Amount <span class="required-mark">*</span>
+            </label>
+
+            <input
+              id="savingsAmount"
+              name="amount"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              placeholder="IDR"
+              required
+            >
+
+            <small class="error-message" id="savingsAmountError"></small>
+          </div>
+
+          <!-- SAVINGS DESTINATION -->
+          <div class="field">
+            <label for="savingsDestination">
+              Savings destination <span class="required-mark">*</span>
+            </label>
+
+            <select
+              id="savingsDestination"
+              name="destinationId"
+              required
+            >
+              <option value="unassigned">Unassigned Savings</option>
+            </select>
+
+            <small class="helper-text">
+              Choose Unassigned Savings or one of your existing Goals.
+              You can organize unassigned savings later on the Goals page.
+            </small>
+          </div>
+
+          <!-- DATE -->
+          <div class="field">
+            <label for="savingsDate">
+              Date <span class="required-mark">*</span>
+            </label>
+
+            <input
+              id="savingsDate"
+              name="transactionDate"
+              type="date"
+              required
+            >
+
+            <small class="error-message" id="savingsDateError"></small>
+          </div>
+
+          <!-- NOTES -->
+          <div class="field">
+            <label for="savingsNotes">
+              Notes <span class="optional-label">(Optional)</span>
+            </label>
+
+            <textarea
+              id="savingsNotes"
+              name="notes"
+              rows="4"
+              maxlength="250"
+              placeholder="Add a note..."
+            ></textarea>
+          </div>
+
+          <p class="helper-text">
+            Savings transfers reduce your Available Balance but are not
+            counted as Expenses.
+          </p>
+
+          <button class="primary-button" type="submit">
+            Save Savings
+          </button>
+
+          <p
+            class="form-feedback"
+            id="savingsFeedback"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+        </form>
+      </section>
+
+    </div>
+  </section>
+</dialog>
+
+
+<!-- =====================================
+     INCOME CATEGORY MODAL
+====================================== -->
+<dialog id="categoryModal" class="category-modal">
+
+  <form id="categoryForm" novalidate>
+
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">PERSONALIZE</p>
+        <h2>Add Income Category</h2>
       </div>
 
-      <input
-        type="hidden"
-        id="expenseCategory2"
-        name="category2"
-        value=""
+      <button
+        type="button"
+        class="modal-close"
+        id="closeCategoryModal"
+        aria-label="Close"
       >
+        &times;
+      </button>
     </div>
 
+    <input
+      type="hidden"
+      id="newCategoryType"
+      name="categoryType"
+      value="income"
+    >
 
-    <!-- TRANSACTION NAME -->
+    <!-- CATEGORY NAME -->
     <div class="field">
-      <label for="expenseName">
-        Transaction name
-        <span class="optional-label">(Optional)</span>
+      <label for="newCategoryName">
+        Category name <span class="required-mark">*</span>
       </label>
 
       <input
-        id="expenseName"
-        name="itemName"
+        id="newCategoryName"
+        name="categoryName"
         type="text"
-        maxlength="60"
-        placeholder="e.g. for breakfast, buy shoes"
+        maxlength="24"
+        placeholder="e.g. Freelance, Bonus"
+        required
       >
     </div>
 
-
-    <!-- DATE -->
+    <!-- ICON -->
     <div class="field">
-      <label for="expenseDate">
-        Date <span class="required-mark">*</span>
-      </label>
+      <label for="categoryIcon">Icon</label>
 
-      <input
-        id="expenseDate"
-        name="transactionDate"
-        type="date"
-        required
-      >
-
-      <small class="error-message" id="expenseDateError"></small>
-    </div>
-
-
-    <!-- PAYMENT METHOD -->
-    <div class="field">
-      <label for="expensePaymentMethod">
-        Payment Method <span class="required-mark">*</span>
-      </label>
-
-      <select
-        id="expensePaymentMethod"
-        name="paymentMethod"
-        required
-      >
-        <option value="">Choose payment method</option>
-        <option value="Cash">Cash</option>
-        <option value="Bank Transfer">Transfer</option>
-        <option value="QRIS">QR Code</option>
-        <option value="Card">Card</option>
+      <select id="categoryIcon" name="categoryIcon">
+        <option value="tag">Tag</option>
+        <option value="shopping-bag">Shopping</option>
+        <option value="utensils">Food</option>
+        <option value="car">Transport</option>
+        <option value="heart">Health</option>
+        <option value="house">Home</option>
+        <option value="gift">Gift</option>
+        <option value="briefcase">Work</option>
+        <option value="paw-print">Pets</option>
+        <option value="book">Education</option>
+        <option value="plane">Travel</option>
+        <option value="music">Entertainment</option>
       </select>
-
-      <small class="error-message" id="expensePaymentMethodError"></small>
     </div>
-
-
-    <!-- NOTES -->
-    <div class="field">
-      <label for="expenseNotes">
-        Notes <span class="optional-label">(Optional)</span>
-      </label>
-
-      <textarea
-        id="expenseNotes"
-        name="notes"
-        rows="4"
-        maxlength="250"
-        placeholder=" "
-      ></textarea>
-    </div>
-
-
-    <!-- SUBMIT -->
-    <button class="primary-button" type="submit">
-      Save Expense
-    </button>
 
     <p
       class="form-feedback"
-      id="expenseFeedback"
+      id="categoryFeedback"
       role="status"
       aria-live="polite"
     ></p>
 
+    <button class="primary-button" type="submit">
+      Create Category
+    </button>
+
   </form>
-</section>
+</dialog>
 
-
-        <!-- =================================
-             INCOME FORM
-        ================================== -->
-        <section class="transaction-slide" id="incomeSlide">
-
-          <form id="incomeForm" novalidate>
-
-            <div class="field amount-field">
-              <label for="incomeAmount">Amount (IDR)</label>
-
-              <input
-                id="incomeAmount"
-                name="amount"
-                type="number"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                placeholder="0"
-                required
-              >
-
-              <small
-                class="error-message"
-                id="incomeAmountError"
-              ></small>
-            </div>
-
-
-            <div class="field">
-              <label for="incomeCategory">Category</label>
-
-              <div class="category-select-wrapper">
-                <select
-                  id="incomeCategory"
-                  name="category"
-                  required
-                >
-                  <option value="">Choose category</option>
-                </select>
-
-                <button
-                  type="button"
-                  class="add-category-trigger"
-                  data-category-type="income"
-                >
-                  + Add Category
-                </button>
-              </div>
-
-              <small
-                class="error-message"
-                id="incomeCategoryError"
-              ></small>
-            </div>
-
-
-            <div class="field">
-              <label for="incomeName">
-                Transaction name <span class="optional-label">(Optional)</span>
-              </label>
-
-              <input
-                id="incomeName"
-                name="itemName"
-                type="text"
-                maxlength="60"
-                placeholder="e.g. Salary, freelance"
-              >
-            </div>
-
-
-            <div class="field">
-              <label for="incomeDate">Date</label>
-
-              <input
-                id="incomeDate"
-                name="transactionDate"
-                type="date"
-                required
-              >
-
-              <small
-                class="error-message"
-                id="incomeDateError"
-              ></small>
-            </div>
-
-
-            <div class="field">
-              <label for="incomeNotes">
-                Notes <span class="optional-label">(Optional)</span>
-              </label>
-
-              <textarea
-                id="incomeNotes"
-                name="notes"
-                rows="2"
-                maxlength="250"
-                placeholder="Add a note..."
-              ></textarea>
-            </div>
-
-
-            <button
-              class="primary-button income-submit"
-              type="submit"
-            >
-              Save Income
-            </button>
-
-            <p
-              class="form-feedback"
-              id="incomeFeedback"
-              role="status"
-              aria-live="polite"
-            ></p>
-
-          </form>
-        </section>
-
-
-
-        <!-- =================================
-             SAVINGS FORM
-        ================================== -->
-        <section class="transaction-slide" id="savingsSlide">
-
-          <form id="savingsForm" novalidate>
-
-            <div class="field amount-field">
-              <label for="savingsAmount">Amount (IDR)</label>
-
-              <input
-                id="savingsAmount"
-                name="amount"
-                type="number"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                placeholder="0"
-                required
-              >
-
-              <small
-                class="error-message"
-                id="savingsAmountError"
-              ></small>
-            </div>
-
-
-            <!-- SAVINGS DESTINATION -->
-            <div class="field">
-              <label for="savingsDestination">
-                Savings destination
-              </label>
-
-              <select
-                id="savingsDestination"
-                name="destinationId"
-                required
-              >
-                <option value="unassigned">
-                  Unassigned Savings
-                </option>
-              </select>
-
-              <small class="helper-text">
-                Choose Unassigned Savings or one of your existing Goals.
-                You can organize unassigned savings later on the Goals page.
-              </small>
-            </div>
-
-
-            <div class="field">
-              <label for="savingsDate">Date</label>
-
-              <input
-                id="savingsDate"
-                name="transactionDate"
-                type="date"
-                required
-              >
-
-              <small
-                class="error-message"
-                id="savingsDateError"
-              ></small>
-            </div>
-
-
-            <div class="field">
-              <label for="savingsNotes">
-                Notes <span class="optional-label">(Optional)</span>
-              </label>
-
-              <textarea
-                id="savingsNotes"
-                name="notes"
-                rows="2"
-                maxlength="250"
-                placeholder="Add a note..."
-              ></textarea>
-            </div>
-
-
-            <p class="helper-text">
-              Savings transfers reduce your Available Balance but are not
-              counted as Expenses.
-            </p>
-
-
-            <button class="primary-button" type="submit">
-              Save Savings
-            </button>
-
-            <p
-              class="form-feedback"
-              id="savingsFeedback"
-              role="status"
-              aria-live="polite"
-            ></p>
-
-          </form>
-        </section>
-
-      </div>
-    </section>
-  </dialog>
-
-
-
-  <!-- =====================================
-       INCOME CATEGORY MODAL
-  ====================================== -->
-  <dialog id="categoryModal" class="category-modal">
-
-    <form id="categoryForm" novalidate>
-
-      <div class="modal-heading">
-        <div>
-          <p class="eyebrow">PERSONALIZE</p>
-          <h2>Add Income Category</h2>
-        </div>
-
-        <button
-          type="button"
-          class="modal-close"
-          id="closeCategoryModal"
-          aria-label="Close"
-        >
-          &times;
-        </button>
-      </div>
-
-
-      <input
-        type="hidden"
-        id="newCategoryType"
-        name="categoryType"
-        value="income"
-      >
-
-
-      <div class="field">
-        <label for="newCategoryName">Category name</label>
-
-        <input
-          id="newCategoryName"
-          name="categoryName"
-          type="text"
-          maxlength="24"
-          placeholder="e.g. Freelance, Bonus"
-          required
-        >
-      </div>
-
-
-      <div class="field">
-        <label for="categoryIcon">Icon</label>
-
-        <select id="categoryIcon" name="categoryIcon">
-          <option value="tag">Tag</option>
-          <option value="shopping-bag">Shopping</option>
-          <option value="utensils">Food</option>
-          <option value="car">Transport</option>
-          <option value="heart">Health</option>
-          <option value="house">Home</option>
-          <option value="gift">Gift</option>
-          <option value="briefcase">Work</option>
-          <option value="paw-print">Pets</option>
-          <option value="book">Education</option>
-          <option value="plane">Travel</option>
-          <option value="music">Entertainment</option>
-        </select>
-      </div>
-
-
-      <p
-        class="form-feedback"
-        id="categoryFeedback"
-        role="status"
-        aria-live="polite"
-      ></p>
-
-
-      <button class="primary-button" type="submit">
-        Create Category
-      </button>
-
-    </form>
-  </dialog>
 
 
 
