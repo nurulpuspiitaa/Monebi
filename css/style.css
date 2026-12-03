@@ -1,7 +1,12 @@
 
 /* =========================================
    MONEBI — PERSONAL FINANCE
-   Responsive CSS | Mobile-first
+   GLOBAL CSS | Responsive | Mobile-first
+========================================= */
+
+
+/* =========================================
+   01. GLOBAL VARIABLES
 ========================================= */
 
 :root {
@@ -33,7 +38,7 @@
 
 
 /* =========================================
-   RESET & BASE
+   02. RESET & BASE
 ========================================= */
 
 * {
@@ -112,7 +117,7 @@ a {
 
 
 /* =========================================
-   APP SHELL
+   03. APP SHELL
 ========================================= */
 
 .app-shell {
@@ -139,7 +144,7 @@ a {
 
 
 /* =========================================
-   HEADER
+   04. HEADER
 ========================================= */
 
 .topbar {
@@ -186,7 +191,7 @@ a {
 
 
 /* =========================================
-   NAVIGATION
+   05. NAVIGATION
 ========================================= */
 
 .top-nav {
@@ -299,7 +304,7 @@ a {
 
 
 /* =========================================
-   FINANCIAL SUMMARY
+   06. FINANCIAL SUMMARY
 ========================================= */
 
 .summary-grid {
@@ -373,7 +378,7 @@ a {
 
 
 /* =========================================
-   DASHBOARD LAYOUT
+   07. DASHBOARD LAYOUT
 ========================================= */
 
 .dashboard-layout {
@@ -390,7 +395,7 @@ a {
 
 
 /* =========================================
-   PANELS
+   08. PANELS
 ========================================= */
 
 .panel {
@@ -423,164 +428,7 @@ a {
 
 
 /* =========================================
-   FORMS & INPUTS
-========================================= */
-
-.field {
-  display: grid;
-  gap: 7px;
-
-  margin-bottom: 15px;
-}
-
-.field label {
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-input,
-select,
-textarea {
-  width: 100%;
-  min-width: 0;
-
-  border: 1px solid var(--line);
-  border-radius: 12px;
-
-  background: white;
-  color: var(--ink);
-
-  padding: 12px 13px;
-
-  outline: none;
-
-  transition:
-    border-color .18s,
-    box-shadow .18s;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #a6adbd;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--primary);
-
-  box-shadow: 0 0 0 3px rgba(141, 165, 238, .15);
-}
-
-textarea {
-  resize: vertical;
-  min-height: 60px;
-}
-
-.amount-field input {
-  font-family: Manrope, sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-
-  padding: 15px;
-}
-
-.helper-text {
-  color: var(--muted);
-  font-size: 11px;
-
-  margin: 0;
-}
-
-
-/* =========================================
-   CATEGORY
-========================================= */
-
-.category-select-wrapper {
-  display: grid;
-  gap: 8px;
-}
-
-.add-category-trigger {
-  border: 1px dashed var(--primary);
-
-  color: var(--primary-dark);
-  background: var(--primary-soft);
-
-  border-radius: 11px;
-  padding: 10px;
-
-  font-size: 12px;
-  font-weight: 600;
-
-  text-align: center;
-}
-
-.add-category-trigger:hover {
-  background: #e5ebff;
-}
-
-
-/* =========================================
-   BUTTONS
-========================================= */
-
-.primary-button {
-  width: 100%;
-
-  border: 0;
-  border-radius: 13px;
-
-  background: var(--primary);
-  color: white;
-
-  padding: 13px 16px;
-
-  font-weight: 700;
-
-  transition:
-    background .2s,
-    transform .15s;
-}
-
-.primary-button:hover {
-  background: var(--primary-dark);
-}
-
-.primary-button:active {
-  transform: scale(.985);
-}
-
-.income-submit {
-  background: var(--success);
-}
-
-.income-submit:hover {
-  background: #428365;
-}
-
-
-/* =========================================
-   FORM FEEDBACK
-========================================= */
-
-.form-feedback {
-  font-size: 12px;
-  color: var(--success);
-
-  margin: 8px 0 0;
-}
-
-.error-message {
-  color: var(--danger);
-  font-size: 11px;
-}
-
-
-/* =========================================
-   TRANSACTION HISTORY
+   09. TRANSACTION HISTORY
 ========================================= */
 
 .transactions-heading {
@@ -623,7 +471,7 @@ textarea {
 
 
 /* =========================================
-   TRANSACTION ITEMS
+   10. TRANSACTION ITEMS
 ========================================= */
 
 .transaction-item {
@@ -717,7 +565,7 @@ textarea {
 
 
 /* =========================================
-   EMPTY STATES
+   11. EMPTY STATES
 ========================================= */
 
 .empty-state {
@@ -758,7 +606,7 @@ textarea {
 
 
 /* =========================================
-   CHARTS
+   12. CHARTS
 ========================================= */
 
 .chart-panel {
@@ -780,6 +628,7 @@ textarea {
 }
 
 /* Income Distribution */
+
 .distribution-panel .chart-wrap {
   height: 220px;
   max-height: 220px;
@@ -901,7 +750,7 @@ textarea {
 
 
 /* =========================================
-   BREAKDOWN TABS
+   13. BREAKDOWN TABS
 ========================================= */
 
 .breakdown-tabs {
@@ -931,8 +780,6 @@ textarea {
 
   font-size: 11px;
   font-weight: 600;
-
-  transition: .2s ease;
 }
 
 .breakdown-tab.active {
@@ -942,7 +789,7 @@ textarea {
 
 
 /* =========================================
-   CHART PERIOD FILTERS
+   14. CHART PERIOD FILTERS
 ========================================= */
 
 .chart-filters,
@@ -983,7 +830,7 @@ textarea {
 
 
 /* =========================================
-   BREAKDOWN TOTAL
+   15. BREAKDOWN TOTAL
 ========================================= */
 
 .breakdown-total {
@@ -1006,7 +853,7 @@ textarea {
 
 
 /* =========================================
-   TOP SPENDER
+   16. TOP SPENDER
 ========================================= */
 
 #topSpenderList {
@@ -1024,7 +871,7 @@ textarea {
 
 
 /* =========================================
-   BUDGET / GOALS / ACCOUNT
+   17. BUDGET / GOALS / ACCOUNT
 ========================================= */
 
 .page-header {
@@ -1033,6 +880,7 @@ textarea {
 
 .page-header h2 {
   font-size: 24px;
+  font-weight: 800;
 }
 
 .eyebrow {
@@ -1048,221 +896,7 @@ textarea {
 
 
 /* =========================================
-   TRANSACTION MODAL
-========================================= */
-
-.transaction-modal {
-  width: calc(100% - 24px);
-  max-width: 520px;
-
-  max-height: 90vh;
-  max-height: 90dvh;
-
-  overflow-y: auto;
-
-  margin: auto;
-  padding: 18px;
-
-  border: 0;
-  border-radius: 22px;
-
-  background: var(--surface);
-  color: var(--ink);
-
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
-}
-
-.transaction-modal:not([open]) {
-  display: none;
-}
-
-.transaction-modal::backdrop {
-  background: rgba(30, 35, 50, .45);
-
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-}
-
-.transaction-modal .form-panel {
-  margin: 0;
-  padding: 0;
-
-  border: 0;
-  box-shadow: none;
-
-  background: transparent;
-}
-
-.transaction-modal[open] {
-  animation: modalFade .2s ease;
-}
-
-@keyframes modalFade {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-/* =========================================
-   TRANSACTION TABS
-========================================= */
-
-.transaction-tabs {
-  display: flex;
-  width: 100%;
-
-  gap: 5px;
-  padding: 5px;
-
-  margin-bottom: 18px;
-
-  background: #eef1f9;
-  border-radius: 14px;
-}
-
-.transaction-tab {
-  flex: 1;
-  min-width: 0;
-
-  border: 0;
-  border-radius: 10px;
-
-  padding: 12px 5px;
-
-  background: transparent;
-  color: #8992a6;
-
-  font-size: 12px;
-  font-weight: 600;
-
-  transition: .2s ease;
-}
-
-.transaction-tab.active {
-  background: var(--primary);
-  color: white;
-}
-
-
-/* =========================================
-   TRANSACTION SLIDES
-========================================= */
-
-.transaction-slider {
-  display: block;
-
-  width: 100%;
-  overflow: visible;
-
-  touch-action: pan-y;
-}
-
-.transaction-slide {
-  display: none;
-
-  width: 100%;
-  min-width: 0;
-}
-
-.transaction-slide.active {
-  display: block;
-}
-
-
-/* =========================================
-   CATEGORY MODAL
-========================================= */
-
-.category-modal {
-  width: min(420px, calc(100% - 24px));
-
-  max-height: 90vh;
-  max-height: 90dvh;
-
-  overflow-y: auto;
-
-  margin: auto;
-  padding: 22px;
-
-  border: 1px solid var(--line);
-  border-radius: 22px;
-
-  background: var(--surface);
-  color: var(--ink);
-
-  box-shadow: 0 20px 70px rgba(30, 40, 70, .18);
-}
-
-.category-modal:not([open]) {
-  display: none;
-}
-
-.category-modal::backdrop {
-  background: rgba(35, 44, 66, .38);
-
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-}
-
-.modal-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-
-  gap: 12px;
-
-  margin-bottom: 20px;
-}
-
-.modal-close {
-  width: 35px;
-  height: 35px;
-
-  border: 0;
-  border-radius: 10px;
-
-  background: var(--surface-soft);
-  color: var(--muted);
-
-  font-size: 22px;
-}
-
-
-/* =========================================
-   PAYMENT METHOD
-========================================= */
-
-#expensePaymentMethod {
-  width: 100%;
-  min-height: 46px;
-
-  padding: 12px;
-
-  border: 1px solid var(--line);
-  border-radius: 12px;
-
-  background: white;
-  color: var(--ink);
-
-  transition:
-    border-color .2s ease,
-    box-shadow .2s ease;
-}
-
-#expensePaymentMethod:hover {
-  border-color: #c5d0f3;
-}
-
-
-/* =========================================
-   FOOTER
+   18. FOOTER
 ========================================= */
 
 .footer {
@@ -1279,7 +913,7 @@ textarea {
 
 
 /* =========================================
-   SMALL MOBILE
+   19. SMALL MOBILE
    320px - 374px
 ========================================= */
 
@@ -1323,21 +957,16 @@ textarea {
     height: 220px;
   }
 
-  .transaction-modal {
-    padding: 14px;
-  }
-
   .top-nav {
     left: 10px;
     right: 10px;
   }
-
 }
 
 
 /* =========================================
-   MOBILE LANDSCAPE / LARGE MOBILE
-   480px+
+   20. LARGE MOBILE
+   480px - 760px
 ========================================= */
 
 @media (min-width: 480px) and (max-width: 760px) {
@@ -1357,12 +986,11 @@ textarea {
   .panel {
     padding: 20px;
   }
-
 }
 
 
 /* =========================================
-   TABLET
+   21. TABLET
    768px+
 ========================================= */
 
@@ -1403,7 +1031,7 @@ textarea {
   }
 
 
-  /* NAV */
+  /* NAVIGATION */
 
   .top-nav {
     position: static;
@@ -1519,12 +1147,11 @@ textarea {
   .chart-wrap {
     height: 250px;
   }
-
 }
 
 
 /* =========================================
-   DESKTOP
+   22. DESKTOP
    1024px+
 ========================================= */
 
@@ -1551,12 +1178,11 @@ textarea {
   .summary-grid {
     gap: 20px;
   }
-
 }
 
 
 /* =========================================
-   WIDE DESKTOP
+   23. WIDE DESKTOP
    1280px+
 ========================================= */
 
@@ -1569,12 +1195,11 @@ textarea {
   .summary-card {
     padding: 22px;
   }
-
 }
 
 
 /* =========================================
-   REDUCED MOTION
+   24. REDUCED MOTION
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1587,83 +1212,4 @@ textarea {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-
-}
-
-
-/* =====================================
-   CATEGORY 2 - BUDGET DROPDOWN
-===================================== */
-
-.category2-dropdown {
-  position: relative;
-  width: 100%;
-}
-
-.category2-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-}
-
-.category2-options {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  width: 100%;
-  z-index: 30;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.category2-dropdown.open .category2-options {
-  display: block;
-}
-
-.category2-option {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  border-radius: 8px;
-}
-
-.category2-option:hover {
-  background: #f3f5fc;
-}
-
-.category2-add-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 4px 4px;
-  margin-top: 4px;
-  border-top: 1px solid #e5e7eb;
-}
-
-#toggleCategory2Input,
-#saveCategory2 {
-  flex-shrink: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-#newCategory2Name {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-}
-
-.category2-add-row [hidden] {
-  display: none !important;
 }
