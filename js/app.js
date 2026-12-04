@@ -291,7 +291,9 @@ function addTransaction(type) {
   const amountInput = byId(`${type}Amount`);
   if (!amountInput) return;
 
-  const amount = Number(amountInput.value);
+const amount = Number(
+  amountInput.value.replace(/\D/g, "")
+);
 
   if (!amount || amount <= 0) {
     amountInput.focus();
