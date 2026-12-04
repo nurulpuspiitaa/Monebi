@@ -1,6 +1,7 @@
 /* Monetra — Category Dropdowns */
 
 import { escapeHTML } from "../utils.js";
+import { data } from "../data.js";
 
 import {
   getExpenseCategories,
@@ -385,6 +386,52 @@ function initSavingsDestination() {
   render();
 }
 
+/* ==============================
+   PAYMENT METHOD — EXPENSE
+============================== */
+
+function initPaymentMethods() {
+  const container = document.getElementById("expensePaymentMethods");
+  const hiddenInput = document.getElementById("expensePaymentMethod");
+
+  if (!container || !hiddenInput) return;
+
+  function render() {
+    const methods = data.paymentMethods || [];
+
+    container.innerHTML = methods.map(method => {
+      const selected = hiddenInput.value === method;
+
+      return `
+        <button
+          type="button"
+          class="payment-method-pill ${selected ? "selected" : ""}"
+          data-payment-method="${escapeHTML(method)}"
+          aria-pressed="${selected}"
+        >
+          ${escapeHTML(method)}
+        </button>
+      `;
+    }).join("");
+
+    container.querySelectorAll(".payment-method-pill").forEach(button => {
+      button.addEventListener("click", () => {
+        hiddenInput.value = button.dataset.paymentMethod;
+
+        render();
+
+        hiddenInput.dispatchEvent(
+          new Event("change", { bubbles: true })
+        );
+      });
+    });
+  }
+
+  hiddenInput.addEventListener("change", render);
+
+  render();
+}
+
 
 /* ==============================
    CLOSE ON OUTSIDE CLICK
@@ -416,5 +463,6 @@ export function initCategoryDropdowns() {
   initCategory2();
   initIncomeCategory();
   initSavingsDestination();
+  initPaymentMethods();
   initOutsideClick();
 }
