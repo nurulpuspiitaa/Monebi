@@ -167,8 +167,7 @@ function totals() {
   const incomes = data.transactions
     .filter(transaction => transaction.type === "income")
     .reduce(
-      (sum, transaction) =>
-        sum + Number(transaction.amount || 0),
+      (sum, transaction) => sum + Number(transaction.amount || 0),
       0
     );
 
@@ -178,37 +177,75 @@ function totals() {
       transaction.category !== "Saving"
     )
     .reduce(
-      (sum, transaction) =>
-        sum + Number(transaction.amount || 0),
+      (sum, transaction) => sum + Number(transaction.amount || 0),
       0
     );
 
-  const savings = data.transactions
-    .filter(transaction =>
-      transaction.type === "expense" &&
-      transaction.category === "Saving"
-    )
-    .reduce(
-      (sum, transaction) =>
-        sum + Number(transaction.amount || 0),
-      0
-    );
-
-  const allocations = data.transactions
-    .filter(transaction => transaction.type === "allocation")
-    .reduce(
-      (sum, transaction) =>
-        sum + Number(transaction.amount || 0),
-      0
-    );
+  const savings = getSavingsBreakdown().total;
 
   return {
     incomes,
     expenses,
     savings,
-    allocations,
-    balance: incomes - expenses - savings - allocations
+    balance: incomes - expenses - savings
   };
+}
+
+// -------------------------
+// SAVINGS BREAKDOWN
+// -------------------------
+
+function getSavingsBreakdown() {
+  const breakdown = {
+    total: 0,
+    unassigned: 0,
+    goals: {}
+  };
+
+  data.goals.forEach(goal => {
+    breakdown.goals[goal.id] = 0;
+  });
+
+  data.transactions.forEach(transaction => {
+    let amount = 0;
+    let destinationId = "";
+
+    // New savings transactions
+    if (transaction.type === "savings") {
+      amount = Number(transaction.amount || 0);
+      destinationId = transaction.destinationId || "unassigned";
+    }
+
+    // Legacy allocation transactions
+    else if (transaction.type === "allocation") {
+      amount = Number(transaction.amount || 0);
+      destinationId = transaction.goalId || "unassigned";
+    }
+
+    // Legacy Saving expense transactions
+    else if (
+      transaction.type === "expense" &&
+      transaction.category === "Saving"
+    ) {
+      amount = Number(transaction.amount || 0);
+      destinationId = transaction.goalId || "unassigned";
+    }
+
+    if (amount <= 0) return;
+
+    breakdown.total += amount;
+
+    if (destinationId === "unassigned") {
+      breakdown.unassigned += amount;
+    } else if (Object.hasOwn(breakdown.goals, destinationId)) {
+      breakdown.goals[destinationId] += amount;
+    } else {
+      // Destination no longer exists: preserve it as unassigned.
+      breakdown.unassigned += amount;
+    }
+  });
+
+  return breakdown;
 }
 
 
@@ -242,21 +279,16 @@ function updateSummary() {
 // -------------------------
 
 function addTransaction(type) {
-  const formId = {
+  const formIds = {
     expense: "expenseForm",
     income: "incomeForm",
-    allocation: "allocationForm"
+    savings: "savingsForm"
   };
 
-  const form = byId(formId[type]);
+  const form = byId(formIds[type]);
   if (!form) return;
 
-  const amountInput = byId(
-    type === "expense" ? "expenseAmount" :
-    type === "income" ? "incomeAmount" :
-    "allocationAmount"
-  );
-
+  const amountInput = byId(`${type}Amount`);
   if (!amountInput) return;
 
   const amount = Number(amountInput.value);
@@ -269,82 +301,104 @@ function addTransaction(type) {
 
   let transaction;
 
-  if (type === "allocation") {
-    const goalInput = byId("allocationGoal");
-    const nameInput = byId("allocationName");
-    const dateInput = byId("allocationDate");
-    const notesInput = byId("allocationNotes");
+  // EXPENSE
+  if (type === "expense") {
+    const categoryInput = byId("expenseCategory1");
+    const customCategoryInput = byId("expenseCustomCategoryName");
+    const category2Input = byId("expenseCategory2");
+    const paymentInput = byId("expensePaymentMethod");
 
-    transaction = {
-      id: uid(),
-      type: "allocation",
-      amount,
-      category: "Allocation",
-      goalId: goalInput?.value || "",
-      name: nameInput?.value.trim() || "",
-      date: dateInput?.value || today(),
-      notes: notesInput?.value.trim() || "",
-      paymentMethod: "",
-      createdAt: Date.now()
-    };
-  } else {
-    const categoryInput = byId(
-      type === "expense" ? "expenseCategory" : "incomeCategory"
-    );
+    let category = categoryInput?.value || "";
 
-    const dateInput = byId(
-      type === "expense" ? "expenseDate" : "incomeDate"
-    );
+    if (category === "Others") {
+      category = customCategoryInput?.value.trim() || "";
 
-    const nameInput = byId(
-      type === "expense" ? "expenseName" : "incomeName"
-    );
+      if (!category) {
+        customCategoryInput?.focus();
+        alert("Please enter your custom category.");
+        return;
+      }
+    }
 
-    const notesInput = byId(
-      type === "expense" ? "expenseNotes" : "incomeNotes"
-    );
+    if (!category) {
+      alert("Please choose an expense category.");
+      return;
+    }
 
-    if (!categoryInput?.value) {
-      categoryInput?.focus();
-      alert("Please choose a category.");
+    if (!paymentInput?.value) {
+      alert("Please choose a payment method.");
       return;
     }
 
     transaction = {
       id: uid(),
-      type,
+      type: "expense",
       amount,
-      category: categoryInput.value,
-      date: dateInput?.value || today(),
-      name: nameInput?.value.trim() || "",
-      notes: notesInput?.value.trim() || "",
-
-      paymentMethod: type === "expense"
-        ? (byId("expensePaymentMethod")?.value || "")
-        : "",
-
-      goalId:
-        type === "expense" &&
-        categoryInput.value === "Saving"
-          ? (byId("savingGoal")?.value || "")
-          : "",
-
+      category,
+      budgetId: category2Input?.value || "",
+      name: byId("expenseName")?.value.trim() || "",
+      date: byId("expenseDate")?.value || today(),
+      notes: byId("expenseNotes")?.value.trim() || "",
+      paymentMethod: paymentInput.value,
       createdAt: Date.now()
     };
   }
 
+  // INCOME
+  else if (type === "income") {
+    const categoryInput = byId("incomeCategory");
+
+    if (!categoryInput?.value) {
+      alert("Please choose an income category.");
+      return;
+    }
+
+    transaction = {
+      id: uid(),
+      type: "income",
+      amount,
+      category: categoryInput.value,
+      name: byId("incomeName")?.value.trim() || "",
+      date: byId("incomeDate")?.value || today(),
+      notes: byId("incomeNotes")?.value.trim() || "",
+      paymentMethod: "",
+      createdAt: Date.now()
+    };
+  }
+
+  // SAVINGS
+  else if (type === "savings") {
+    const destinationInput = byId("savingsDestination");
+
+    if (!destinationInput?.value) {
+      alert("Please choose a savings destination.");
+      return;
+    }
+
+    transaction = {
+      id: uid(),
+      type: "savings",
+      amount,
+      category: "Savings",
+      destinationId: destinationInput.value,
+      name: "",
+      date: byId("savingsDate")?.value || today(),
+      notes: byId("savingsNotes")?.value.trim() || "",
+      paymentMethod: "",
+      createdAt: Date.now()
+    };
+  } else {
+    return;
+  }
+
   data.transactions.push(transaction);
   persist();
+
   form.reset();
 
-  const dateField = byId(
-    type === "expense" ? "expenseDate" :
-    type === "income" ? "incomeDate" :
-    "allocationDate"
-  );
-
-  if (dateField) {
-    dateField.value = today();
+  const dateInput = byId(`${type}Date`);
+  if (dateInput) {
+    dateInput.value = today();
   }
 
   render();
@@ -406,18 +460,26 @@ function renderHistory() {
 
   list.innerHTML = transactions.map(transaction => {
     const isIncome = transaction.type === "income";
-    const isAllocation = transaction.type === "allocation";
+
+    const isSavings =
+      transaction.type === "savings" ||
+      transaction.type === "allocation" ||
+      (
+        transaction.type === "expense" &&
+        transaction.category === "Saving"
+      );
 
     const typeLabel = isIncome
       ? "Income"
-      : isAllocation
-      ? "Allocation"
+      : isSavings
+      ? "Savings"
       : "Expense";
 
     const amountSign = isIncome ? "+" : "−";
 
-    const icon = icons[transaction.category] ||
-      (isAllocation ? "🎯" : "💳");
+    const icon = isSavings
+      ? "💰"
+      : icons[transaction.category] || "💳";
 
     return `
       <article
@@ -446,7 +508,7 @@ function renderHistory() {
           </small>
         </div>
 
-        <div class="transaction-amount ${transaction.type}">
+        <div class="transaction-amount ${escapeHTML(transaction.type)}">
           ${amountSign}${money(transaction.amount)}
 
           <button
@@ -476,23 +538,43 @@ function renderGoals() {
     ? data.goals.map(goal => {
         const saved = data.transactions
           .filter(transaction =>
-            transaction.category === "Saving" &&
-            transaction.goalId === goal.id
+            (
+              transaction.type === "savings" &&
+              transaction.destinationId === goal.id
+            ) ||
+            (
+              transaction.type === "expense" &&
+              transaction.category === "Saving" &&
+              transaction.goalId === goal.id
+            ) ||
+            (
+              transaction.type === "allocation" &&
+              transaction.goalId === goal.id
+            )
           )
           .reduce(
-            (sum, transaction) => sum + Number(transaction.amount || 0),
+            (sum, transaction) =>
+              sum + Number(transaction.amount || 0),
             0
           );
 
         const percentage = goal.target
-          ? Math.min(100, saved / goal.target * 100)
+          ? Math.min(100, (saved / goal.target) * 100)
           : 0;
 
         return `
           <div class="goal-card">
             <strong>${escapeHTML(goal.name)}</strong>
-            <div>${money(saved)} / ${money(goal.target)}</div>
-            <progress max="100" value="${percentage}"></progress>
+
+            <div>
+              ${money(saved)} / ${money(goal.target)}
+            </div>
+
+            <progress
+              max="100"
+              value="${percentage}"
+            ></progress>
+
             <button
               type="button"
               data-delete-goal="${escapeHTML(goal.id)}"
@@ -504,7 +586,6 @@ function renderGoals() {
       }).join("")
     : '<p class="empty-state">No goals created yet.</p>';
 }
-
 
 // -------------------------
 // RENDER CHARTS
@@ -540,25 +621,23 @@ function render() {
 function switchSlide(slide) {
   currentSlide = slide;
 
-  const expense = byId("expenseSlide");
-  const income = byId("incomeSlide");
-  const allocation = byId("allocationSlide");
+  const slides = {
+    expense: byId("expenseSlide"),
+    income: byId("incomeSlide"),
+    savings: byId("savingsSlide")
+  };
 
-  if (expense) {
-    expense.classList.toggle("active", slide === "expense");
-  }
-
-  if (income) {
-    income.classList.toggle("active", slide === "income");
-  }
-
-  if (allocation) {
-    allocation.classList.toggle("active", slide === "allocation");
-  }
+  Object.entries(slides).forEach(([key, element]) => {
+    if (element) {
+      element.classList.toggle("active", key === slide);
+      element.hidden = key !== slide;
+    }
+  });
 
   $$(".transaction-tab").forEach(button => {
     const isActive = button.dataset.slide === slide;
     button.classList.toggle("active", isActive);
+    button.setAttribute("aria-selected", String(isActive));
   });
 }
 
@@ -706,23 +785,23 @@ function saveCustomCategory() {
 
 function bind() {
 
-  // Expense form
-  byId("expenseForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    addTransaction("expense");
-  });
+// Expense form
+byId("expenseForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  addTransaction("expense");
+});
 
-  // Income form
-  byId("incomeForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    addTransaction("income");
-  });
+// Income form
+byId("incomeForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  addTransaction("income");
+});
 
-  // Allocation form
-  byId("allocationForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    addTransaction("allocation");
-  });
+// Savings form
+byId("savingsForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  addTransaction("savings");
+});
 
   // Open transaction modal
   byId("openTransactionModal")?.addEventListener("click", () => {
@@ -862,6 +941,50 @@ byId("transactionList")?.addEventListener("click", event => {
   data.transactions = data.transactions.filter(
     transaction => transaction.id !== button.dataset.delete
   );
+
+  persist();
+  render();
+});
+
+// -------------------------
+// DELETE SAVINGS GOAL
+// -------------------------
+
+byId("goalList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-delete-goal]");
+
+  if (!button) return;
+
+  const goalId = button.dataset.deleteGoal;
+
+  const goal = data.goals.find(item => item.id === goalId);
+
+  if (!goal) return;
+
+  if (!confirm(`Delete "${goal.name}"? Its savings will be moved to Unassigned Savings.`)) {
+    return;
+  }
+
+  // Move savings from this goal to Unassigned Savings.
+  data.transactions.forEach(transaction => {
+    if (
+      transaction.type === "savings" &&
+      transaction.destinationId === goalId
+    ) {
+      transaction.destinationId = "unassigned";
+    }
+
+    // Preserve old transaction records.
+    if (
+      (transaction.type === "allocation" ||
+       transaction.type === "expense") &&
+      transaction.goalId === goalId
+    ) {
+      transaction.goalId = "";
+    }
+  });
+
+  data.goals = data.goals.filter(item => item.id !== goalId);
 
   persist();
   render();
