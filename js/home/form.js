@@ -308,9 +308,6 @@ function initIncomeCategory() {
   const hiddenInput = document.getElementById("incomeCategory");
   const selectedLabel = document.getElementById("incomeCategorySelected");
 
-  const addButton = document.getElementById("addIncomeCategory");
-  const categoryModal = document.getElementById("categoryModal");
-
   if (!dropdown || !trigger || !list) return;
 
   function render() {
@@ -338,16 +335,6 @@ function initIncomeCategory() {
 
   trigger.addEventListener("click", () => {
     toggleDropdown(dropdown);
-  });
-
-  addButton?.addEventListener("click", event => {
-    event.stopPropagation();
-
-    closeDropdown(dropdown);
-
-    if (categoryModal?.showModal) {
-      categoryModal.showModal();
-    }
   });
 
   render();
