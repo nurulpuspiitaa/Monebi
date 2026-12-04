@@ -1,7 +1,5 @@
-
 /* Monetra — Category Dropdowns */
 
-import { data } from "../data.js";
 import { escapeHTML } from "../utils.js";
 
 import {
@@ -13,41 +11,45 @@ import {
 } from "../categories/category-data.js";
 
 
-/* Shared dropdown helpers */
+/* ==============================
+   SHARED DROPDOWN FUNCTIONS
+============================== */
 
 function openDropdown(dropdown) {
   if (!dropdown) return;
 
+  const trigger = dropdown.querySelector(".custom-dropdown-trigger");
+  const options = dropdown.querySelector(".custom-dropdown-options");
+
   dropdown.classList.add("open");
 
-  const trigger = dropdown.querySelector(
-    ".dropdown-trigger"
-  );
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "true");
+  }
 
-  const options = dropdown.querySelector(
-    ".dropdown-options"
-  );
-
-  if (trigger) trigger.setAttribute("aria-expanded", "true");
-  if (options) options.hidden = false;
+  if (options) {
+    options.hidden = false;
+  }
 }
+
 
 function closeDropdown(dropdown) {
   if (!dropdown) return;
 
+  const trigger = dropdown.querySelector(".custom-dropdown-trigger");
+  const options = dropdown.querySelector(".custom-dropdown-options");
+
   dropdown.classList.remove("open");
 
-  const trigger = dropdown.querySelector(
-    ".dropdown-trigger"
-  );
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
+  }
 
-  const options = dropdown.querySelector(
-    ".dropdown-options"
-  );
-
-  if (trigger) trigger.setAttribute("aria-expanded", "false");
-  if (options) options.hidden = true;
+  if (options) {
+    options.hidden = true;
+  }
 }
+
 
 function toggleDropdown(dropdown) {
   if (!dropdown) return;
@@ -59,78 +61,78 @@ function toggleDropdown(dropdown) {
   }
 }
 
+
 function setDropdownValue({
   hiddenInput,
   selectedLabel,
   value,
   label
 }) {
-  if (hiddenInput) hiddenInput.value = value;
-  if (selectedLabel) selectedLabel.textContent = label;
+  if (hiddenInput) {
+    hiddenInput.value = value;
+    hiddenInput.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  if (selectedLabel) {
+    selectedLabel.textContent = label;
+  }
 }
 
-
-/* Render single-select options */
 
 function renderOptions(container, items, selectedValue, onSelect) {
   if (!container) return;
 
   container.innerHTML = items.map(item => {
-    const selected = String(item.value) === String(selectedValue);
+    const selected =
+      String(item.value) === String(selectedValue);
 
     return `
       <button
         type="button"
-        class="dropdown-option ${selected ? "selected" : ""}"
+        class="custom-dropdown-option ${selected ? "selected" : ""}"
         data-value="${escapeHTML(item.value)}"
+        role="option"
         aria-selected="${selected}"
       >
-        <span class="dropdown-option-indicator"></span>
-        <span class="dropdown-option-label">
+        <span class="custom-dropdown-option-indicator"></span>
+        <span class="custom-dropdown-option-label">
           ${escapeHTML(item.label)}
         </span>
       </button>
     `;
   }).join("");
 
-  container.querySelectorAll(".dropdown-option")
-    .forEach(button => {
-      button.addEventListener("click", () => {
-        const item = items.find(
-          option => String(option.value) === button.dataset.value
-        );
+  container.querySelectorAll(".custom-dropdown-option").forEach(button => {
+    button.addEventListener("click", () => {
+      const item = items.find(
+        option => String(option.value) === button.dataset.value
+      );
 
-        if (!item) return;
-
-        onSelect(item);
-      });
+      if (item) onSelect(item);
     });
+  });
 }
 
 
-/* Category 1 — Expense */
+/* ==============================
+   CATEGORY 1 — EXPENSE
+============================== */
 
 function initCategory1() {
   const dropdown = document.getElementById("category1Dropdown");
   const trigger = document.getElementById("category1Trigger");
-  const options = document.getElementById("category1Options");
   const list = document.getElementById("category1List");
 
   const hiddenInput = document.getElementById("expenseCategory1");
   const selectedLabel = document.getElementById("category1Selected");
 
-  const customField = document.getElementById(
-    "expenseCustomCategoryField"
-  );
-
-  const customInput = document.getElementById(
-    "expenseCustomCategoryName"
-  );
+  const customField = document.getElementById("expenseCustomCategoryField");
+  const customInput = document.getElementById("expenseCustomCategoryName");
 
   if (!dropdown || !trigger || !list) return;
 
   const categories = [
-    ...getExpenseCategories(),
+    ...getExpenseCategories().filter(category => category !== "Others"),
     "Others"
   ];
 
@@ -170,20 +172,26 @@ function initCategory1() {
   });
 
   render();
+
+  if (hiddenInput?.value === "Others" && customField) {
+    customField.hidden = false;
+  }
 }
 
 
-/* Category 2 — Budget link */
+/* ==============================
+   CATEGORY 2 — BUDGET LINK
+============================== */
 
 function initCategory2() {
   const dropdown = document.getElementById("category2Dropdown");
   const trigger = document.getElementById("category2Trigger");
-  const options = document.getElementById("category2Options");
   const list = document.getElementById("category2List");
 
   const hiddenInput = document.getElementById("expenseCategory2");
   const selectedLabel = document.getElementById("category2Selected");
 
+  const addRow = document.getElementById("category2AddRow");
   const toggleInput = document.getElementById("toggleCategory2Input");
   const newCategoryInput = document.getElementById("newCategory2Name");
   const saveButton = document.getElementById("saveCategory2");
@@ -216,10 +224,25 @@ function initCategory2() {
   }
 
   function showAddInput() {
-    if (!newCategoryInput) return;
+    if (!newCategoryInput || !saveButton) return;
+
+    openDropdown(dropdown);
 
     newCategoryInput.hidden = false;
+    saveButton.hidden = false;
+
     newCategoryInput.focus();
+  }
+
+  function hideAddInput() {
+    if (newCategoryInput) {
+      newCategoryInput.hidden = true;
+      newCategoryInput.value = "";
+    }
+
+    if (saveButton) {
+      saveButton.hidden = true;
+    }
   }
 
   function saveNewCategory() {
@@ -231,10 +254,9 @@ function initCategory2() {
       newCategoryInput.setCustomValidity(result.message);
       newCategoryInput.reportValidity();
       newCategoryInput.setCustomValidity("");
+      newCategoryInput.focus();
       return;
     }
-
-    newCategoryInput.value = "";
 
     render();
 
@@ -245,9 +267,7 @@ function initCategory2() {
       label: result.value.name
     });
 
-    if (newCategoryInput) {
-      newCategoryInput.hidden = true;
-    }
+    hideAddInput();
 
     // Keep dropdown open after adding a category.
     openDropdown(dropdown);
@@ -258,6 +278,7 @@ function initCategory2() {
   });
 
   toggleInput?.addEventListener("click", showAddInput);
+
   saveButton?.addEventListener("click", saveNewCategory);
 
   newCategoryInput?.addEventListener("keydown", event => {
@@ -265,13 +286,19 @@ function initCategory2() {
       event.preventDefault();
       saveNewCategory();
     }
+
+    if (event.key === "Escape") {
+      hideAddInput();
+    }
   });
 
   render();
 }
 
 
-/* Income Category */
+/* ==============================
+   INCOME CATEGORY
+============================== */
 
 function initIncomeCategory() {
   const dropdown = document.getElementById("incomeCategoryDropdown");
@@ -280,6 +307,9 @@ function initIncomeCategory() {
 
   const hiddenInput = document.getElementById("incomeCategory");
   const selectedLabel = document.getElementById("incomeCategorySelected");
+
+  const addButton = document.getElementById("addIncomeCategory");
+  const categoryModal = document.getElementById("categoryModal");
 
   if (!dropdown || !trigger || !list) return;
 
@@ -310,32 +340,31 @@ function initIncomeCategory() {
     toggleDropdown(dropdown);
   });
 
+  addButton?.addEventListener("click", event => {
+    event.stopPropagation();
+
+    closeDropdown(dropdown);
+
+    if (categoryModal?.showModal) {
+      categoryModal.showModal();
+    }
+  });
+
   render();
 }
 
 
-/* Savings Destination */
+/* ==============================
+   SAVINGS DESTINATION
+============================== */
 
 function initSavingsDestination() {
-  const dropdown = document.getElementById(
-    "savingsDestinationDropdown"
-  );
+  const dropdown = document.getElementById("savingsDestinationDropdown");
+  const trigger = document.getElementById("savingsDestinationTrigger");
+  const list = document.getElementById("savingsDestinationList");
 
-  const trigger = document.getElementById(
-    "savingsDestinationTrigger"
-  );
-
-  const list = document.getElementById(
-    "savingsDestinationList"
-  );
-
-  const hiddenInput = document.getElementById(
-    "savingsDestination"
-  );
-
-  const selectedLabel = document.getElementById(
-    "savingsDestinationSelected"
-  );
+  const hiddenInput = document.getElementById("savingsDestination");
+  const selectedLabel = document.getElementById("savingsDestinationSelected");
 
   if (!dropdown || !trigger || !list) return;
 
@@ -370,18 +399,13 @@ function initSavingsDestination() {
 }
 
 
-/* Close dropdowns when clicking outside */
+/* ==============================
+   CLOSE ON OUTSIDE CLICK
+============================== */
 
 function initOutsideClick() {
   document.addEventListener("click", event => {
-    document.querySelectorAll(
-      [
-        "#category1Dropdown",
-        "#category2Dropdown",
-        "#incomeCategoryDropdown",
-        "#savingsDestinationDropdown"
-      ].join(",")
-    ).forEach(dropdown => {
+    document.querySelectorAll(".custom-dropdown.open").forEach(dropdown => {
       if (!dropdown.contains(event.target)) {
         closeDropdown(dropdown);
       }
@@ -390,9 +414,17 @@ function initOutsideClick() {
 }
 
 
-/* Initialize all dropdowns */
+/* ==============================
+   INITIALIZATION
+============================== */
+
+let initialized = false;
 
 export function initCategoryDropdowns() {
+  if (initialized) return;
+
+  initialized = true;
+
   initCategory1();
   initCategory2();
   initIncomeCategory();
