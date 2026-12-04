@@ -1,6 +1,7 @@
 /* Monetra — Category Dropdowns */
 
 import { escapeHTML } from "../utils.js";
+import { getCurrency } from "../utils.js";
 import { data } from "../data.js";
 
 import {
@@ -447,6 +448,78 @@ function initOutsideClick() {
   });
 }
 
+/* ==============================
+   AMOUNT INPUT FORMATTING
+============================== */
+
+function initAmountFormatting() {
+  const amountIds = [
+    "expenseAmount",
+    "incomeAmount",
+    "savingsAmount"
+  ];
+
+  function formatAmount(value) {
+    const digits = value.replace(/\D/g, "");
+
+    if (!digits) return "";
+
+    return new Intl.NumberFormat(
+      getCurrencyLocale(getCurrency())
+    ).format(Number(digits));
+  }
+
+  function getCurrencyLocale(currency) {
+    const locales = {
+      IDR: "id-ID",
+      USD: "en-US",
+      KRW: "ko-KR",
+      JPY: "ja-JP",
+      EUR: "de-DE",
+      GBP: "en-GB",
+      SGD: "en-SG",
+      MYR: "ms-MY",
+      THB: "th-TH",
+      PHP: "en-PH",
+      AUD: "en-AU",
+      CAD: "en-CA"
+    };
+
+    return locales[currency] || "id-ID";
+  }
+
+  amountIds.forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      const originalValue = input.value;
+      const cursorPosition = input.selectionStart;
+
+      const digitsBeforeCursor = originalValue
+        .slice(0, cursorPosition)
+        .replace(/\D/g, "").length;
+
+      input.value = formatAmount(originalValue);
+
+      let newPosition = 0;
+      let digitCount = 0;
+
+      while (
+        newPosition < input.value.length &&
+        digitCount < digitsBeforeCursor
+      ) {
+        if (/\d/.test(input.value[newPosition])) {
+          digitCount++;
+        }
+        newPosition++;
+      }
+
+      input.setSelectionRange(newPosition, newPosition);
+    });
+  });
+}
+
 
 /* ==============================
    INITIALIZATION
@@ -464,5 +537,6 @@ export function initCategoryDropdowns() {
   initIncomeCategory();
   initSavingsDestination();
   initPaymentMethods();
+  initAmountFormatting();
   initOutsideClick();
 }
