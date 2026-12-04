@@ -2,6 +2,7 @@
 /* Monetra — Main Application */
 
 import { data, persist } from "./data.js";
+import { initCategoryDropdowns } from "./home/form.js";
 
 import {
   uid,
@@ -885,6 +886,7 @@ $$(".nav-item").forEach(button => {
 
 function init() {
   updateTodayLabel();
+  initCategoryDropdowns();
   bind();
   initSwipe();
   render();
