@@ -3,6 +3,8 @@
 
 const STORAGE_KEY = "monetra_data_v1";
 
+/* Default application data */
+
 const defaultCategories = {
   expense: [
     "Food & Drinks",
@@ -10,9 +12,9 @@ const defaultCategories = {
     "Shopping",
     "Bills",
     "Health",
-    "Entertainment",
-    "Saving"
+    "Entertainment"
   ],
+
   income: [
     "Salary",
     "Business",
@@ -22,7 +24,47 @@ const defaultCategories = {
   ]
 };
 
-// Load existing data from localStorage
+const defaultPaymentMethods = [
+  "Cash",
+  "Bank Transfer",
+  "QRIS",
+  "Card"
+];
+
+const defaultSettings = {
+  currency: "IDR"
+};
+
+/* Helpers */
+
+function mergeCategories(savedCategories = {}) {
+  const savedExpense = Array.isArray(savedCategories.expense)
+    ? savedCategories.expense
+    : [];
+
+  const savedIncome = Array.isArray(savedCategories.income)
+    ? savedCategories.income
+    : [];
+
+  return {
+    expense: [
+      ...new Set([
+        ...defaultCategories.expense,
+        ...savedExpense.filter(category => category !== "Saving")
+      ])
+    ],
+
+    income: [
+      ...new Set([
+        ...defaultCategories.income,
+        ...savedIncome
+      ])
+    ]
+  };
+}
+
+/* Load existing data from localStorage */
+
 function loadData() {
   try {
     const saved = JSON.parse(
@@ -30,31 +72,35 @@ function loadData() {
     );
 
     if (saved && Array.isArray(saved.transactions)) {
-      saved.categories = saved.categories || {};
+      return {
+        ...saved,
 
-      saved.categories.expense = [
-        ...new Set([
-          ...defaultCategories.expense,
-          ...(Array.isArray(saved.categories.expense)
-            ? saved.categories.expense
-            : [])
-        ])
-      ];
+        transactions: saved.transactions,
 
-      saved.categories.income = [
-        ...new Set([
-          ...defaultCategories.income,
-          ...(Array.isArray(saved.categories.income)
-            ? saved.categories.income
-            : [])
-        ])
-      ];
+        categories: mergeCategories(saved.categories),
 
-      saved.goals = Array.isArray(saved.goals)
-        ? saved.goals
-        : [];
+        goals: Array.isArray(saved.goals)
+          ? saved.goals
+          : [],
 
-      return saved;
+        budgets: Array.isArray(saved.budgets)
+          ? saved.budgets
+          : [],
+
+        paymentMethods: Array.isArray(saved.paymentMethods)
+          ? [
+              ...new Set([
+                ...defaultPaymentMethods,
+                ...saved.paymentMethods
+              ])
+            ]
+          : [...defaultPaymentMethods],
+
+        settings: {
+          ...defaultSettings,
+          ...(saved.settings || {})
+        }
+      };
     }
 
   } catch (error) {
@@ -63,21 +109,36 @@ function loadData() {
 
   return {
     transactions: [],
+
     categories: {
       expense: [...defaultCategories.expense],
       income: [...defaultCategories.income]
     },
-    goals: []
+
+    goals: [],
+    budgets: [],
+
+    paymentMethods: [...defaultPaymentMethods],
+
+    settings: {
+      ...defaultSettings
+    }
   };
 }
 
-// Shared application data
+/* Shared application data */
+
 export const data = loadData();
 
-// Save current data to localStorage
+/* Save current data to localStorage */
+
 export function persist() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(data)
-  );
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(data)
+    );
+  } catch (error) {
+    console.error("Unable to save Monetra data:", error);
+  }
 }
