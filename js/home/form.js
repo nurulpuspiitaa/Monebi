@@ -128,9 +128,6 @@ function initCategory1() {
   const hiddenInput = document.getElementById("expenseCategory1");
   const selectedLabel = document.getElementById("category1Selected");
 
-  const customField = document.getElementById("expenseCustomCategoryField");
-  const customInput = document.getElementById("expenseCustomCategoryName");
-
   if (!dropdown || !trigger || !list) return;
 
   const categories = [
@@ -156,14 +153,6 @@ function initCategory1() {
           label: item.label
         });
 
-        if (customField) {
-          customField.hidden = item.value !== "Others";
-        }
-
-        if (item.value !== "Others" && customInput) {
-          customInput.value = "";
-        }
-
         closeDropdown(dropdown);
       }
     );
@@ -174,10 +163,6 @@ function initCategory1() {
   });
 
   render();
-
-  if (hiddenInput?.value === "Others" && customField) {
-    customField.hidden = false;
-  }
 }
 
 
