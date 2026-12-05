@@ -2,7 +2,11 @@
 /* Monetra — Main Application */
 
 import { data, persist } from "./data.js";
-import { initCategoryDropdowns } from "./home/form.js";
+import {
+  initCategoryDropdowns,
+  refreshIncomeCategories,
+  resetTransactionDropdowns
+} from "./home/form.js";
 
 import {
   uid,
@@ -371,6 +375,7 @@ data.transactions.push(transaction);
 persist();
 
 form.reset();
+resetTransactionDropdowns();
 
 // Refresh Payment Method pills after form reset.
 const paymentInput = byId("expensePaymentMethod");
