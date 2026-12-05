@@ -799,6 +799,31 @@ byId("savingsForm")?.addEventListener("submit", event => {
     switchSlide("expense");
   });
 
+  // Close transaction modal with reset
+  byId("closeTransactionModal")?.addEventListener("click", () => {
+    // Reset all transaction forms
+    ["expenseForm", "incomeForm", "savingsForm"].forEach(id => {
+      byId(id)?.reset();
+    });
+
+    // Reset custom dropdown selections
+    resetTransactionDropdowns();
+
+    // Reset dates
+    ["expenseDate", "incomeDate", "savingsDate"].forEach(id => {
+      const input = byId(id);
+      if (input) input.value = today();
+    });
+
+    // Refresh payment method buttons
+    byId("expensePaymentMethod")?.dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
+
+    // Close modal
+    byId("transactionModal")?.close();
+  });
+
   // Close transaction modal when clicking backdrop
   byId("transactionModal")?.addEventListener("click", event => {
     if (event.target === event.currentTarget) {
