@@ -281,70 +281,37 @@ const amount = Number(
 
   let transaction;
 
-  // EXPENSE
-  if (type === "expense") {
-    const categoryInput = byId("expenseCategory1");
-    const customCategoryInput = byId("expenseCustomCategoryName");
-    const category2Input = byId("expenseCategory2");
-    const paymentInput = byId("expensePaymentMethod");
+// EXPENSE
+if (type === "expense") {
+  const categoryInput = byId("expenseCategory1");
+  const category2Input = byId("expenseCategory2");
+  const paymentInput = byId("expensePaymentMethod");
 
-    let category = categoryInput?.value || "";
+  const category = categoryInput?.value || "";
 
-    if (category === "Others") {
-      category = customCategoryInput?.value.trim() || "";
-
-      if (!category) {
-        customCategoryInput?.focus();
-        alert("Please enter your custom category.");
-        return;
-      }
-    }
-
-    if (!category) {
-      alert("Please choose an expense category.");
-      return;
-    }
-
-    if (!paymentInput?.value) {
-      alert("Please choose a payment method.");
-      return;
-    }
-
-    transaction = {
-      id: uid(),
-      type: "expense",
-      amount,
-      category,
-      budgetId: category2Input?.value || "",
-      name: byId("expenseName")?.value.trim() || "",
-      date: byId("expenseDate")?.value || today(),
-      notes: byId("expenseNotes")?.value.trim() || "",
-      paymentMethod: paymentInput.value,
-      createdAt: Date.now()
-    };
+  if (!category) {
+    alert("Please choose an expense category.");
+    return;
   }
 
-  // INCOME
-  else if (type === "income") {
-    const categoryInput = byId("incomeCategory");
-
-    if (!categoryInput?.value) {
-      alert("Please choose an income category.");
-      return;
-    }
-
-    transaction = {
-      id: uid(),
-      type: "income",
-      amount,
-      category: categoryInput.value,
-      name: byId("incomeName")?.value.trim() || "",
-      date: byId("incomeDate")?.value || today(),
-      notes: byId("incomeNotes")?.value.trim() || "",
-      paymentMethod: "",
-      createdAt: Date.now()
-    };
+  if (!paymentInput?.value) {
+    alert("Please choose a payment method.");
+    return;
   }
+
+  transaction = {
+    id: uid(),
+    type: "expense",
+    amount,
+    category,
+    budgetId: category2Input?.value || "",
+    name: byId("expenseName")?.value.trim() || "",
+    date: byId("expenseDate")?.value || today(),
+    notes: byId("expenseNotes")?.value.trim() || "",
+    paymentMethod: paymentInput.value,
+    createdAt: Date.now()
+  };
+}
 
   // SAVINGS
   else if (type === "savings") {
