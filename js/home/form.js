@@ -203,10 +203,16 @@ function initCategory2() {
   function render() {
     const budgets = getBudgetCategories();
 
-    const items = budgets.map(budget => ({
-      value: budget.id,
-      label: budget.name
-    }));
+const items = [
+  {
+    value: "",
+    label: "No budget link"
+  },
+  ...budgets.map(budget => ({
+    value: budget.id,
+    label: budget.name
+  }))
+];
 
     renderOptions(
       list,
