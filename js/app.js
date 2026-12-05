@@ -313,6 +313,31 @@ if (type === "expense") {
   };
 }
 
+// INCOME
+else if (type === "income") {
+  const categoryInput = byId("incomeCategory");
+
+  const category = categoryInput?.value || "";
+
+  if (!category) {
+    alert("Please choose an income category.");
+    return;
+  }
+
+  transaction = {
+    id: uid(),
+    type: "income",
+    amount,
+    category,
+    budgetId: "",
+    name: byId("incomeName")?.value.trim() || "",
+    date: byId("incomeDate")?.value || today(),
+    notes: byId("incomeNotes")?.value.trim() || "",
+    paymentMethod: "",
+    createdAt: Date.now()
+  };
+}
+
   // SAVINGS
   else if (type === "savings") {
     const destinationInput = byId("savingsDestination");
