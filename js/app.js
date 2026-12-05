@@ -64,8 +64,6 @@ let currentSlide = "expense";
 // -------------------------
 
 function ensureCategoryLists() {
-  const expenseSelect = byId("expenseCategory");
-  const incomeSelect = byId("incomeCategory");
   const historySelect = byId("transactionCategoryFilter");
   const trendSelect = byId("trendCategory");
 
@@ -85,24 +83,10 @@ function ensureCategoryLists() {
       );
     });
 
-    if (
-      [...select.options].some(option => option.value === current)
-    ) {
+    if ([...select.options].some(option => option.value === current)) {
       select.value = current;
     }
   }
-
-  populate(
-    expenseSelect,
-    data.categories.expense,
-    "Choose category"
-  );
-
-  populate(
-    incomeSelect,
-    data.categories.income,
-    "Choose category"
-  );
 
   const allCategories = [
     ...new Set([
@@ -111,19 +95,9 @@ function ensureCategoryLists() {
     ])
   ];
 
-  populate(
-    historySelect,
-    allCategories,
-    "All categories"
-  );
-
-  populate(
-    trendSelect,
-    data.categories.expense,
-    "All categories"
-  );
+  populate(historySelect, allCategories, "All categories");
+  populate(trendSelect, data.categories.expense, "All categories");
 }
-
 
 // -------------------------
 // GOAL OPTIONS
