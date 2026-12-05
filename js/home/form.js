@@ -530,6 +530,49 @@ export function refreshIncomeCategories() {
   }
 }
 
+/* ==============================
+   RESET DROPDOWN LABELS
+============================== */
+
+export function resetTransactionDropdowns() {
+  const dropdowns = [
+    {
+      input: "expenseCategory1",
+      label: "category1Selected",
+      placeholder: "Choose main category"
+    },
+    {
+      input: "expenseCategory2",
+      label: "category2Selected",
+      placeholder: "Linked to budget pages"
+    },
+    {
+      input: "incomeCategory",
+      label: "incomeCategorySelected",
+      placeholder: "Choose category"
+    },
+    {
+      input: "savingsDestination",
+      label: "savingsDestinationSelected",
+      placeholder: "Choose savings destination"
+    }
+  ];
+
+  dropdowns.forEach(item => {
+    const input = document.getElementById(item.input);
+    const label = document.getElementById(item.label);
+
+    if (input) input.value = "";
+    if (label) label.textContent = item.placeholder;
+  });
+
+  const customField = document.getElementById("expenseCustomCategoryField");
+  const customInput = document.getElementById("expenseCustomCategoryName");
+
+  if (customField) customField.hidden = true;
+  if (customInput) customInput.value = "";
+}
+
 
 /* ==============================
    INITIALIZATION
