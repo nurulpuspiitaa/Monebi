@@ -185,6 +185,7 @@ function initCategory1() {
    CATEGORY 2 — BUDGET LINK
 ============================== */
 
+
 function initCategory2() {
   const dropdown = document.getElementById("category2Dropdown");
   const trigger = document.getElementById("category2Trigger");
@@ -193,7 +194,6 @@ function initCategory2() {
   const hiddenInput = document.getElementById("expenseCategory2");
   const selectedLabel = document.getElementById("category2Selected");
 
-  const addRow = document.getElementById("category2AddRow");
   const toggleInput = document.getElementById("toggleCategory2Input");
   const newCategoryInput = document.getElementById("newCategory2Name");
   const saveButton = document.getElementById("saveCategory2");
@@ -202,43 +202,52 @@ function initCategory2() {
 
   function render() {
     const budgets = getBudgetCategories();
+    const selectedId = hiddenInput?.value || "";
 
-const items = [
-  {
-    value: "",
-    label: "No budget link"
-  },
-  ...budgets.map(budget => ({
-    value: budget.id,
-    label: budget.name
-  }))
-];
+    list.innerHTML = budgets.map(budget => {
+      const selected = selectedId === budget.id;
 
-    renderOptions(
-      list,
-      items,
-      hiddenInput?.value,
-      item => {
+      return `
+        <button
+          type="button"
+          class="custom-dropdown-option ${selected ? "selected" : ""}"
+          data-value="${escapeHTML(budget.id)}"
+          role="option"
+          aria-selected="${selected}"
+        >
+          <span class="custom-dropdown-option-indicator"></span>
+          <span class="custom-dropdown-option-label">
+            ${escapeHTML(budget.name)}
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    list.querySelectorAll(".custom-dropdown-option").forEach(button => {
+      button.addEventListener("click", () => {
+        const isSelected = hiddenInput?.value === button.dataset.value;
+
+        const nextValue = isSelected ? "" : button.dataset.value;
+        const budget = budgets.find(item => item.id === nextValue);
+
         setDropdownValue({
           hiddenInput,
           selectedLabel,
-          value: item.value,
-          label: item.label
+          value: nextValue,
+          label: budget?.name || "Linked to budget pages"
         });
 
-        closeDropdown(dropdown);
-      }
-    );
+        render();
+      });
+    });
   }
 
   function showAddInput() {
     if (!newCategoryInput || !saveButton) return;
 
     openDropdown(dropdown);
-
     newCategoryInput.hidden = false;
     saveButton.hidden = false;
-
     newCategoryInput.focus();
   }
 
@@ -266,7 +275,9 @@ const items = [
       return;
     }
 
-    render();
+    hideAddInput();
+
+    hiddenInput.value = result.value.id;
 
     setDropdownValue({
       hiddenInput,
@@ -275,9 +286,7 @@ const items = [
       label: result.value.name
     });
 
-    hideAddInput();
-
-    // Keep dropdown open after adding a category.
+    render();
     openDropdown(dropdown);
   }
 
@@ -286,7 +295,6 @@ const items = [
   });
 
   toggleInput?.addEventListener("click", showAddInput);
-
   saveButton?.addEventListener("click", saveNewCategory);
 
   newCategoryInput?.addEventListener("keydown", event => {
@@ -302,6 +310,7 @@ const items = [
 
   render();
 }
+
 
 
 /* ==============================
