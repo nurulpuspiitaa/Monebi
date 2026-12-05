@@ -367,10 +367,19 @@ const amount = Number(
     return;
   }
 
-  data.transactions.push(transaction);
-  persist();
+data.transactions.push(transaction);
+persist();
 
-  form.reset();
+form.reset();
+
+// Refresh Payment Method pills after form reset.
+const paymentInput = byId("expensePaymentMethod");
+
+if (paymentInput) {
+  paymentInput.dispatchEvent(
+    new Event("change", { bubbles: true })
+  );
+}
 
   const dateInput = byId(`${type}Date`);
   if (dateInput) {
