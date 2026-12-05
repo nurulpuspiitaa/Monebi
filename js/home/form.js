@@ -340,6 +340,8 @@ function initIncomeCategory() {
   });
 
   render();
+
+  return render;
 }
 
 
@@ -520,6 +522,14 @@ function initAmountFormatting() {
   });
 }
 
+let refreshIncomeCategoryDropdown = null;
+
+export function refreshIncomeCategories() {
+  if (refreshIncomeCategoryDropdown) {
+    refreshIncomeCategoryDropdown();
+  }
+}
+
 
 /* ==============================
    INITIALIZATION
@@ -534,7 +544,7 @@ export function initCategoryDropdowns() {
 
   initCategory1();
   initCategory2();
-  initIncomeCategory();
+refreshIncomeCategoryDropdown = initIncomeCategory();
   initSavingsDestination();
   initPaymentMethods();
   initAmountFormatting();
