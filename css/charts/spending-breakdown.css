@@ -178,7 +178,7 @@
 .date-picker-trigger {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 10px;
   transform: translateY(-50%);
 
   width: 24px;
