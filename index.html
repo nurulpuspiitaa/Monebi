@@ -240,21 +240,42 @@
     </select>
   </div>
 
-  <!-- Custom Date Range -->
-  <div class="custom-period" id="breakdownCustomPeriod" hidden>
+<!-- Custom Date Range -->
+<div class="custom-period" id="breakdownCustomPeriod" hidden>
+
+  <div class="date-input-wrapper">
     <input
       type="date"
       id="breakdownStartDate"
       aria-label="Start date"
     >
+    <button
+      type="button"
+      class="date-picker-trigger"
+      aria-label="Open start date calendar"
+      data-date-target="breakdownStartDate"
+    >
+      <span></span>
+    </button>
+  </div>
 
+  <div class="date-input-wrapper">
     <input
       type="date"
       id="breakdownEndDate"
       aria-label="End date"
     >
+    <button
+      type="button"
+      class="date-picker-trigger"
+      aria-label="Open end date calendar"
+      data-date-target="breakdownEndDate"
+    >
+      <span></span>
+    </button>
   </div>
 
+</div>
 </div>
 
 
