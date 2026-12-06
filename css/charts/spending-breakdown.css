@@ -43,16 +43,19 @@
 
 
 
+
 /* =========================================
    2. PERIOD TYPE PILLS
 ========================================= */
 
 .breakdown-period-types {
   display: flex;
-  width: 100%;
-  gap: 5px;
+  align-items: center;
 
-  padding: 4px;
+  width: 100%;
+  gap: 4px;
+
+  padding: 5px;
   margin-bottom: 12px;
 
   background: var(--surface-soft);
@@ -63,7 +66,7 @@
   flex: 1;
   min-width: 0;
 
-  padding: 9px 4px;
+  padding: 10px 4px;
 
   border: 0;
   border-radius: 10px;
@@ -80,12 +83,21 @@
 
 .breakdown-period-type.active {
   background: var(--primary);
-  color: white;
+  color: #ffffff;
 }
 
-/* Period value dropdown */
+/* =========================================
+   3. PERIOD VALUE DROPDOWN
+========================================= */
 
-.breakdown-period select {
+.breakdown-period-value {
+  display: flex;
+  width: 100%;
+
+  margin-bottom: 15px;
+}
+
+#breakdownPeriodValue {
   width: 100%;
   min-width: 0;
 
@@ -100,21 +112,21 @@
   font-size: 12px;
 }
 
-
-
 /* =========================================
-   3. CUSTOM DATE RANGE
+   4. CUSTOM DATE RANGE
 ========================================= */
 
-.breakdown-period .custom-period {
+.custom-period {
   display: flex;
   flex-wrap: wrap;
 
   gap: 8px;
   width: 100%;
+
+  margin-bottom: 15px;
 }
 
-.breakdown-period .custom-period input {
+.custom-period input {
   flex: 1;
   min-width: 130px;
 
@@ -129,88 +141,13 @@
   font-size: 12px;
 }
 
-
 /* =========================================
-   4. DOUGHNUT CENTER TOTAL
-========================================= */
-
-.breakdown-chart-wrap {
-  position: relative;
-}
-
-.breakdown-chart-wrap .breakdown-total {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-
-  width: 60%;
-
-  transform: translate(-50%, -50%);
-
-  text-align: center;
-  pointer-events: none;
-}
-
-.breakdown-total p {
-  margin: 0 0 5px;
-
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.breakdown-total h3 {
-  margin: 0;
-
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 800;
-
-  overflow-wrap: anywhere;
-}
-
-
-/* =========================================
-   5. BREAKDOWN LEGEND
-========================================= */
-
-.breakdown-panel .chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-
-  gap: 12px 16px;
-}
-
-.breakdown-panel .chart-legend-item {
-  display: flex;
-  align-items: center;
-}
-
-.breakdown-panel .chart-legend-info {
-  display: flex;
-  align-items: center;
-
-  gap: 8px;
-
-  font-size: 12px;
-}
-
-.breakdown-panel .chart-legend-dot {
-  width: 10px;
-  height: 10px;
-
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-
-
-/* =========================================
-   6. RESPONSIVE
+   5. RESPONSIVE
 ========================================= */
 
 @media (max-width: 374px) {
-  .breakdown-tab {
-    padding: 9px 4px;
+  .breakdown-period-type {
+    padding: 9px 2px;
     font-size: 10px;
   }
 }
