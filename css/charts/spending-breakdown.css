@@ -160,10 +160,18 @@
   box-sizing: border-box;
 }
 
-/* Hide native calendar icon */
-.date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
-  display: none;
+/* Hide native calendar indicator */
+.date-input-wrapper input[type="date"] {
+  appearance: none;
   -webkit-appearance: none;
+}
+
+.date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Custom dropdown trigger */
