@@ -91,15 +91,15 @@
 ========================================= */
 
 .breakdown-period-value {
-  display: flex;
   width: 100%;
-
   margin-bottom: 15px;
 }
 
 #breakdownPeriodValue {
+  display: block;
   width: 100%;
   min-width: 0;
+  min-height: 40px;
 
   padding: 10px;
 
@@ -119,16 +119,21 @@
 .custom-period {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
 
   gap: 8px;
   width: 100%;
-
   margin-bottom: 15px;
+}
+
+.custom-period[hidden] {
+  display: none !important;
 }
 
 .custom-period input {
   flex: 1;
   min-width: 130px;
+  min-height: 40px;
 
   padding: 10px;
 
