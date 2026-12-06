@@ -192,14 +192,18 @@ function getPeriodOptions(periodType) {
 // PERIOD CONTROL
 // --------------------------------------------------
 
+
 function updatePeriodDropdown() {
-  const periodSelect = document.getElementById("breakdownPeriod");
+  const activeButton = document.querySelector(
+    "#breakdownPeriod .breakdown-period-type.active"
+  );
+
   const valueSelect = document.getElementById("breakdownPeriodValue");
   const customContainer = document.getElementById("breakdownCustomPeriod");
 
-  if (!periodSelect || !valueSelect) return;
+  if (!activeButton || !valueSelect) return;
 
-  const periodType = periodSelect.value;
+  const periodType = activeButton.dataset.period;
   const isCustom = periodType === "custom";
 
   valueSelect.hidden = isCustom;
@@ -221,6 +225,7 @@ function updatePeriodDropdown() {
     const option = document.createElement("option");
     option.value = "";
     option.textContent = "No transaction history";
+
     valueSelect.appendChild(option);
     valueSelect.disabled = true;
     return;
@@ -237,7 +242,6 @@ function updatePeriodDropdown() {
     valueSelect.appendChild(option);
   });
 
-  // Preserve the previous selection when it still exists.
   const previousExists = options.some(
     item => item.value === previousValue
   );
@@ -247,17 +251,37 @@ function updatePeriodDropdown() {
     : options[0].value;
 }
 
+
+
 function initializePeriodEvents() {
   if (periodEventsInitialized) return;
 
-  const periodSelect = document.getElementById("breakdownPeriod");
+  const periodContainer = document.getElementById("breakdownPeriod");
   const valueSelect = document.getElementById("breakdownPeriodValue");
   const startInput = document.getElementById("breakdownStartDate");
   const endInput = document.getElementById("breakdownEndDate");
 
-  if (!periodSelect || !valueSelect) return;
+  if (!periodContainer || !valueSelect) return;
 
-  periodSelect.addEventListener("change", () => {
+  periodContainer.addEventListener("click", event => {
+    const button = event.target.closest(".breakdown-period-type");
+
+    if (!button || !periodContainer.contains(button)) return;
+
+    const periodType = button.dataset.period;
+
+    if (!["week", "month", "year", "custom"].includes(periodType)) {
+      return;
+    }
+
+    periodContainer.querySelectorAll(".breakdown-period-type")
+      .forEach(item => {
+        const isActive = item === button;
+
+        item.classList.toggle("active", isActive);
+        item.setAttribute("aria-pressed", String(isActive));
+      });
+
     updatePeriodDropdown();
     renderBreakdown();
   });
@@ -270,13 +294,15 @@ function initializePeriodEvents() {
   periodEventsInitialized = true;
 }
 
+
 // --------------------------------------------------
 // DATE FILTERING
 // --------------------------------------------------
 
-function getSelectedRange() {
-  const periodType =
-    document.getElementById("breakdownPeriod")?.value || "week";
+const periodType =
+  document.querySelector(
+    "#breakdownPeriod .breakdown-period-type.active"
+  )?.dataset.period || "week";
 
   if (periodType === "custom") {
     return {
