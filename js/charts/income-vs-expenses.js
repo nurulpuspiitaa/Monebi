@@ -31,22 +31,27 @@ function getMonthValue(date) {
 
 
 /* =========================================
-   2. PERIOD DROPDOWN
+   2. PERIOD HELPERS
+========================================= */
+
+function getActivePeriod() {
+  const activeButton = document.querySelector(
+    "#comparisonPeriod .breakdown-period-type.active"
+  );
+
+  return activeButton?.dataset.period || "month";
+}
+
+
+/* =========================================
+   3. PERIOD DROPDOWN
 ========================================= */
 
 function updatePeriodDropdown() {
-  const activeButton = document.querySelector(
-    "#comparisonPeriod .comparison-period-type.active"
-  );
-
-  const period = activeButton?.dataset.period || "month";
+  const period = getActivePeriod();
 
   const valueSelect = document.getElementById(
     "comparisonPeriodValue"
-  );
-
-  const valueContainer = document.querySelector(
-    ".comparison-period-value"
   );
 
   const customContainer = document.getElementById(
@@ -54,6 +59,11 @@ function updatePeriodDropdown() {
   );
 
   if (!valueSelect || !customContainer) return;
+
+  // Get this chart's own dropdown wrapper
+  const valueContainer = valueSelect.closest(
+    ".breakdown-period-value"
+  );
 
   customContainer.hidden = period !== "custom";
 
@@ -113,7 +123,7 @@ function updatePeriodDropdown() {
 
 
 /* =========================================
-   3. GET SELECTED DATE RANGE
+   4. GET SELECTED DATE RANGE
 ========================================= */
 
 function getPeriodDates(period, selectedValue, startDate, endDate) {
@@ -150,7 +160,7 @@ function getPeriodDates(period, selectedValue, startDate, endDate) {
 
 
 /* =========================================
-   4. FILTER TRANSACTIONS
+   5. FILTER TRANSACTIONS
 ========================================= */
 
 function filterByDate(transactions, start, end) {
@@ -162,7 +172,7 @@ function filterByDate(transactions, start, end) {
 
 
 /* =========================================
-   5. PERIOD EVENT LISTENERS
+   6. PERIOD EVENT LISTENERS
 ========================================= */
 
 function initializePeriodEvents() {
@@ -189,7 +199,7 @@ function initializePeriodEvents() {
   // Period type buttons
   periodContainer.addEventListener("click", event => {
     const button = event.target.closest(
-      ".comparison-period-type"
+      ".breakdown-period-type"
     );
 
     if (!button || !periodContainer.contains(button)) return;
@@ -199,7 +209,7 @@ function initializePeriodEvents() {
     if (!["month", "year", "custom"].includes(period)) return;
 
     periodContainer
-      .querySelectorAll(".comparison-period-type")
+      .querySelectorAll(".breakdown-period-type")
       .forEach(item => {
         const isActive = item === button;
 
@@ -245,7 +255,7 @@ function initializePeriodEvents() {
 
 
 /* =========================================
-   6. RENDER INCOME VS EXPENSES
+   7. RENDER INCOME VS EXPENSES
 ========================================= */
 
 export function renderComparison() {
@@ -259,11 +269,10 @@ export function renderComparison() {
 
   initializePeriodEvents();
 
-  const activeButton = document.querySelector(
-    "#comparisonPeriod .comparison-period-type.active"
-  );
+  // Populate dropdown on initial render
+  updatePeriodDropdown();
 
-  const period = activeButton?.dataset.period || "month";
+  const period = getActivePeriod();
 
   const selectedValue = document.getElementById(
     "comparisonPeriodValue"
@@ -285,7 +294,7 @@ export function renderComparison() {
   );
 
   const transactions = filterByDate(
-    data.transactions,
+    data.transactions || [],
     start,
     end
   );
