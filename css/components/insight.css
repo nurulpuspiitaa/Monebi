@@ -1,0 +1,16 @@
+/* =========================================
+   MONETRA — INSIGHT
+========================================= */
+
+.insight-panel {
+  margin-bottom: 20px;
+}
+
+.insight-panel .section-heading {
+  margin-bottom: 15px;
+}
+
+#insightContent {
+  display: grid;
+  gap: 12px;
+}
