@@ -5,16 +5,340 @@ import { data } from "../data.js";
 import { money, escapeHTML } from "../utils.js";
 
 let categoryChart = null;
+let periodEventsInitialized = false;
 
-// Filter transactions by date range
-function filterByDate(transactions, start, end) {
-  return transactions.filter(transaction =>
-    transaction.date >= start &&
-    transaction.date <= end
+// --------------------------------------------------
+// DATE HELPERS
+// --------------------------------------------------
+
+function parseDate(value) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  // Reject invalid calendar dates.
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return date;
+}
+
+function formatDate(date) {
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function formatShortDate(dateString) {
+  const date = parseDate(dateString);
+
+  if (!date) return dateString;
+
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+function getToday() {
+  const now = new Date();
+
+  return new Date(Date.UTC(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  ));
+}
+
+function getMonday(date) {
+  const result = new Date(date);
+  const day = result.getUTCDay();
+  const difference = day === 0 ? -6 : 1 - day;
+
+  result.setUTCDate(result.getUTCDate() + difference);
+
+  return result;
+}
+
+function addDays(date, days) {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result;
+}
+
+function addMonths(date, months) {
+  return new Date(Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth() + months,
+    1
+  ));
+}
+
+function getISOWeekInfo(date) {
+  const thursday = new Date(date);
+  const day = thursday.getUTCDay() || 7;
+
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - day);
+
+  const year = thursday.getUTCFullYear();
+  const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
+
+  const week = Math.ceil(
+    (((thursday - firstDayOfYear) / 86400000) + 1) / 7
+  );
+
+  return { year, week };
+}
+
+// --------------------------------------------------
+// PERIOD GENERATION
+// --------------------------------------------------
+
+function getFirstTransactionDate() {
+  const dates = data.transactions
+    .map(transaction => parseDate(transaction.date))
+    .filter(Boolean);
+
+  if (!dates.length) return null;
+
+  return dates.reduce((earliest, current) =>
+    current < earliest ? current : earliest
   );
 }
 
-// Generate consistent category colors
+function getPeriodOptions(periodType) {
+  const firstTransaction = getFirstTransactionDate();
+
+  if (!firstTransaction) return [];
+
+  const today = getToday();
+  const options = [];
+
+  if (periodType === "week") {
+    let current = getMonday(today);
+    const earliest = getMonday(firstTransaction);
+
+    while (current >= earliest) {
+      const end = addDays(current, 6);
+      const info = getISOWeekInfo(current);
+
+      const startString = formatDate(current);
+      const endString = formatDate(end);
+
+      options.push({
+        value: startString,
+        label:
+          `Week ${info.week} — ` +
+          `${formatShortDate(startString)} – ${formatShortDate(endString)}`
+      });
+
+      current = addDays(current, -7);
+    }
+
+  } else if (periodType === "month") {
+    let current = new Date(Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      1
+    ));
+
+    const earliest = new Date(Date.UTC(
+      firstTransaction.getUTCFullYear(),
+      firstTransaction.getUTCMonth(),
+      1
+    ));
+
+    while (current >= earliest) {
+      const year = current.getUTCFullYear();
+      const month = String(current.getUTCMonth() + 1).padStart(2, "0");
+
+      options.push({
+        value: `${year}-${month}`,
+        label: `${year}.${month}`
+      });
+
+      current = addMonths(current, -1);
+    }
+
+  } else if (periodType === "year") {
+    let currentYear = today.getUTCFullYear();
+    const earliestYear = firstTransaction.getUTCFullYear();
+
+    while (currentYear >= earliestYear) {
+      options.push({
+        value: String(currentYear),
+        label: String(currentYear)
+      });
+
+      currentYear--;
+    }
+  }
+
+  return options;
+}
+
+// --------------------------------------------------
+// PERIOD CONTROL
+// --------------------------------------------------
+
+function updatePeriodDropdown() {
+  const periodSelect = document.getElementById("breakdownPeriod");
+  const valueSelect = document.getElementById("breakdownPeriodValue");
+  const customContainer = document.getElementById("breakdownCustomPeriod");
+
+  if (!periodSelect || !valueSelect) return;
+
+  const periodType = periodSelect.value;
+  const isCustom = periodType === "custom";
+
+  valueSelect.hidden = isCustom;
+  valueSelect.style.display = isCustom ? "none" : "";
+
+  if (customContainer) {
+    customContainer.hidden = !isCustom;
+    customContainer.style.display = isCustom ? "flex" : "none";
+  }
+
+  if (isCustom) return;
+
+  const previousValue = valueSelect.value;
+  const options = getPeriodOptions(periodType);
+
+  valueSelect.innerHTML = "";
+
+  if (!options.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "No transaction history";
+    valueSelect.appendChild(option);
+    valueSelect.disabled = true;
+    return;
+  }
+
+  valueSelect.disabled = false;
+
+  options.forEach(item => {
+    const option = document.createElement("option");
+
+    option.value = item.value;
+    option.textContent = item.label;
+
+    valueSelect.appendChild(option);
+  });
+
+  // Preserve the previous selection when it still exists.
+  const previousExists = options.some(
+    item => item.value === previousValue
+  );
+
+  valueSelect.value = previousExists
+    ? previousValue
+    : options[0].value;
+}
+
+function initializePeriodEvents() {
+  if (periodEventsInitialized) return;
+
+  const periodSelect = document.getElementById("breakdownPeriod");
+  const valueSelect = document.getElementById("breakdownPeriodValue");
+  const startInput = document.getElementById("breakdownStartDate");
+  const endInput = document.getElementById("breakdownEndDate");
+
+  if (!periodSelect || !valueSelect) return;
+
+  periodSelect.addEventListener("change", () => {
+    updatePeriodDropdown();
+    renderBreakdown();
+  });
+
+  valueSelect.addEventListener("change", renderBreakdown);
+
+  startInput?.addEventListener("change", renderBreakdown);
+  endInput?.addEventListener("change", renderBreakdown);
+
+  periodEventsInitialized = true;
+}
+
+// --------------------------------------------------
+// DATE FILTERING
+// --------------------------------------------------
+
+function getSelectedRange() {
+  const periodType =
+    document.getElementById("breakdownPeriod")?.value || "week";
+
+  if (periodType === "custom") {
+    return {
+      start: document.getElementById("breakdownStartDate")?.value || "",
+      end: document.getElementById("breakdownEndDate")?.value || ""
+    };
+  }
+
+  const selectedValue =
+    document.getElementById("breakdownPeriodValue")?.value || "";
+
+  if (!selectedValue) {
+    return { start: "", end: "" };
+  }
+
+  if (periodType === "week") {
+    const start = parseDate(selectedValue);
+
+    if (!start) return { start: "", end: "" };
+
+    return {
+      start: formatDate(start),
+      end: formatDate(addDays(start, 6))
+    };
+  }
+
+  if (periodType === "month") {
+    const [year, month] = selectedValue.split("-").map(Number);
+
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 0));
+
+    return {
+      start: formatDate(start),
+      end: formatDate(end)
+    };
+  }
+
+  if (periodType === "year") {
+    return {
+      start: `${selectedValue}-01-01`,
+      end: `${selectedValue}-12-31`
+    };
+  }
+
+  return { start: "", end: "" };
+}
+
+function filterByDate(transactions, start, end) {
+  if (!start || !end || start > end) return [];
+
+  return transactions.filter(transaction => {
+    const date = transaction.date;
+
+    return date && date >= start && date <= end;
+  });
+}
+
+// --------------------------------------------------
+// CATEGORY COLORS
+// --------------------------------------------------
+
 export function getCategoryColor(category) {
   const name = String(category || "Other")
     .trim()
@@ -42,7 +366,10 @@ export function getCategoryColor(category) {
   return palette[Math.abs(hash) % palette.length];
 }
 
-// Render Spending Breakdown chart
+// --------------------------------------------------
+// RENDER SPENDING BREAKDOWN
+// --------------------------------------------------
+
 export function renderBreakdown() {
   const canvas = document.getElementById("breakdownChart");
   const legend = document.getElementById("breakdownLegend");
@@ -53,80 +380,15 @@ export function renderBreakdown() {
 
   if (!canvas) return;
 
+  initializePeriodEvents();
+  updatePeriodDropdown();
+
   const activeTab =
     document.querySelector(".breakdown-tab.active")
       ?.dataset.breakdown || "expense";
 
-  const period =
-    document.getElementById("breakdownPeriod")?.value || "month";
+  const range = getSelectedRange();
 
-  const startDate =
-    document.getElementById("breakdownStartDate")?.value || "";
-
-  const endDate =
-    document.getElementById("breakdownEndDate")?.value || "";
-
-  // Calculate selected period
-  let range = { start: "", end: "" };
-
-  const currentDate = new Date();
-
-  const formatDate = date => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
-
-  if (period === "weekly") {
-    const monday = new Date(currentDate);
-    const day = currentDate.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-
-    monday.setDate(currentDate.getDate() + diff);
-
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-
-    range.start = formatDate(monday);
-    range.end = formatDate(sunday);
-
-  } else if (period === "month") {
-    const firstDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      1
-    );
-
-    const lastDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth() + 1,
-      0
-    );
-
-    range.start = formatDate(firstDay);
-    range.end = formatDate(lastDay);
-
-  } else if (period === "annual") {
-    range.start = `${currentDate.getFullYear()}-01-01`;
-    range.end = `${currentDate.getFullYear()}-12-31`;
-
-  } else if (period === "custom") {
-    range.start = startDate;
-    range.end = endDate;
-  }
-
-  // Custom date visibility
-  const customContainer =
-    document.getElementById("breakdownCustomPeriod");
-
-  if (customContainer) {
-    customContainer.style.display =
-      period === "custom" ? "flex" : "none";
-  }
-
-  // Filter by active tab
   let transactions = data.transactions.filter(transaction => {
     if (activeTab === "expense") {
       return transaction.type === "expense" &&
@@ -137,29 +399,20 @@ export function renderBreakdown() {
       return transaction.type === "income";
     }
 
-    if (activeTab === "allocation") {
-      return transaction.type === "allocation";
-    }
-
     return false;
   });
 
-  // Apply date range
   transactions = filterByDate(
     transactions,
     range.start,
     range.end
   );
 
-  // Group transaction amounts
+  // Group transaction amounts by category.
   const grouped = {};
 
   transactions.forEach(transaction => {
-    let label = transaction.category;
-
-    if (activeTab === "allocation") {
-      label = transaction.name || "General Allocation";
-    }
+    const label = transaction.category || "Others";
 
     grouped[label] = (grouped[label] || 0) +
       Number(transaction.amount || 0);
@@ -179,16 +432,16 @@ export function renderBreakdown() {
 
   if (totalLabel) {
     totalLabel.textContent =
-      activeTab === "expense" ? "Total Expenses" :
-      activeTab === "income" ? "Total Income" :
-      "Total Allocation";
+      activeTab === "expense" ? "Total Expenses" : "Total Income";
   }
 
-  // Empty state
   const hasData = labels.length > 0;
 
   if (emptyElement) {
     emptyElement.style.display = hasData ? "none" : "block";
+    emptyElement.textContent = hasData
+      ? ""
+      : "No transactions found for this period.";
   }
 
   canvas.style.display = hasData ? "block" : "none";
@@ -197,13 +450,13 @@ export function renderBreakdown() {
     totalContainer.style.display = hasData ? "block" : "none";
   }
 
-  // Destroy previous chart
+  // Destroy previous chart.
   if (categoryChart) {
     categoryChart.destroy();
     categoryChart = null;
   }
 
-  // Create chart
+  // Create doughnut chart.
   if (hasData && window.Chart) {
     categoryChart = new window.Chart(canvas, {
       type: "doughnut",
@@ -257,7 +510,7 @@ export function renderBreakdown() {
     });
   }
 
-  // Render legend using the same colors as the chart
+  // Render legend.
   if (legend) {
     legend.innerHTML = hasData
       ? labels.map(label => {
