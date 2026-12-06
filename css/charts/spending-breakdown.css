@@ -18,6 +18,10 @@
   width: 60%;
 }
 
+.breakdown-total {
+  margin-bottom: 12px;
+}
+
 .breakdown-total p {
   margin: 0 0 5px;
   color: var(--muted);
@@ -29,6 +33,7 @@
   color: var(--ink);
   font-size: 18px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================
@@ -41,7 +46,6 @@
   gap: 4px;
   padding: 5px;
   margin-bottom: 15px;
-
   background: var(--surface-soft);
   border-radius: 14px;
 }
@@ -75,7 +79,6 @@
   gap: 4px;
   padding: 5px;
   margin-bottom: 12px;
-
   background: var(--surface-soft);
   border-radius: 14px;
 }
@@ -84,16 +87,12 @@
   flex: 1;
   min-width: 0;
   padding: 10px 4px;
-
   border: 0;
   border-radius: 10px;
-
   background: transparent;
   color: var(--muted);
-
   font-size: 11px;
   font-weight: 600;
-
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -114,18 +113,14 @@
 .date-input-wrapper input[type="date"] {
   height: 40px;
   min-width: 0;
-
   border: 1px solid var(--line);
   border-radius: 10px;
-
   background-color: var(--surface);
   color: var(--ink);
-
   font-family: inherit;
   font-size: 12px;
   font-weight: 400;
   line-height: normal;
-
   box-sizing: border-box;
 }
 
@@ -140,7 +135,6 @@
   display: block;
   width: 100%;
   padding: 8px 38px 8px 12px;
-
   appearance: none;
   -webkit-appearance: none;
 
@@ -201,15 +195,12 @@
   top: 50%;
   right: 10px;
   transform: translateY(-50%);
-
   width: 24px;
   height: 24px;
   padding: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -225,6 +216,32 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: 16px 16px;
+}
+
+
+.breakdown-panel .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.breakdown-panel .chart-legend-item {
+  display: flex;
+  align-items: center;
+}
+
+.breakdown-panel .chart-legend-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.breakdown-panel .chart-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 
