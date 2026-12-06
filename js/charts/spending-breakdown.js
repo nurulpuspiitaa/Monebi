@@ -297,9 +297,6 @@ function initializePeriodEvents() {
   startInput?.addEventListener("change", renderBreakdown);
   endInput?.addEventListener("change", renderBreakdown);
 
-  periodEventsInitialized = true;
-}
-
 document.querySelectorAll(".date-picker-trigger").forEach(button => {
   button.addEventListener("click", () => {
     const input = document.getElementById(button.dataset.dateTarget);
@@ -314,6 +311,10 @@ document.querySelectorAll(".date-picker-trigger").forEach(button => {
     }
   });
 });
+
+  periodEventsInitialized = true;
+}
+
 
 // --------------------------------------------------
 // DATE FILTERING
