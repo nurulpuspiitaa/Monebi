@@ -188,12 +188,12 @@
     Breakdown period type
   </label>
 
-  <select id="breakdownPeriod">
-    <option value="week">Weekly</option>
-    <option value="month">Monthly</option>
-    <option value="year">Yearly</option>
-    <option value="custom">Custom</option>
-  </select>
+<div class="breakdown-period-types" id="breakdownPeriod">
+  <button type="button" class="breakdown-period-type active" data-period="week">Weekly</button>
+  <button type="button" class="breakdown-period-type" data-period="month">Monthly</button>
+  <button type="button" class="breakdown-period-type" data-period="year">Yearly</button>
+  <button type="button" class="breakdown-period-type" data-period="custom">Custom</button>
+</div>
 
   <label for="breakdownPeriodValue" class="visually-hidden">
     Select period
