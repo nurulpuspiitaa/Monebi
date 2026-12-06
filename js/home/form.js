@@ -566,11 +566,6 @@ export function resetTransactionDropdowns() {
     if (label) label.textContent = item.placeholder;
   });
 
-  const customField = document.getElementById("expenseCustomCategoryField");
-  const customInput = document.getElementById("expenseCustomCategoryName");
-
-  if (customField) customField.hidden = true;
-  if (customInput) customInput.value = "";
 }
 
 
