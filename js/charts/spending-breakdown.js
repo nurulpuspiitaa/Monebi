@@ -200,19 +200,29 @@ function updatePeriodDropdown() {
 
   const valueSelect = document.getElementById("breakdownPeriodValue");
   const customContainer = document.getElementById("breakdownCustomPeriod");
+const valueWrapper = document.querySelector(".breakdown-period-value");
+const periodLabel = document.querySelector('label[for="breakdownPeriodValue"]');
 
   if (!activeButton || !valueSelect) return;
 
   const periodType = activeButton.dataset.period;
   const isCustom = periodType === "custom";
 
-  valueSelect.hidden = isCustom;
-  valueSelect.style.display = isCustom ? "none" : "";
+if (valueWrapper) {
+  valueWrapper.style.display = isCustom ? "none" : "flex";
+}
 
-  if (customContainer) {
-    customContainer.hidden = !isCustom;
-    customContainer.style.display = isCustom ? "flex" : "none";
-  }
+valueSelect.hidden = isCustom;
+valueSelect.style.display = isCustom ? "none" : "";
+
+if (periodLabel) {
+  periodLabel.hidden = isCustom;
+}
+
+if (customContainer) {
+  customContainer.hidden = !isCustom;
+  customContainer.style.display = isCustom ? "flex" : "none";
+}
 
   if (isCustom) return;
 
