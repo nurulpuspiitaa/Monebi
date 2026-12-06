@@ -348,21 +348,7 @@ export function renderComparison() {
       0
     );
 
-  // Calculate Savings
-  const savings = transactions
-    .filter(t => t.type === "saving")
-    .reduce(
-      (sum, t) => sum + Number(t.amount || 0),
-      0
-    );
-
-  // Calculate Remaining
-  const remaining = income - expenses - savings;
-
-  const hasData =
-    income > 0 ||
-    expenses > 0 ||
-    savings > 0;
+const hasData = income > 0 || expenses > 0;
 
   // Empty state
   if (emptyElement) {
@@ -397,18 +383,6 @@ export function renderComparison() {
           label: "Expenses",
           data: [expenses],
           backgroundColor: "#F28DA8",
-          borderRadius: 5
-        },
-        {
-          label: "Savings",
-          data: [savings],
-          backgroundColor: "#B9A1E8",
-          borderRadius: 5
-        },
-        {
-          label: "Remaining",
-          data: [remaining],
-          backgroundColor: "#65BFA1",
           borderRadius: 5
         }
       ]
