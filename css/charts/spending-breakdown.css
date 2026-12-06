@@ -130,7 +130,7 @@
 }
 
 /* Full-width dropdown */
-#breakdownPeriodblock, 
+#breakdownPeriodValue, 
 #comparisonPeriodValue {
   display: block;
   width: 100%;
