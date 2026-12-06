@@ -155,17 +155,6 @@
   font-size: 12px;
 }
 
-/* Custom Date — Calendar Picker Position */
-.custom-period input[type="date"] {
-  padding-right: 12px;
-  position: relative;
-}
-
-.custom-period input[type="date"]::-webkit-calendar-picker-indicator {
-  position: relative;
-  transform: translateX(-10px);
-  cursor: pointer;
-}
 
 /* =========================================
    5. RESPONSIVE
