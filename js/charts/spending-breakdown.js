@@ -215,10 +215,6 @@ if (valueWrapper) {
 valueSelect.hidden = isCustom;
 valueSelect.style.display = isCustom ? "none" : "";
 
-if (periodLabel) {
-  periodLabel.hidden = isCustom;
-}
-
 if (customContainer) {
   customContainer.hidden = !isCustom;
   customContainer.style.display = isCustom ? "flex" : "none";
