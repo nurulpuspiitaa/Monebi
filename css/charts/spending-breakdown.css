@@ -155,6 +155,16 @@
   font-size: 12px;
 }
 
+/* Custom Date — Calendar Icon Spacing */
+.custom-period input[type="date"] {
+  padding-right: 12px;
+}
+
+.custom-period input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-right: 6px;
+  cursor: pointer;
+}
+
 /* =========================================
    5. RESPONSIVE
 ========================================= */
