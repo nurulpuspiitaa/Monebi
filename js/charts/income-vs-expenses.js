@@ -47,6 +47,7 @@ function getActivePeriod() {
    3. PERIOD DROPDOWN
 ========================================= */
 
+
 function updatePeriodDropdown() {
   const period = getActivePeriod();
 
@@ -60,7 +61,6 @@ function updatePeriodDropdown() {
 
   if (!valueSelect || !customContainer) return;
 
-  // Get this chart's own dropdown wrapper
   const valueContainer = valueSelect.closest(
     ".breakdown-period-value"
   );
@@ -78,12 +78,42 @@ function updatePeriodDropdown() {
 
   valueSelect.innerHTML = "";
 
+  // Find the earliest transaction date
+  const transactionDates = (data.transactions || [])
+    .map(transaction => transaction.date)
+    .filter(date =>
+      typeof date === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date)
+    )
+    .sort();
+
+  const earliestDate = transactionDates.length
+    ? new Date(`${transactionDates[0]}T00:00:00`)
+    : today;
+
   if (period === "month") {
-    // Current month and previous 11 months
-    for (let i = 0; i < 12; i++) {
+    // Generate every month from the earliest transaction
+    // until the current month
+    const start = new Date(
+      earliestDate.getFullYear(),
+      earliestDate.getMonth(),
+      1
+    );
+
+    const end = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      1
+    );
+
+    const totalMonths =
+      (end.getFullYear() - start.getFullYear()) * 12 +
+      (end.getMonth() - start.getMonth());
+
+    for (let i = totalMonths; i >= 0; i--) {
       const date = new Date(
-        today.getFullYear(),
-        today.getMonth() - i,
+        end.getFullYear(),
+        end.getMonth() - (totalMonths - i),
         1
       );
 
@@ -100,10 +130,13 @@ function updatePeriodDropdown() {
     }
 
   } else if (period === "year") {
-    // Current year and previous 4 years
-    for (let i = 0; i < 5; i++) {
-      const year = today.getFullYear() - i;
-
+    // Generate every year from the earliest transaction
+    // until the current year
+    for (
+      let year = today.getFullYear();
+      year >= earliestDate.getFullYear();
+      year--
+    ) {
       valueSelect.appendChild(
         new Option(String(year), String(year))
       );
