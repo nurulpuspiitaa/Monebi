@@ -42,23 +42,52 @@
 }
 
 
+
 /* =========================================
-   2. PERIOD FILTERS
+   2. PERIOD TYPE PILLS
 ========================================= */
 
-.breakdown-period {
+.breakdown-period-types {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  width: 100%;
+  gap: 5px;
 
-  gap: 10px;
-  margin-bottom: 15px;
+  padding: 4px;
+  margin-bottom: 12px;
+
+  background: var(--surface-soft);
+  border-radius: 14px;
 }
 
-.breakdown-period select {
+.breakdown-period-type {
   flex: 1;
   min-width: 0;
-  max-width: 100%;
+
+  padding: 9px 4px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: transparent;
+  color: var(--muted);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.breakdown-period-type.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* Period value dropdown */
+
+.breakdown-period select {
+  width: 100%;
+  min-width: 0;
 
   padding: 10px;
 
@@ -70,6 +99,7 @@
 
   font-size: 12px;
 }
+
 
 
 /* =========================================
