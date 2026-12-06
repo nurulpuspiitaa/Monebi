@@ -4,6 +4,23 @@
    Shared styles for all charts
 ========================================= */
 
+.distribution-panel .chart-wrap {
+  height: 220px;
+  max-height: 220px;
+}
+
+#topSpenderList {
+  display: grid;
+  gap: 12px;
+}
+
+.top-spender-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}​
+
 
 /* =========================================
    1. CHART CONTAINER
