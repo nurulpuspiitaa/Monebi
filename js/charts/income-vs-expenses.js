@@ -1,55 +1,158 @@
 
-/* Monetra — Income vs Expenses */
+/* =========================================
+   MONETRA — INCOME VS EXPENSES
+========================================= */
 
 import { data } from "../data.js";
 import { money } from "../utils.js";
 
 let comparisonChart = null;
+let periodEventsInitialized = false;
 
-// Get date range based on selected period
-function getPeriodDates(period, startDate, endDate) {
-  const today = new Date();
 
-  const format = date => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+/* =========================================
+   1. DATE HELPERS
+========================================= */
 
-    return `${year}-${month}-${day}`;
-  };
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-  let start;
-  let end = new Date(today);
+  return `${year}-${month}-${day}`;
+}
 
-  if (period === "week") {
-    start = new Date(today);
-    start.setDate(today.getDate() - 6);
+function getMonthValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
 
-  } else if (period === "year") {
-    start = new Date(today.getFullYear(), 0, 1);
+  return `${year}-${month}`;
+}
 
-  } else if (period === "custom") {
-    return {
-      start: startDate || format(today),
-      end: endDate || format(today)
-    };
 
-  } else {
-    // Default: current month
-    start = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      1
-    );
+/* =========================================
+   2. PERIOD DROPDOWN
+========================================= */
+
+function updatePeriodDropdown() {
+  const activeButton = document.querySelector(
+    "#comparisonPeriod .comparison-period-type.active"
+  );
+
+  const period = activeButton?.dataset.period || "month";
+
+  const valueSelect = document.getElementById(
+    "comparisonPeriodValue"
+  );
+
+  const valueContainer = document.querySelector(
+    ".comparison-period-value"
+  );
+
+  const customContainer = document.getElementById(
+    "comparisonCustomPeriod"
+  );
+
+  if (!valueSelect || !customContainer) return;
+
+  customContainer.hidden = period !== "custom";
+
+  if (valueContainer) {
+    valueContainer.hidden = period === "custom";
   }
 
+  if (period === "custom") return;
+
+  const today = new Date();
+  const currentValue = valueSelect.value;
+
+  valueSelect.innerHTML = "";
+
+  if (period === "month") {
+    // Current month and previous 11 months
+    for (let i = 0; i < 12; i++) {
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth() - i,
+        1
+      );
+
+      const value = getMonthValue(date);
+
+      const label = date.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+      });
+
+      valueSelect.appendChild(
+        new Option(label, value)
+      );
+    }
+
+  } else if (period === "year") {
+    // Current year and previous 4 years
+    for (let i = 0; i < 5; i++) {
+      const year = today.getFullYear() - i;
+
+      valueSelect.appendChild(
+        new Option(String(year), String(year))
+      );
+    }
+  }
+
+  // Preserve selection if still available
+  const existingOption = Array.from(valueSelect.options)
+    .find(option => option.value === currentValue);
+
+  if (existingOption) {
+    valueSelect.value = currentValue;
+  } else {
+    valueSelect.selectedIndex = 0;
+  }
+}
+
+
+/* =========================================
+   3. GET SELECTED DATE RANGE
+========================================= */
+
+function getPeriodDates(period, selectedValue, startDate, endDate) {
+  const today = new Date();
+
+  if (period === "custom") {
+    return {
+      start: startDate || formatDate(today),
+      end: endDate || formatDate(today)
+    };
+  }
+
+  if (period === "year") {
+    const year = Number(selectedValue) || today.getFullYear();
+
+    return {
+      start: `${year}-01-01`,
+      end: `${year}-12-31`
+    };
+  }
+
+  // Monthly: calendar month
+  const value = selectedValue || getMonthValue(today);
+  const [year, month] = value.split("-").map(Number);
+
+  const start = new Date(year, month - 1, 1);
+  const end = new Date(year, month, 0);
+
   return {
-    start: format(start),
-    end: format(end)
+    start: formatDate(start),
+    end: formatDate(end)
   };
 }
 
-// Filter transactions by date
+
+/* =========================================
+   4. FILTER TRANSACTIONS
+========================================= */
+
 function filterByDate(transactions, start, end) {
   return transactions.filter(transaction =>
     transaction.date >= start &&
@@ -57,31 +160,126 @@ function filterByDate(transactions, start, end) {
   );
 }
 
-// Render Income vs Expenses chart
+
+/* =========================================
+   5. PERIOD EVENT LISTENERS
+========================================= */
+
+function initializePeriodEvents() {
+  if (periodEventsInitialized) return;
+
+  const periodContainer = document.getElementById(
+    "comparisonPeriod"
+  );
+
+  const valueSelect = document.getElementById(
+    "comparisonPeriodValue"
+  );
+
+  const startInput = document.getElementById(
+    "comparisonStartDate"
+  );
+
+  const endInput = document.getElementById(
+    "comparisonEndDate"
+  );
+
+  if (!periodContainer || !valueSelect) return;
+
+  // Period type buttons
+  periodContainer.addEventListener("click", event => {
+    const button = event.target.closest(
+      ".comparison-period-type"
+    );
+
+    if (!button || !periodContainer.contains(button)) return;
+
+    const period = button.dataset.period;
+
+    if (!["month", "year", "custom"].includes(period)) return;
+
+    periodContainer
+      .querySelectorAll(".comparison-period-type")
+      .forEach(item => {
+        const isActive = item === button;
+
+        item.classList.toggle("active", isActive);
+        item.setAttribute("aria-pressed", String(isActive));
+      });
+
+    updatePeriodDropdown();
+    renderComparison();
+  });
+
+  // Month / year dropdown
+  valueSelect.addEventListener("change", renderComparison);
+
+  // Custom date inputs
+  startInput?.addEventListener("change", renderComparison);
+  endInput?.addEventListener("change", renderComparison);
+
+  // Custom calendar buttons
+  document
+    .querySelectorAll(
+      "#comparisonCustomPeriod .date-picker-trigger"
+    )
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(
+          button.dataset.dateTarget
+        );
+
+        if (!input) return;
+
+        if (typeof input.showPicker === "function") {
+          input.showPicker();
+        } else {
+          input.focus();
+          input.click();
+        }
+      });
+    });
+
+  periodEventsInitialized = true;
+}
+
+
+/* =========================================
+   6. RENDER INCOME VS EXPENSES
+========================================= */
+
 export function renderComparison() {
   const canvas = document.getElementById("comparisonChart");
-  const emptyElement = document.getElementById("comparisonChartEmpty");
+
+  const emptyElement = document.getElementById(
+    "comparisonChartEmpty"
+  );
 
   if (!canvas) return;
 
-  const period =
-    document.getElementById("comparisonPeriod")?.value || "month";
+  initializePeriodEvents();
 
-  const startDate =
-    document.getElementById("comparisonStartDate")?.value || "";
+  const activeButton = document.querySelector(
+    "#comparisonPeriod .comparison-period-type.active"
+  );
 
-  const endDate =
-    document.getElementById("comparisonEndDate")?.value || "";
+  const period = activeButton?.dataset.period || "month";
 
-  const customContainer =
-    document.getElementById("comparisonCustomPeriod");
+  const selectedValue = document.getElementById(
+    "comparisonPeriodValue"
+  )?.value || "";
 
-  if (customContainer) {
-    customContainer.hidden = period !== "custom";
-  }
+  const startDate = document.getElementById(
+    "comparisonStartDate"
+  )?.value || "";
+
+  const endDate = document.getElementById(
+    "comparisonEndDate"
+  )?.value || "";
 
   const { start, end } = getPeriodDates(
     period,
+    selectedValue,
     startDate,
     endDate
   );
@@ -92,37 +290,37 @@ export function renderComparison() {
     end
   );
 
-  // Calculate totals
+  // Calculate Income
   const income = transactions
     .filter(t => t.type === "income")
-    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+    .reduce(
+      (sum, t) => sum + Number(t.amount || 0),
+      0
+    );
 
+  // Calculate Expenses
   const expenses = transactions
-    .filter(t =>
-      t.type === "expense" &&
-      t.category !== "Saving"
-    )
-    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+    .filter(t => t.type === "expense")
+    .reduce(
+      (sum, t) => sum + Number(t.amount || 0),
+      0
+    );
 
-  // Legacy savings transactions
-  const legacySavings = transactions
-    .filter(t =>
-      t.type === "expense" &&
-      t.category === "Saving"
-    )
-    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+  // Calculate Savings
+  const savings = transactions
+    .filter(t => t.type === "saving")
+    .reduce(
+      (sum, t) => sum + Number(t.amount || 0),
+      0
+    );
 
-  const allocations = transactions
-    .filter(t => t.type === "allocation")
-    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-
-  const totalAllocation = allocations + legacySavings;
-  const remaining = income - expenses - totalAllocation;
+  // Calculate Remaining
+  const remaining = income - expenses - savings;
 
   const hasData =
     income > 0 ||
     expenses > 0 ||
-    totalAllocation > 0;
+    savings > 0;
 
   // Empty state
   if (emptyElement) {
@@ -160,8 +358,8 @@ export function renderComparison() {
           borderRadius: 5
         },
         {
-          label: "Allocation",
-          data: [totalAllocation],
+          label: "Savings",
+          data: [savings],
           backgroundColor: "#B9A1E8",
           borderRadius: 5
         },
