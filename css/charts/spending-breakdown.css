@@ -155,18 +155,15 @@
   font-size: 12px;
 }
 
-/* Custom Date — Calendar Icon Spacing */
+/* Custom Date — Calendar Picker Position */
 .custom-period input[type="date"] {
-  padding: 10px 36px 10px 10px;
+  padding-right: 12px;
   position: relative;
 }
 
 .custom-period input[type="date"]::-webkit-calendar-picker-indicator {
-  position: absolute;
-  right: 12px;
-  width: 16px;
-  height: 16px;
-  margin: 0;
+  position: relative;
+  transform: translateX(-10px);
   cursor: pointer;
 }
 
