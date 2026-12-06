@@ -300,6 +300,20 @@ function initializePeriodEvents() {
   periodEventsInitialized = true;
 }
 
+document.querySelectorAll(".date-picker-trigger").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.dateTarget);
+
+    if (!input) return;
+
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+      input.click();
+    }
+  });
+});
 
 // --------------------------------------------------
 // DATE FILTERING
