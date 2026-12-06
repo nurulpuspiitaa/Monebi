@@ -299,10 +299,11 @@ function initializePeriodEvents() {
 // DATE FILTERING
 // --------------------------------------------------
 
-const periodType =
-  document.querySelector(
-    "#breakdownPeriod .breakdown-period-type.active"
-  )?.dataset.period || "week";
+function getSelectedRange() {
+  const periodType =
+    document.querySelector(
+      "#breakdownPeriod .breakdown-period-type.active"
+    )?.dataset.period || "week";
 
   if (periodType === "custom") {
     return {
@@ -350,6 +351,18 @@ const periodType =
 
   return { start: "", end: "" };
 }
+
+function filterByDate(transactions, start, end) {
+  if (!start || !end || start > end) return [];
+
+  return transactions.filter(transaction => {
+    const date = transaction.date;
+
+    return date && date >= start && date <= end;
+  });
+}
+
+
 
 function filterByDate(transactions, start, end) {
   if (!start || !end || start > end) return [];
