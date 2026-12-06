@@ -363,17 +363,6 @@ function filterByDate(transactions, start, end) {
 }
 
 
-
-function filterByDate(transactions, start, end) {
-  if (!start || !end || start > end) return [];
-
-  return transactions.filter(transaction => {
-    const date = transaction.date;
-
-    return date && date >= start && date <= end;
-  });
-}
-
 // --------------------------------------------------
 // CATEGORY COLORS
 // --------------------------------------------------
