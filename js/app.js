@@ -24,7 +24,10 @@ import {
 // Chart modules
 import { renderBreakdown } from "./charts/spending-breakdown.js";
 import { renderFinancialTrend } from "./charts/financial-trend.js";
-import { renderDistribution } from "./charts/income-distribution.js";
+import {
+  initDistribution,
+  renderDistribution
+} from "./charts/income-distribution.js";
 import { renderComparison } from "./charts/income-vs-expenses.js";
 import { renderTopSpender } from "./charts/top-spender.js";
 
@@ -887,15 +890,6 @@ byId("breakdownEndDate")?.addEventListener("change", renderBreakdown);
 byId("comparisonPeriod")?.addEventListener("change", renderComparison);
 byId("comparisonStartDate")?.addEventListener("change", renderComparison);
 byId("comparisonEndDate")?.addEventListener("change", renderComparison);
-
-
-// -------------------------
-// INCOME DISTRIBUTION
-// -------------------------
-
-byId("distributionPeriod")?.addEventListener("change", renderDistribution);
-byId("distributionCustomUnit")?.addEventListener("change", renderDistribution);
-byId("distributionEndDate")?.addEventListener("change", renderDistribution);
 
 
 // -------------------------
