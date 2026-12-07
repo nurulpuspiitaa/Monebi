@@ -14,11 +14,10 @@ function filterByDate(transactions, start, end) {
   );
 }
 
-// Get distribution periods
-function getDistributionPeriods(period, customUnit, anchorDate) {
-  const anchor = anchorDate
-    ? new Date(`${anchorDate}T12:00:00`)
-    : new Date();
+// Get last 3 or 6 calendar months
+function getDistributionPeriods(monthCount) {
+  const anchor = new Date();
+  const periods = [];
 
   const format = date => {
     const year = date.getFullYear();
@@ -28,120 +27,28 @@ function getDistributionPeriods(period, customUnit, anchorDate) {
     return `${year}-${month}-${day}`;
   };
 
-  // Last 3 calendar weeks
-  if (period === "week") {
-    const current = new Date(anchor);
-    const day = current.getDay();
-    const mondayOffset = (day + 6) % 7;
+  for (let offset = monthCount - 1; offset >= 0; offset--) {
+    const start = new Date(
+      anchor.getFullYear(),
+      anchor.getMonth() - offset,
+      1
+    );
 
-    const currentMonday = new Date(current);
-    currentMonday.setDate(current.getDate() - mondayOffset);
-
-    return [0, 1, 2].map(offset => {
-      const start = new Date(currentMonday);
-      start.setDate(currentMonday.getDate() - (offset * 7));
-
-      const end = new Date(start);
-
-      if (offset === 0) {
-        end.setDate(current.getDate());
-      } else {
-        end.setDate(start.getDate() + 6);
-      }
-
-      return {
-        start: format(start),
-        end: format(end),
-        label: `${format(start)} – ${format(end)}`
-      };
-    });
-  }
-
-  // Last 3 calendar months
-  if (period === "month") {
-    return [0, 1, 2].map(offset => {
-      const start = new Date(
-        anchor.getFullYear(),
-        anchor.getMonth() - offset,
-        1
-      );
-
-      const end = offset === 0
-        ? new Date(anchor)
-        : new Date(
-            start.getFullYear(),
-            start.getMonth() + 1,
-            0
-          );
-
-      return {
-        start: format(start),
-        end: format(end),
-        label: start.toLocaleDateString("en-US", {
-          month: "short",
-          year: "numeric"
-        })
-      };
-    });
-  }
-
-  // Custom rolling periods
-  const periods = [];
-
-  for (let offset = 0; offset < 3; offset++) {
-    const end = new Date(anchor);
-    const start = new Date(anchor);
-
-    if (customUnit === "week") {
-      end.setDate(anchor.getDate() - (offset * 7));
-      start.setDate(end.getDate() - 6);
-
-    } else {
-      const endMonth = new Date(
-        anchor.getFullYear(),
-        anchor.getMonth() - offset,
-        1
-      );
-
-      const lastDay = new Date(
-        endMonth.getFullYear(),
-        endMonth.getMonth() + 1,
-        0
-      ).getDate();
-
-      const endDay = Math.min(anchor.getDate(), lastDay);
-
-      end.setFullYear(
-        endMonth.getFullYear(),
-        endMonth.getMonth(),
-        endDay
-      );
-
-      const previousMonth = new Date(
-        end.getFullYear(),
-        end.getMonth() - 1,
-        1
-      );
-
-      const previousLastDay = new Date(
-        previousMonth.getFullYear(),
-        previousMonth.getMonth() + 1,
-        0
-      ).getDate();
-
-      const previousDay = Math.min(end.getDate(), previousLastDay);
-
-      start.setFullYear(
-        previousMonth.getFullYear(),
-        previousMonth.getMonth(),
-        previousDay + 1
-      );
-    }
+    const end = offset === 0
+      ? anchor
+      : new Date(
+          start.getFullYear(),
+          start.getMonth() + 1,
+          0
+        );
 
     periods.push({
       start: format(start),
       end: format(end),
-      label: `${format(start)} – ${format(end)}`
+      label: start.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric"
+      })
     });
   }
 
@@ -156,38 +63,22 @@ export function renderDistribution() {
 
   if (!canvas) return;
 
-  const period =
-    document.getElementById("distributionPeriod")?.value || "month";
+  const periodContainer = document.getElementById("distributionPeriod");
+  const activePill = periodContainer?.querySelector(".period-pill.active");
+  const monthCount = Number(activePill?.dataset.period) || 3;
 
-  const customUnit =
-    document.getElementById("distributionCustomUnit")?.value || "month";
-
-  const anchorDate =
-    document.getElementById("distributionEndDate")?.value || "";
-
-  const customContainer =
-    document.getElementById("distributionCustomPeriod");
-
-  if (customContainer) {
-    customContainer.hidden = period !== "custom";
-  }
-
-  const periods = getDistributionPeriods(
-    period,
-    customUnit,
-    anchorDate
-  );
+  const periods = getDistributionPeriods(monthCount);
 
   const colors = {
     income: "#65B99A",
     expense: "#E59A9A",
-    allocation: "#8DA5EE"
+    savings: "#8DA5EE"
   };
 
   const series = {
     income: [],
     expense: [],
-    allocation: []
+    savings: []
   };
 
   const labels = [];
@@ -217,9 +108,9 @@ export function renderDistribution() {
         .reduce((sum, t) => sum + Number(t.amount || 0), 0)
     );
 
-    series.allocation.push(
+    series.savings.push(
       transactions
-        .filter(t => t.type === "allocation")
+        .filter(t => t.type === "savings")
         .reduce((sum, t) => sum + Number(t.amount || 0), 0)
     );
   });
@@ -263,9 +154,9 @@ export function renderDistribution() {
             borderRadius: 4
           },
           {
-            label: "Allocation",
-            data: series.allocation,
-            backgroundColor: colors.allocation,
+            label: "Savings",
+            data: series.savings,
+            backgroundColor: colors.savings,
             borderRadius: 4
           }
         ]
@@ -312,31 +203,66 @@ export function renderDistribution() {
       const totals = {
         income: series.income.reduce((a, b) => a + b, 0),
         expense: series.expense.reduce((a, b) => a + b, 0),
-        allocation: series.allocation.reduce((a, b) => a + b, 0)
+        savings: series.savings.reduce((a, b) => a + b, 0)
       };
+
+      const getPercentage = value =>
+        totals.income > 0
+          ? ((value / totals.income) * 100).toFixed(1)
+          : "0.0";
 
       legend.innerHTML = `
         <div class="chart-legend-item">
           <div class="chart-legend-info">
             <strong>Income</strong>
           </div>
-          <span class="chart-legend-value">${money(totals.income)}</span>
+          <span class="chart-legend-value">
+            ${money(totals.income)} · 100%
+          </span>
         </div>
 
         <div class="chart-legend-item">
           <div class="chart-legend-info">
             <strong>Expenses</strong>
           </div>
-          <span class="chart-legend-value">${money(totals.expense)}</span>
+          <span class="chart-legend-value">
+            ${money(totals.expense)} · ${getPercentage(totals.expense)}%
+          </span>
         </div>
 
         <div class="chart-legend-item">
           <div class="chart-legend-info">
-            <strong>Allocation</strong>
+            <strong>Savings</strong>
           </div>
-          <span class="chart-legend-value">${money(totals.allocation)}</span>
+          <span class="chart-legend-value">
+            ${money(totals.savings)} · ${getPercentage(totals.savings)}%
+          </span>
         </div>
       `;
     }
   }
+}
+
+// Initialize period pill interactions
+export function initDistributionPeriod() {
+  const container = document.getElementById("distributionPeriod");
+
+  if (!container || container.dataset.initialized === "true") return;
+
+  container.dataset.initialized = "true";
+
+  container.addEventListener("click", event => {
+    const pill = event.target.closest(".period-pill");
+
+    if (!pill || !container.contains(pill)) return;
+
+    container.querySelectorAll(".period-pill").forEach(button => {
+      const isActive = button === pill;
+
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    renderDistribution();
+  });
 }
