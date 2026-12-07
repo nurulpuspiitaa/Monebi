@@ -687,13 +687,6 @@ a {
 }
 
 
-  /* TRANSACTION HISTORY */
-
-  .transactions-panel {
-    grid-column: 1 / -1;
-  }
-
-
   /* CHARTS */
 
   .chart-wrap {
@@ -717,10 +710,6 @@ a {
   grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.65fr);
   gap: 22px;
 }
-
-  .transactions-panel {
-    grid-column: 1 / -1;
-  }
 
   .panel {
     padding: 22px;
