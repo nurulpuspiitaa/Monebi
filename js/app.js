@@ -1022,6 +1022,7 @@ function init() {
   initCategoryDropdowns();
   bind();
   initSwipe();
+  initDistribution();
   render();
 }
 
