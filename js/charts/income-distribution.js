@@ -22,8 +22,8 @@ function getDistributionPeriods(monthCount) {
   const today = new Date();
   const periods = [];
 
-  // Newest month first
-  for (let offset = 0; offset < monthCount; offset++) {
+  // Generate oldest to newest for balance calculation
+  for (let offset = monthCount - 1; offset >= 0; offset--) {
     const start = new Date(
       today.getFullYear(),
       today.getMonth() - offset,
@@ -36,7 +36,6 @@ function getDistributionPeriods(monthCount) {
       0
     );
 
-    // Current month ends today
     if (offset === 0) {
       end.setDate(today.getDate());
     }
@@ -75,11 +74,30 @@ function sumTransactions(transactions, type) {
     );
 }
 
+function calculateNetBalance(transactions) {
+  const income = sumTransactions(transactions, "income");
+
+  const expenses = transactions
+    .filter(transaction =>
+      transaction.type === "expense" &&
+      transaction.category !== "Saving"
+    )
+    .reduce(
+      (total, transaction) =>
+        total + Number(transaction.amount || 0),
+      0
+    );
+
+  const savings = sumTransactions(transactions, "savings");
+
+  return income - expenses - savings;
+}
+
 /* =====================================
    MONTHLY DISTRIBUTION
 ===================================== */
 
-function calculateDistribution(period) {
+function calculateDistribution(period, startingBalance) {
   const transactions = getMonthTransactions(
     period.start,
     period.end
@@ -87,32 +105,40 @@ function calculateDistribution(period) {
 
   const income = sumTransactions(transactions, "income");
 
-  const expenses = sumTransactions(
-    transactions.filter(transaction =>
+  const expenses = transactions
+    .filter(transaction =>
+      transaction.type === "expense" &&
       transaction.category !== "Saving"
-    ),
-    "expense"
-  );
+    )
+    .reduce(
+      (total, transaction) =>
+        total + Number(transaction.amount || 0),
+      0
+    );
 
   const savings = sumTransactions(transactions, "savings");
 
-  const remaining = income - expenses - savings;
+  const totalAvailable = startingBalance + income;
 
-  const expensePercent = income > 0
-    ? (expenses / income) * 100
+  const remaining = totalAvailable - expenses - savings;
+
+  const expensePercent = totalAvailable > 0
+    ? (expenses / totalAvailable) * 100
     : 0;
 
-  const savingsPercent = income > 0
-    ? (savings / income) * 100
+  const savingsPercent = totalAvailable > 0
+    ? (savings / totalAvailable) * 100
     : 0;
 
-  const remainingPercent = income > 0
-    ? (Math.max(remaining, 0) / income) * 100
+  const remainingPercent = totalAvailable > 0
+    ? (Math.max(remaining, 0) / totalAvailable) * 100
     : 0;
 
   return {
     label: period.label,
+    startingBalance,
     income,
+    totalAvailable,
     expenses,
     savings,
     remaining,
@@ -120,6 +146,36 @@ function calculateDistribution(period) {
     savingsPercent,
     remainingPercent
   };
+}
+
+/* =====================================
+   CALCULATE CARRY OVER
+===================================== */
+
+function calculateDistributionMonths(periods) {
+  if (!periods.length) return [];
+
+  const firstPeriodStart = periods[0].start;
+
+  // All transactions before the displayed period
+  const previousTransactions = (data.transactions || []).filter(
+    transaction => transaction.date < firstPeriodStart
+  );
+
+  // No earlier transactions means starting balance is zero
+  let startingBalance = calculateNetBalance(previousTransactions);
+
+  const months = periods.map(period => {
+    const month = calculateDistribution(period, startingBalance);
+
+    // Carry this month's remaining balance into next month
+    startingBalance = month.remaining;
+
+    return month;
+  });
+
+  // Display newest month first
+  return months.reverse();
 }
 
 /* =====================================
@@ -167,6 +223,8 @@ function renderDistributionLegend(months) {
   const totals = months.reduce(
     (result, month) => {
       result.income += month.income;
+      result.startingBalance += month.startingBalance;
+      result.totalAvailable += month.totalAvailable;
       result.expenses += month.expenses;
       result.savings += month.savings;
       result.remaining += month.remaining;
@@ -175,13 +233,13 @@ function renderDistributionLegend(months) {
     },
     {
       income: 0,
+      startingBalance: 0,
+      totalAvailable: 0,
       expenses: 0,
       savings: 0,
       remaining: 0
     }
   );
-
-  if (totals.income <= 0) return;
 
   const items = [
     {
@@ -195,14 +253,16 @@ function renderDistributionLegend(months) {
       color: "#8DA5EE"
     },
     {
-      label: "Remaining",
-      amount: Math.max(totals.remaining, 0),
+      label: "Remaining Balance",
+      amount: totals.remaining,
       color: "#65B99A"
     }
   ];
 
   items.forEach(item => {
-    const percentage = (item.amount / totals.income) * 100;
+    const percentage = totals.totalAvailable > 0
+      ? (item.amount / totals.totalAvailable) * 100
+      : 0;
 
     const element = document.createElement("div");
     element.className = "legend-item";
@@ -224,21 +284,19 @@ function renderDistributionLegend(months) {
     legend.appendChild(element);
   });
 
-  if (totals.remaining < 0) {
-    const deficit = document.createElement("div");
-    deficit.className = "legend-item";
+  const totalInfo = document.createElement("div");
+  totalInfo.className = "legend-item";
 
-    deficit.innerHTML = `
-      <div class="legend-label">
-        <span>Deficit</span>
-      </div>
-      <span class="legend-value">
-        ${money(Math.abs(totals.remaining))}
-      </span>
-    `;
+  totalInfo.innerHTML = `
+    <div class="legend-label">
+      <span>Total Available Funds</span>
+    </div>
+    <span class="legend-value">
+      ${money(totals.totalAvailable)}
+    </span>
+  `;
 
-    legend.appendChild(deficit);
-  }
+  legend.appendChild(totalInfo);
 }
 
 /* =====================================
@@ -248,7 +306,6 @@ function renderDistributionLegend(months) {
 export function renderDistribution() {
   const canvas = document.getElementById("distributionChart");
   const emptyElement = document.getElementById("distributionChartEmpty");
-  const legend = document.getElementById("distributionLegend");
   const periodContainer = document.getElementById("distributionPeriod");
 
   if (!canvas || !periodContainer) return;
@@ -260,18 +317,18 @@ export function renderDistribution() {
   const monthCount = Number(activeButton?.dataset.period || 3);
 
   const periods = getDistributionPeriods(monthCount);
+  const months = calculateDistributionMonths(periods);
 
-  const months = periods.map(calculateDistribution);
-
-  const hasData = months.some(month => month.income > 0);
+  const hasData = months.some(month =>
+    month.totalAvailable !== 0 ||
+    month.expenses > 0 ||
+    month.savings > 0 ||
+    month.income > 0
+  );
 
   if (distributionChart) {
     distributionChart.destroy();
     distributionChart = null;
-  }
-
-  if (legend) {
-    legend.innerHTML = "";
   }
 
   canvas.style.display = hasData ? "block" : "none";
@@ -280,9 +337,27 @@ export function renderDistribution() {
     emptyElement.style.display = hasData ? "none" : "block";
   }
 
-  if (!hasData || !window.Chart) return;
+  if (!hasData || !window.Chart) {
+    const legend = document.getElementById("distributionLegend");
+    if (legend) legend.innerHTML = "";
+    return;
+  }
 
-  const chartMonths = months.filter(month => month.income > 0);
+  const chartMonths = months.filter(month =>
+    month.totalAvailable > 0 ||
+    month.expenses > 0 ||
+    month.savings > 0
+  );
+
+  if (!chartMonths.length) {
+    canvas.style.display = "none";
+
+    if (emptyElement) {
+      emptyElement.style.display = "block";
+    }
+
+    return;
+  }
 
   distributionChart = new window.Chart(canvas, {
     type: "bar",
@@ -306,7 +381,7 @@ export function renderDistribution() {
           stack: "distribution"
         },
         {
-          label: "Remaining",
+          label: "Remaining Balance",
           data: chartMonths.map(month => month.remainingPercent),
           backgroundColor: "#65B99A",
           borderRadius: 4,
@@ -329,7 +404,7 @@ export function renderDistribution() {
           },
           title: {
             display: true,
-            text: "Percentage of Income"
+            text: "Percentage of Total Available Funds"
           }
         },
 
@@ -366,8 +441,10 @@ export function renderDistribution() {
               const month = chartMonths[items[0].dataIndex];
 
               return [
+                `Starting Balance: ${money(month.startingBalance)}`,
                 `Income: ${money(month.income)}`,
-                `Remaining: ${money(month.remaining)}`
+                `Total Available Funds: ${money(month.totalAvailable)}`,
+                `Remaining Balance: ${money(month.remaining)}`
               ];
             }
           }
