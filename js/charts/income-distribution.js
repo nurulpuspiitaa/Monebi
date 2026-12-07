@@ -209,8 +209,9 @@ function initDistributionPeriod() {
   });
 }
 
+
 /* =====================================
-   LEGEND
+   LEGEND — LATEST MONTH ONLY
 ===================================== */
 
 function renderDistributionLegend(months) {
@@ -220,50 +221,42 @@ function renderDistributionLegend(months) {
 
   legend.innerHTML = "";
 
-  const totals = months.reduce(
-    (result, month) => {
-      result.income += month.income;
-      result.startingBalance += month.startingBalance;
-      result.totalAvailable += month.totalAvailable;
-      result.expenses += month.expenses;
-      result.savings += month.savings;
-      result.remaining += month.remaining;
+  if (!months.length) return;
 
-      return result;
-    },
-    {
-      income: 0,
-      startingBalance: 0,
-      totalAvailable: 0,
-      expenses: 0,
-      savings: 0,
-      remaining: 0
-    }
-  );
+  // Months are already ordered newest first
+  const month = months[0];
+
+  const percentage = amount =>
+    month.totalAvailable > 0
+      ? `${((amount / month.totalAvailable) * 100).toFixed(1)}%`
+      : "—";
 
   const items = [
     {
       label: "Expenses",
-      amount: totals.expenses,
+      amount: month.expenses,
       color: "#E59A9A"
     },
     {
       label: "Savings",
-      amount: totals.savings,
+      amount: month.savings,
       color: "#8DA5EE"
     },
     {
       label: "Remaining Balance",
-      amount: totals.remaining,
+      amount: month.remaining,
       color: "#65B99A"
     }
   ];
 
-  items.forEach(item => {
-    const percentage = totals.totalAvailable > 0
-      ? (item.amount / totals.totalAvailable) * 100
-      : 0;
+  // Legend heading
+  const heading = document.createElement("div");
+  heading.className = "legend-month-heading";
+  heading.textContent = `Monthly Summary — ${month.label}`;
+  legend.appendChild(heading);
 
+  // Monthly breakdown
+  items.forEach(item => {
     const element = document.createElement("div");
     element.className = "legend-item";
 
@@ -277,27 +270,30 @@ function renderDistributionLegend(months) {
       </div>
 
       <span class="legend-value">
-        ${money(item.amount)} · ${percentage.toFixed(1)}%
+        ${money(item.amount)} · ${percentage(item.amount)}
       </span>
     `;
 
     legend.appendChild(element);
   });
 
-  const totalInfo = document.createElement("div");
-  totalInfo.className = "legend-item";
+  // Available funds
+  const totalElement = document.createElement("div");
+  totalElement.className = "legend-item";
 
-  totalInfo.innerHTML = `
+  totalElement.innerHTML = `
     <div class="legend-label">
       <span>Total Available Funds</span>
     </div>
+
     <span class="legend-value">
-      ${money(totals.totalAvailable)}
+      ${money(month.totalAvailable)}
     </span>
   `;
 
-  legend.appendChild(totalInfo);
+  legend.appendChild(totalElement);
 }
+
 
 /* =====================================
    RENDER CHART
