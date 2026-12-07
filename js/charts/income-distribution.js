@@ -414,37 +414,30 @@ export function renderDistribution() {
           display: false
         },
 
-        tooltip: {
-          callbacks: {
-            label(context) {
-              const month = chartMonths[context.dataIndex];
-              const dataset = context.dataset.label;
+tooltip: {
+  callbacks: {
+    label(context) {
+      const month = chartMonths[context.dataIndex];
+      const dataset = context.dataset.label;
 
-              let amount = 0;
+      let amount = 0;
 
-              if (dataset === "Expenses") {
-                amount = month.expenses;
-              } else if (dataset === "Savings") {
-                amount = month.savings;
-              } else {
-                amount = Math.max(month.remaining, 0);
-              }
+      if (dataset === "Expenses") {
+        amount = month.expenses;
+      } else if (dataset === "Savings") {
+        amount = month.savings;
+      } else {
+        amount = Math.max(month.remaining, 0);
+      }
 
-              return `${dataset}: ${money(amount)} (${context.raw.toFixed(1)}%)`;
-            },
+      return `${dataset}: ${money(amount)} (${context.raw.toFixed(1)}%)`;
+    },
 
-            afterBody(items) {
-              const month = chartMonths[items[0].dataIndex];
-
-              return [
-                `Starting Balance: ${money(month.startingBalance)}`,
-                `Income: ${money(month.income)}`,
-                `Total Available Funds: ${money(month.totalAvailable)}`,
-                `Remaining Balance: ${money(month.remaining)}`
-              ];
-            }
-          }
-        }
+    afterBody() {
+      return [];
+    }
+  }
+}
       }
     }
   });
