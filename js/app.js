@@ -8,6 +8,8 @@ import {
   resetTransactionDropdowns
 } from "./home/form.js";
 
+import { renderInsight } from "./insight.js";
+
 import {
   uid,
   money,
@@ -590,6 +592,7 @@ function render() {
   ensureCategoryLists();
   fillGoalOptions();
   updateSummary();
+  renderInsight();
   renderHistory();
   renderCharts();
   renderGoals();
