@@ -396,54 +396,57 @@
 </section>
 
 
-      <!-- 05. INCOME DISTRIBUTION -->
-      <section class="panel chart-panel distribution-panel">
 
-        <div class="section-heading">
-          <div>
-            <h2>Income Distribution</h2>
-          </div>
-        </div>
+<!-- 05. INCOME DISTRIBUTION -->
+<section class="panel chart-panel distribution-panel">
 
-
-<div class="chart-filters">
-  <div class="period-pills" id="distributionPeriod">
-    <button
-      type="button"
-      class="period-pill active"
-      data-period="3"
-      aria-pressed="true"
-    >
-      Last 3 Months
-    </button>
-
-    <button
-      type="button"
-      class="period-pill"
-      data-period="6"
-      aria-pressed="false"
-    >
-      Last 6 Months
-    </button>
+  <div class="section-heading">
+    <div>
+      <h2>Income Distribution</h2>
+    </div>
   </div>
-</div>
 
+  <!-- Period Filter -->
+  <div class="chart-filters">
+    <div class="period-pills" id="distributionPeriod">
+      <button
+        type="button"
+        class="period-pill active"
+        data-period="3"
+        aria-pressed="true"
+      >
+        Last 3 Months
+      </button>
 
-        <div class="chart-wrap">
-          <canvas
-            id="distributionChart"
-            role="img"
-            aria-label="Income distribution chart"
-          ></canvas>
+      <button
+        type="button"
+        class="period-pill"
+        data-period="6"
+        aria-pressed="false"
+      >
+        Last 6 Months
+      </button>
+    </div>
+  </div>
 
-          <p class="chart-empty" id="distributionChartEmpty">
-            Your income distribution will appear here.
-          </p>
-        </div>
+  <!-- Chart -->
+  <div class="chart-wrap distribution-chart-wrap">
+    <canvas
+      id="distributionChart"
+      role="img"
+      aria-label="Monthly income distribution showing expenses, savings, and remaining balance"
+    ></canvas>
 
-        <div id="distributionLegend" class="chart-legend"></div>
+    <p class="chart-empty" id="distributionChartEmpty">
+      Your income distribution will appear here.
+    </p>
+  </div>
 
-      </section>
+  <!-- Legend -->
+  <div id="distributionLegend" class="chart-legend"></div>
+
+</section>
+
 
 
       <!-- 06. FINANCIAL TREND -->
