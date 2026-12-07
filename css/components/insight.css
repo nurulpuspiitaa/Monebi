@@ -14,3 +14,133 @@
   display: grid;
   gap: 12px;
 }
+
+
+/* Monthly Balance Insight */
+
+.insight-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.insight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insight-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.insight-period {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.insight-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.insight-percentage {
+  font-size: 25px;
+  color: var(--ink);
+}
+
+.insight-progress {
+  height: 9px;
+  margin: 15px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-soft);
+}
+
+.insight-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width .25s ease;
+}
+
+.insight-card.healthy .insight-progress-fill {
+  background: #72B99A;
+}
+
+.insight-card.attention .insight-progress-fill {
+  background: #E9AD59;
+}
+
+.insight-card.low .insight-progress-fill,
+.insight-card.depleted .insight-progress-fill {
+  background: #E98791;
+}
+
+.insight-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.insight-balance span,
+.insight-details span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.insight-balance strong {
+  font-size: 21px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.insight-message {
+  margin: 13px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.insight-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.insight-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.insight-details strong {
+  color: var(--ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.insight-empty {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.insight-empty p {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.insight-empty small {
+  color: var(--muted);
+  font-size: 11px;
+}
