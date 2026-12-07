@@ -275,7 +275,7 @@ a {
 .dashboard-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
   align-items: start;
 }
 
@@ -678,7 +678,7 @@ a {
 
 .dashboard-layout {
   grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.65fr);
-  gap: 18px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -708,7 +708,7 @@ a {
 
 .dashboard-layout {
   grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.65fr);
-  gap: 22px;
+  gap: 16px;
 }
 
   .panel {
@@ -729,7 +729,7 @@ a {
 @media (min-width: 1280px) {
 
   .dashboard-layout {
-    gap: 24px;
+    gap: 18px;
   }
 
 }
@@ -742,7 +742,8 @@ a {
 .charts-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .charts-layout > * {
@@ -752,14 +753,14 @@ a {
 @media (min-width: 768px) {
   .charts-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 12px;
   }
 }
 
 @media (min-width: 1024px) {
   .charts-layout {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 22px;
+    gap: 16px;
   }
 
   .charts-layout > * {
