@@ -405,33 +405,29 @@
           </div>
         </div>
 
-        <div class="chart-filters">
-          <select id="distributionPeriod" aria-label="Distribution period">
-            <option value="week">Last 3 Weeks</option>
-            <option value="month" selected>Last 3 Months</option>
-            <option value="custom">Custom</option>
-          </select>
 
-          <div
-            class="custom-period"
-            id="distributionCustomPeriod"
-            hidden
-          >
-            <select
-              id="distributionCustomUnit"
-              aria-label="Custom period unit"
-            >
-              <option value="month">Months</option>
-              <option value="week">Weeks</option>
-            </select>
+<div class="chart-filters">
+  <div class="period-pills" id="distributionPeriod">
+    <button
+      type="button"
+      class="period-pill active"
+      data-period="3"
+      aria-pressed="true"
+    >
+      Last 3 Months
+    </button>
 
-            <input
-              type="date"
-              id="distributionEndDate"
-              aria-label="Custom end date"
-            >
-          </div>
-        </div>
+    <button
+      type="button"
+      class="period-pill"
+      data-period="6"
+      aria-pressed="false"
+    >
+      Last 6 Months
+    </button>
+  </div>
+</div>
+
 
         <div class="chart-wrap">
           <canvas
