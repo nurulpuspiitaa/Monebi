@@ -406,28 +406,31 @@
     </div>
   </div>
 
-  <!-- Period Filter -->
-  <div class="chart-filters">
-    <div class="period-pills" id="distributionPeriod">
-      <button
-        type="button"
-        class="period-pill active"
-        data-period="3"
-        aria-pressed="true"
-      >
-        Last 3 Months
-      </button>
+<!-- Period Type -->
+<div
+  class="breakdown-period-types"
+  id="distributionPeriod"
+  role="group"
+  aria-label="Income distribution period"
+>
+  <button
+    type="button"
+    class="breakdown-period-type active"
+    data-period="3"
+    aria-pressed="true"
+  >
+    Last 3 Months
+  </button>
 
-      <button
-        type="button"
-        class="period-pill"
-        data-period="6"
-        aria-pressed="false"
-      >
-        Last 6 Months
-      </button>
-    </div>
-  </div>
+  <button
+    type="button"
+    class="breakdown-period-type"
+    data-period="6"
+    aria-pressed="false"
+  >
+    Last 6 Months
+  </button>
+</div>
 
   <!-- Chart -->
   <div class="chart-wrap distribution-chart-wrap">
