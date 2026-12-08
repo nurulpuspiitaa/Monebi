@@ -11,6 +11,11 @@ import {
 import { renderInsight } from "./insight.js";
 
 import {
+  initFinancialTrend,
+  renderFinancialTrend
+} from "./charts/financial-trend.js";
+
+import {
   uid,
   money,
   dateString,
@@ -23,7 +28,6 @@ import {
 
 // Chart modules
 import { renderBreakdown } from "./charts/spending-breakdown.js";
-import { renderFinancialTrend } from "./charts/financial-trend.js";
 import {
   initDistribution,
   renderDistribution
