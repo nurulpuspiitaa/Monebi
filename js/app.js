@@ -1021,6 +1021,7 @@ function init() {
   bind();
   initSwipe();
   initDistribution();
+  initFinancialTrend();
   render();
 }
 
