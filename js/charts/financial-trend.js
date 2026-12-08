@@ -6,12 +6,182 @@ import { money } from "../utils.js";
 
 let trendChart = null;
 
-// Filter transactions by date range
-function filterByDate(transactions, start, end) {
-  return transactions.filter(transaction =>
-    transaction.date >= start &&
-    transaction.date <= end
-  );
+let selectedType = "expense";
+let selectedRange = "7d";
+
+const TYPE_CONFIG = {
+  expense: {
+    label: "Expense",
+    color: "#E98B9A"
+  },
+  income: {
+    label: "Income",
+    color: "#6D8FE8"
+  },
+  savings: {
+    label: "Savings",
+    color: "#A78BDB"
+  }
+};
+
+// Format date as YYYY-MM-DD
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// Get selected date range
+function getDateRange(range) {
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+
+  const end = formatDate(today);
+
+  if (range === "all") {
+    return {
+      start: null,
+      end
+    };
+  }
+
+  const start = new Date(today);
+  start.setHours(0, 0, 0, 0);
+
+  switch (range) {
+    case "7d":
+      start.setDate(start.getDate() - 6);
+      break;
+
+    case "1m":
+      start.setMonth(start.getMonth() - 1);
+      break;
+
+    case "3m":
+      start.setMonth(start.getMonth() - 3);
+      break;
+
+    case "6m":
+      start.setMonth(start.getMonth() - 6);
+      break;
+
+    case "1y":
+      start.setFullYear(start.getFullYear() - 1);
+      break;
+  }
+
+  return {
+    start: formatDate(start),
+    end
+  };
+}
+
+// Get transaction timestamp.
+// Use the selected transaction date and the entry time from createdAt.
+function getTransactionTimestamp(transaction) {
+  if (!transaction.date) return null;
+
+  const date = transaction.date.slice(0, 10);
+  const createdAt = Number(transaction.createdAt);
+
+  if (Number.isFinite(createdAt) && createdAt > 0) {
+    const entryDate = new Date(createdAt);
+
+    const timestamp = new Date(
+      `${date}T${String(entryDate.getHours()).padStart(2, "0")}:${String(entryDate.getMinutes()).padStart(2, "0")}:${String(entryDate.getSeconds()).padStart(2, "0")}.${String(entryDate.getMilliseconds()).padStart(3, "0")}`
+    );
+
+    return timestamp.getTime();
+  }
+
+  // Fallback for older transactions without createdAt
+  return new Date(`${date}T12:00:00`).getTime();
+}
+
+// Get relevant transactions
+function getTransactions(range) {
+  const { start, end } = getDateRange(range);
+
+  return data.transactions
+    .filter(transaction => {
+      if (transaction.type !== selectedType) return false;
+      if (!transaction.date) return false;
+
+      const date = transaction.date.slice(0, 10);
+
+      if (start && date < start) return false;
+      if (date > end) return false;
+
+      return true;
+    })
+    .map(transaction => ({
+      ...transaction,
+      timestamp: getTransactionTimestamp(transaction),
+      amount: Number(transaction.amount || 0)
+    }))
+    .filter(transaction =>
+      Number.isFinite(transaction.timestamp) &&
+      transaction.amount > 0
+    )
+    .sort((a, b) => a.timestamp - b.timestamp);
+}
+
+// Create a separate line for each day.
+// This prevents the accumulated value from one day
+// connecting directly to the next day's value.
+function buildDailyDatasets(transactions, color) {
+  const dailyGroups = new Map();
+
+  transactions.forEach(transaction => {
+    const date = transaction.date.slice(0, 10);
+
+    if (!dailyGroups.has(date)) {
+      dailyGroups.set(date, []);
+    }
+
+    dailyGroups.get(date).push(transaction);
+  });
+
+  return Array.from(dailyGroups.entries()).map(([date, items]) => {
+    let accumulated = 0;
+
+    const points = items.map(transaction => {
+      const previous = accumulated;
+
+      accumulated += transaction.amount;
+
+      return {
+        x: transaction.timestamp,
+        y: accumulated,
+        change: transaction.amount,
+        previous,
+        date
+      };
+    });
+
+    return {
+      label: date,
+      data: points,
+      borderColor: color,
+      backgroundColor: color,
+      borderWidth: 2,
+      tension: 0.25,
+      fill: false,
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      pointHitRadius: 12
+    };
+  });
+}
+
+// Format X-axis date labels
+function formatAxisDate(timestamp) {
+  return new Date(timestamp).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short"
+  });
 }
 
 // Render Financial Trend chart
@@ -22,256 +192,57 @@ export function renderFinancialTrend() {
 
   if (!canvas) return;
 
-  const period =
-    document.getElementById("financialTrendPeriod")?.value || "month";
+  const transactions = getTransactions(selectedRange);
+  const config = TYPE_CONFIG[selectedType];
 
-  const startDate =
-    document.getElementById("financialTrendStartDate")?.value || "";
-
-  const endDate =
-    document.getElementById("financialTrendEndDate")?.value || "";
-
-  // Determine date range
-  const now = new Date();
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0")
-  ].join("-");
-
-  let range = {
-    start: "",
-    end: ""
-  };
-
-  if (period === "custom") {
-    range.start = startDate || today;
-    range.end = endDate || today;
-
-  } else if (period === "week") {
-    const start = new Date(now);
-    start.setDate(now.getDate() - 6);
-
-    range.start = formatDate(start);
-    range.end = today;
-
-  } else if (period === "year") {
-    range.start = `${now.getFullYear()}-01-01`;
-    range.end = `${now.getFullYear()}-12-31`;
-
-  } else {
-    range.start =
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-
-    range.end = today;
-  }
-
-  // Custom date visibility
-  const customContainer =
-    document.getElementById("financialTrendCustomPeriod");
-
-  if (customContainer) {
-    customContainer.style.display =
-      period === "custom" ? "flex" : "none";
-  }
-
-  // Filter relevant transactions
-  const transactions = filterByDate(
-    data.transactions.filter(transaction =>
-      ["income", "expense", "allocation"].includes(transaction.type)
-    ),
-    range.start,
-    range.end
-  );
-
-  // Validate date range
-  const start = new Date(`${range.start}T00:00:00`);
-  const end = new Date(`${range.end}T00:00:00`);
-
-  if (
-    isNaN(start.getTime()) ||
-    isNaN(end.getTime()) ||
-    start > end
-  ) {
-    if (emptyElement) {
-      emptyElement.style.display = "block";
-    }
-
-    canvas.style.display = "none";
-
-    if (legend) {
-      legend.innerHTML = "";
-    }
-
-    if (trendChart) {
-      trendChart.destroy();
-      trendChart = null;
-    }
-
-    return;
-  }
-
-  // Determine chart intervals
-  const days = Math.floor(
-    (end - start) / 86400000
-  ) + 1;
-
-  const useMonthlyIntervals =
-    period === "year" ||
-    (period === "custom" && days > 31);
-
-  const labels = [];
-  const buckets = {};
-
-  // Generate monthly intervals
-  if (useMonthlyIntervals) {
-    let current = new Date(
-      start.getFullYear(),
-      start.getMonth(),
-      1
-    );
-
-    while (current <= end) {
-      const key =
-        `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}`;
-
-      buckets[key] = {
-        income: 0,
-        expense: 0,
-        allocation: 0
-      };
-
-      labels.push(
-        current.toLocaleDateString("en-US", {
-          month: "short",
-          year: "numeric"
-        })
-      );
-
-      current.setMonth(current.getMonth() + 1);
-    }
-
-  } else {
-    // Generate daily intervals
-    const current = new Date(start);
-
-    while (current <= end) {
-      const key = formatDate(current);
-
-      buckets[key] = {
-        income: 0,
-        expense: 0,
-        allocation: 0
-      };
-
-      labels.push(
-        current.toLocaleDateString("en-US", {
-          day: "numeric",
-          month: "short"
-        })
-      );
-
-      current.setDate(current.getDate() + 1);
-    }
-  }
-
-  // Group transaction amounts
-  transactions.forEach(transaction => {
-    const date = transaction.date;
-
-    if (!date) return;
-
-    const key = useMonthlyIntervals
-      ? date.slice(0, 7)
-      : date.slice(0, 10);
-
-    if (!buckets[key]) return;
-
-    const amount = Number(transaction.amount || 0);
-
-    if (transaction.type === "income") {
-      buckets[key].income += amount;
-    }
-
-    if (
-      transaction.type === "expense" &&
-      transaction.category !== "Saving"
-    ) {
-      buckets[key].expense += amount;
-    }
-
-    if (transaction.type === "allocation") {
-      buckets[key].allocation += amount;
-    }
-  });
-
-  const incomeValues = [];
-  const expenseValues = [];
-  const allocationValues = [];
-
-  Object.values(buckets).forEach(bucket => {
-    incomeValues.push(bucket.income);
-    expenseValues.push(bucket.expense);
-    allocationValues.push(bucket.allocation);
-  });
-
-  // Empty state
-  const hasData = transactions.length > 0;
-
-  if (emptyElement) {
-    emptyElement.style.display =
-      hasData ? "none" : "block";
-  }
-
-  canvas.style.display =
-    hasData ? "block" : "none";
-
-  // Destroy previous chart
   if (trendChart) {
     trendChart.destroy();
     trendChart = null;
   }
 
-  // Create chart
-  if (hasData && window.Chart) {
+  if (!transactions.length) {
+    canvas.style.display = "none";
+
+    if (emptyElement) {
+      emptyElement.style.display = "block";
+    }
+
+    if (legend) {
+      legend.innerHTML = "";
+    }
+
+    return;
+  }
+
+  canvas.style.display = "block";
+
+  if (emptyElement) {
+    emptyElement.style.display = "none";
+  }
+
+  const datasets = buildDailyDatasets(
+    transactions,
+    config.color
+  );
+
+  if (window.Chart) {
     trendChart = new window.Chart(canvas, {
       type: "line",
 
       data: {
-        labels,
-
-        datasets: [
-          {
-            label: "Income",
-            data: incomeValues,
-            borderColor: "#6D8FE8",
-            backgroundColor: "#6D8FE8",
-            tension: 0.35
-          },
-          {
-            label: "Expenses",
-            data: expenseValues,
-            borderColor: "#E98B9A",
-            backgroundColor: "#E98B9A",
-            tension: 0.35
-          },
-          {
-            label: "Allocation",
-            data: allocationValues,
-            borderColor: "#A78BDB",
-            backgroundColor: "#A78BDB",
-            tension: 0.35
-          }
-        ]
+        datasets
       },
 
       options: {
         responsive: true,
         maintainAspectRatio: false,
 
+        parsing: false,
+
         interaction: {
           intersect: false,
-          mode: "index"
+          mode: "nearest",
+          axis: "x"
         },
 
         plugins: {
@@ -280,16 +251,48 @@ export function renderFinancialTrend() {
           },
 
           tooltip: {
+            displayColors: false,
+
             callbacks: {
-              label: context =>
-                `${context.dataset.label}: ${money(context.raw)}`
+              title: context => {
+                const point = context[0]?.raw;
+
+                if (!point) return "";
+
+                return new Date(point.x).toLocaleDateString("en-GB", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short"
+                });
+              },
+
+              label: context => {
+                const point = context.raw;
+
+                return `${money(point.y)} (+${money(point.change)})`;
+              }
             }
           }
         },
 
         scales: {
+          x: {
+            type: "linear",
+
+            grid: {
+              display: false
+            },
+
+            ticks: {
+              maxTicksLimit: selectedRange === "7d" ? 7 : 6,
+
+              callback: value => formatAxisDate(value)
+            }
+          },
+
           y: {
             beginAtZero: true,
+
             ticks: {
               callback: value => money(value)
             }
@@ -299,32 +302,71 @@ export function renderFinancialTrend() {
     });
   }
 
-  // Render legend
+  // Render selected type legend
   if (legend) {
-    const items = [
-      { label: "Income", color: "#6D8FE8" },
-      { label: "Expenses", color: "#E98B9A" },
-      { label: "Allocation", color: "#A78BDB" }
-    ];
-
-    legend.innerHTML = items.map(item => `
+    legend.innerHTML = `
       <div class="chart-legend-item">
         <div class="chart-legend-info">
           <strong>
-            <span style="color:${item.color}">●</span>
-            ${item.label}
+            <span style="color:${config.color}">●</span>
+            ${config.label}
           </strong>
         </div>
       </div>
-    `).join("");
+    `;
   }
 }
 
-// Format date as YYYY-MM-DD
-function formatDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+// Update active pill button
+function updateActiveButton(container, selector, attribute, value) {
+  if (!container) return;
 
-  return `${year}-${month}-${day}`;
+  container.querySelectorAll(selector).forEach(button => {
+    const isActive = button.dataset[attribute] === value;
+
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+// Initialize Financial Trend controls
+export function initFinancialTrend() {
+  const typeContainer = document.getElementById("financialTrendTypes");
+  const rangeContainer = document.getElementById("financialTrendRanges");
+
+  typeContainer?.addEventListener("click", event => {
+    const button = event.target.closest("[data-type]");
+
+    if (!button || !typeContainer.contains(button)) return;
+
+    selectedType = button.dataset.type;
+
+    updateActiveButton(
+      typeContainer,
+      "[data-type]",
+      "type",
+      selectedType
+    );
+
+    renderFinancialTrend();
+  });
+
+  rangeContainer?.addEventListener("click", event => {
+    const button = event.target.closest("[data-range]");
+
+    if (!button || !rangeContainer.contains(button)) return;
+
+    selectedRange = button.dataset.range;
+
+    updateActiveButton(
+      rangeContainer,
+      "[data-range]",
+      "range",
+      selectedRange
+    );
+
+    renderFinancialTrend();
+  });
+
+  renderFinancialTrend();
 }
