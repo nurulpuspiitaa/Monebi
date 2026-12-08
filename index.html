@@ -451,61 +451,92 @@
 </section>
 
 
+<!-- 06. FINANCIAL TREND -->
+<section class="panel chart-panel financial-trend-panel">
 
-      <!-- 06. FINANCIAL TREND -->
-      <section class="panel chart-panel financial-trend-panel">
+  <div class="section-heading">
+    <div>
+      <h2>Financial Trend</h2>
+    </div>
+  </div>
 
-        <div class="section-heading">
-          <div>
-            <h2>Financial Trend</h2>
-          </div>
-        </div>
+  <!-- Transaction Type -->
+  <div
+    class="breakdown-tabs financial-trend-types"
+    id="financialTrendTypes"
+    role="group"
+    aria-label="Financial trend type"
+  >
+    <button
+      type="button"
+      class="breakdown-tab active"
+      data-type="expense"
+      aria-pressed="true"
+    >
+      Expense
+    </button>
 
-        <div class="chart-filters">
-          <select
-            id="financialTrendPeriod"
-            aria-label="Financial trend period"
-          >
-            <option value="week">Weekly</option>
-            <option value="month">Monthly</option>
-            <option value="year">Annual</option>
-            <option value="custom">Custom</option>
-          </select>
+    <button
+      type="button"
+      class="breakdown-tab"
+      data-type="income"
+      aria-pressed="false"
+    >
+      Income
+    </button>
 
-          <div
-            class="custom-period"
-            id="financialTrendCustomPeriod"
-            hidden
-          >
-            <input
-              type="date"
-              id="financialTrendStartDate"
-              aria-label="Start date"
-            >
+    <button
+      type="button"
+      class="breakdown-tab"
+      data-type="savings"
+      aria-pressed="false"
+    >
+      Savings
+    </button>
+  </div>
 
-            <input
-              type="date"
-              id="financialTrendEndDate"
-              aria-label="End date"
-            >
-          </div>
-        </div>
+  <!-- Date Range -->
+  <div
+    class="breakdown-period-types financial-trend-ranges"
+    id="financialTrendRanges"
+    role="group"
+    aria-label="Financial trend date range"
+  >
+    <button type="button" class="breakdown-period-type active"
+            data-range="7d" aria-pressed="true">7D</button>
 
-        <div class="chart-wrap">
-          <canvas
-            id="financialTrendChart"
-            role="img"
-            aria-label="Financial trend chart"
-          ></canvas>
+    <button type="button" class="breakdown-period-type"
+            data-range="1m" aria-pressed="false">1M</button>
 
-          <p class="chart-empty" id="financialTrendChartEmpty">
-            Your financial trend will appear here.
-          </p>
-        </div>
+    <button type="button" class="breakdown-period-type"
+            data-range="3m" aria-pressed="false">3M</button>
 
-        <div id="financialTrendLegend" class="chart-legend"></div>
+    <button type="button" class="breakdown-period-type"
+            data-range="6m" aria-pressed="false">6M</button>
 
-      </section>
+    <button type="button" class="breakdown-period-type"
+            data-range="1y" aria-pressed="false">1Y</button>
+
+    <button type="button" class="breakdown-period-type"
+            data-range="all" aria-pressed="false">Max</button>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-wrap">
+    <canvas
+      id="financialTrendChart"
+      role="img"
+      aria-label="Financial trend chart"
+    ></canvas>
+
+    <p class="chart-empty" id="financialTrendChartEmpty">
+      Your financial trend will appear here.
+    </p>
+  </div>
+
+  <div id="financialTrendLegend" class="chart-legend"></div>
+
+</section>
 
 
       <!-- 07. TOP SPENDER -->
