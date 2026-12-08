@@ -452,6 +452,7 @@
 
 
 
+
 <!-- 06. FINANCIAL TREND -->
 <section class="panel chart-panel financial-trend-panel">
 
@@ -461,41 +462,6 @@
     </div>
   </div>
 
-  <!-- Transaction Type Toggles -->
-  <div
-    class="breakdown-tabs financial-trend-types"
-    id="financialTrendTypes"
-    role="group"
-    aria-label="Financial trend transaction types"
-  >
-    <button
-      type="button"
-      class="breakdown-tab active"
-      data-type="expense"
-      aria-pressed="true"
-    >
-      Expenses
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-tab active"
-      data-type="income"
-      aria-pressed="true"
-    >
-      Income
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-tab active"
-      data-type="savings"
-      aria-pressed="true"
-    >
-      Savings
-    </button>
-  </div>
-
   <!-- Date Range -->
   <div
     class="breakdown-period-types financial-trend-ranges"
@@ -503,59 +469,18 @@
     role="group"
     aria-label="Financial trend date range"
   >
-    <button
-      type="button"
-      class="breakdown-period-type active"
-      data-range="7d"
-      aria-pressed="true"
-    >
-      7D
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-period-type"
-      data-range="1m"
-      aria-pressed="false"
-    >
-      1M
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-period-type"
-      data-range="3m"
-      aria-pressed="false"
-    >
-      3M
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-period-type"
-      data-range="6m"
-      aria-pressed="false"
-    >
-      6M
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-period-type"
-      data-range="1y"
-      aria-pressed="false"
-    >
-      1Y
-    </button>
-
-    <button
-      type="button"
-      class="breakdown-period-type"
-      data-range="all"
-      aria-pressed="false"
-    >
-      Max
-    </button>
+    <button type="button" class="breakdown-period-type active"
+            data-range="7d" aria-pressed="true">7D</button>
+    <button type="button" class="breakdown-period-type"
+            data-range="1m" aria-pressed="false">1M</button>
+    <button type="button" class="breakdown-period-type"
+            data-range="3m" aria-pressed="false">3M</button>
+    <button type="button" class="breakdown-period-type"
+            data-range="6m" aria-pressed="false">6M</button>
+    <button type="button" class="breakdown-period-type"
+            data-range="1y" aria-pressed="false">1Y</button>
+    <button type="button" class="breakdown-period-type"
+            data-range="all" aria-pressed="false">Max</button>
   </div>
 
   <!-- Chart -->
@@ -571,13 +496,33 @@
     </p>
   </div>
 
+  <!-- Interactive Legend -->
   <div
-    id="financialTrendLegend"
-    class="chart-legend"
-  ></div>
+    id="financialTrendTypes"
+    class="financial-trend-types"
+    role="group"
+    aria-label="Toggle financial trend lines"
+  >
+    <button type="button" class="financial-trend-toggle active"
+            data-type="income" aria-pressed="true">
+      <span class="trend-indicator income-indicator"></span>
+      <span>Income</span>
+    </button>
+
+    <button type="button" class="financial-trend-toggle active"
+            data-type="expense" aria-pressed="true">
+      <span class="trend-indicator expense-indicator"></span>
+      <span>Expenses</span>
+    </button>
+
+    <button type="button" class="financial-trend-toggle active"
+            data-type="savings" aria-pressed="true">
+      <span class="trend-indicator savings-indicator"></span>
+      <span>Savings</span>
+    </button>
+  </div>
 
 </section>
-
 
 
       <!-- 07. TOP SPENDER -->
