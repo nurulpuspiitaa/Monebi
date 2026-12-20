@@ -1,0 +1,97 @@
+
+/* =================================
+   QUICK ADD
+================================= */
+
+.quick-add-section {
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+.quick-add-section .section-heading {
+  margin-bottom: 16px;
+}
+
+.quick-add-section .section-heading h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.quick-add-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quick-add-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 14px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.quick-add-item:hover {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border-strong);
+}
+
+.quick-add-item:active {
+  transform: scale(0.97);
+}
+
+.quick-add-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 14px;
+  background: var(--color-surface-secondary);
+}
+
+.quick-add-icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .quick-add-grid {
+    gap: 8px;
+  }
+
+  .quick-add-item {
+    padding: 12px 2px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+
+  .quick-add-icon {
+    width: 38px;
+    height: 38px;
+  }
+}
