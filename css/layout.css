@@ -1,179 +1,173 @@
 
 /* ========================================
-   MONEBI — PAGE LAYOUT
+   MONEBI — MAIN NAVIGATION
 ======================================== */
 
-/* 1. APP SHELL */
-.app-shell {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding: 32px 5%;
-}
-
-
-/* 2. HEADER */
-.topbar {
-  width: 100%;
+/* DESKTOP NAVIGATION */
+.main-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 48px;
+  gap: 6px;
+
+  width: fit-content;
+  margin-left: auto;
+  margin-bottom: 28px;
+
+  padding: 5px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+
+  box-shadow: var(--shadow-sm);
 }
 
-.brand {
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 16px;
+
+  border-radius: var(--radius-full);
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.nav-icon {
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  justify-content: center;
+
+  font-size: 18px;
+  line-height: 1;
 }
 
-.brand h1 {
-  font-size: 1.75rem;
-  letter-spacing: -1.2px;
-  font-weight: 800;
+.nav-label {
+  display: inline-block;
 }
 
-.brand h1 span {
-  color: var(--color-text-secondary);
+.nav-item:hover {
+  color: var(--color-text);
+  background: var(--color-surface-secondary);
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
+.nav-item.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
 }
 
-.date-chip {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
-
-/* 3. PAGE CONTAINER */
-.page-container {
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  flex: 1;
-}
-
-.page-section {
-  width: 100%;
-  animation: pageFadeIn 0.25s ease;
-}
-
-.page-header {
-  margin-bottom: 32px;
-}
-
-.page-header h2 {
-  font-size: clamp(1.6rem, 3vw, 2rem);
-  letter-spacing: -0.8px;
-  margin-bottom: 6px;
-}
-
-.page-header p {
-  font-size: var(--font-size-sm);
-}
-
-
-/* 4. PAGE ANIMATION */
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-/* 5. FOOTER */
-.footer {
-  width: 100%;
-  max-width: 1440px;
-  margin: 64px auto 0;
-  padding: 20px 0;
-  border-top: 1px solid var(--color-border);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.footer span:first-child {
-  color: var(--color-text-secondary);
+.nav-item[data-page="more"] .nav-icon {
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: 1px;
 }
 
 
 /* ========================================
-   RESPONSIVE — TABLET & MOBILE
+   MOBILE FLOATING NAVIGATION
 ======================================== */
 
 @media (max-width: 767px) {
 
-  .app-shell {
-    padding: 24px 20px 110px;
-  }
+  .main-nav {
+    position: fixed;
+    z-index: 1000;
 
-  .topbar {
-    margin-bottom: 32px;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+
+    width: calc(100% - 32px);
+    max-width: 420px;
+
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+
+    margin: 0;
+    padding: 8px;
+
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
-  .brand h1 {
-    font-size: 1.55rem;
-  }
+  .nav-item {
+    flex: 1;
+    min-width: 0;
 
-  .header-actions {
-    gap: 0;
-  }
-
-  .date-chip {
-    font-size: var(--font-size-xs);
-  }
-
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .footer {
-    margin-top: 40px;
-    padding-bottom: 12px;
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: center;
     gap: 4px;
+
+    padding: 10px 4px;
+
+    border-radius: var(--radius-full);
+
+    font-size: 10px;
+    font-weight: 600;
   }
+
+  .nav-icon {
+    font-size: 19px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .nav-item.active {
+    background: var(--color-primary);
+    color: #FFFFFF;
+  }
+
+  .nav-item:hover:not(.active) {
+    background: transparent;
+  }
+
 }
 
 
 /* ========================================
-   SMALL MOBILE
+   EXTRA SMALL MOBILE
 ======================================== */
 
-@media (max-width: 380px) {
+@media (max-width: 360px) {
 
-  .app-shell {
-    padding-left: 16px;
-    padding-right: 16px;
+  .main-nav {
+    width: calc(100% - 24px);
+    padding: 6px;
   }
 
-  .topbar {
-    gap: 12px;
+  .nav-item {
+    padding: 9px 2px;
   }
 
-  .brand h1 {
-    font-size: 1.4rem;
+  .nav-icon {
+    font-size: 17px;
   }
+
+  .nav-label {
+    font-size: 9px;
+  }
+
 }
