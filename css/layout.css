@@ -1,19 +1,70 @@
 
 /* ========================================
-   MONEBI — MAIN NAVIGATION
+   MONEBI — PAGE LAYOUT
 ======================================== */
 
-/* DESKTOP NAVIGATION */
-.main-nav {
+/* APP SHELL */
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 5%;
+}
+
+
+/* ========================================
+   STICKY HEADER
+======================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+
+  width: 100%;
+  min-height: 76px;
+
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 24px;
 
-  width: fit-content;
-  margin-left: auto;
-  margin-bottom: 28px;
+  padding: 12px 0;
+  margin-bottom: 40px;
 
-  padding: 5px;
+  background: var(--color-background);
+}
+
+/* BRAND */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+
+.brand h1 span {
+  color: var(--color-text-secondary);
+}
+
+
+/* ========================================
+   HEADER ACTIONS CAPSULE
+======================================== */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  padding: 4px;
 
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -22,152 +73,178 @@
   box-shadow: var(--shadow-sm);
 }
 
-.nav-item {
+.header-icon-button {
+  width: 36px;
+  height: 36px;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 
-  padding: 10px 16px;
+  border: none;
+  border-radius: 50%;
 
-  border-radius: var(--radius-full);
-
+  background: transparent;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-
-  white-space: nowrap;
 
   transition:
     background var(--transition-fast),
     color var(--transition-fast);
 }
 
-.nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.header-icon-button svg {
+  width: 18px;
+  height: 18px;
 
-  font-size: 18px;
-  line-height: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.nav-label {
-  display: inline-block;
-}
-
-.nav-item:hover {
-  color: var(--color-text);
+.header-icon-button:hover {
   background: var(--color-surface-secondary);
-}
-
-.nav-item.active {
-  background: var(--color-primary);
-  color: #FFFFFF;
-}
-
-.nav-item[data-page="more"] .nav-icon {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 1px;
+  color: var(--color-text);
 }
 
 
 /* ========================================
-   MOBILE FLOATING NAVIGATION
+   PAGE CONTAINER
+======================================== */
+
+.page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  flex: 1;
+}
+
+.page-section {
+  width: 100%;
+  animation: pageFadeIn 0.25s ease;
+}
+
+.page-section[hidden] {
+  display: none;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-header h2 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: -0.8px;
+  margin-bottom: 6px;
+}
+
+.page-header p {
+  font-size: var(--font-size-sm);
+}
+
+
+/* PAGE ANIMATION */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.footer {
+  width: 100%;
+  max-width: 1440px;
+
+  margin: 64px auto 0;
+  padding: 20px 0;
+
+  border-top: 1px solid var(--color-border);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.footer span:first-child {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+
+/* ========================================
+   TABLET & MOBILE
 ======================================== */
 
 @media (max-width: 767px) {
 
-  .main-nav {
-    position: fixed;
-    z-index: 1000;
-
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-
-    width: calc(100% - 32px);
-    max-width: 420px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2px;
-
-    margin: 0;
-    padding: 8px;
-
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
-
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+  .app-shell {
+    padding: 0 20px 110px;
   }
 
-  .nav-item {
-    flex: 1;
-    min-width: 0;
+  .topbar {
+    min-height: 68px;
+    margin-bottom: 30px;
+    padding: 10px 0;
+  }
 
-    display: flex;
+  .brand h1 {
+    font-size: 1.55rem;
+  }
+
+  .header-icon-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-icon-button svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .footer {
+    margin-top: 40px;
+    padding-bottom: 12px;
+
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
     gap: 4px;
-
-    padding: 10px 4px;
-
-    border-radius: var(--radius-full);
-
-    font-size: 10px;
-    font-weight: 600;
   }
-
-  .nav-icon {
-    font-size: 19px;
-  }
-
-  .nav-label {
-    font-size: 10px;
-    line-height: 1.2;
-  }
-
-  .nav-item.active {
-    background: var(--color-primary);
-    color: #FFFFFF;
-  }
-
-  .nav-item:hover:not(.active) {
-    background: transparent;
-  }
-
 }
 
 
-/* ========================================
-   EXTRA SMALL MOBILE
-======================================== */
+/* SMALL MOBILE */
+@media (max-width: 380px) {
 
-@media (max-width: 360px) {
-
-  .main-nav {
-    width: calc(100% - 24px);
-    padding: 6px;
+  .app-shell {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
-  .nav-item {
-    padding: 9px 2px;
+  .topbar {
+    gap: 12px;
   }
 
-  .nav-icon {
-    font-size: 17px;
-  }
-
-  .nav-label {
-    font-size: 9px;
+  .brand h1 {
+    font-size: 1.4rem;
   }
 
 }
