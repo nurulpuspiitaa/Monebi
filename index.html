@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,18 +11,21 @@
 
   <title>Monebi — Personal Finance, Made Clear.</title>
 
-  <!-- Fonts -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  >
 
-  <!-- Stylesheets -->
+  <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components/navigation.css">
 
-  <!-- Application -->
+  <!-- JavaScript -->
   <script type="module" src="js/app.js"></script>
 </head>
 
@@ -29,63 +33,127 @@
 
   <main class="app-shell">
 
-    <!-- HEADER -->
+    <!-- =================================
+         HEADER
+    ================================== -->
+
     <header class="topbar">
 
+      <!-- BRAND -->
       <a href="#home" class="brand" aria-label="Monebi Home">
         <h1>Monebi<span>.</span></h1>
       </a>
 
+
+      <!-- HEADER ACTIONS -->
       <div class="header-actions">
 
-        <div class="date-chip" id="todayLabel"></div>
+        <!-- CALENDAR -->
+        <button
+          class="header-icon-button"
+          type="button"
+          id="calendarButton"
+          aria-label="Calendar"
+          title="Calendar"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+          </svg>
+        </button>
 
-        <!-- MAIN NAVIGATION -->
-        <nav class="main-nav" aria-label="Main navigation">
 
-          <a href="#home" class="nav-item active"
-             data-page="home" aria-current="page">
-            <span class="nav-icon" aria-hidden="true">⌂</span>
-            <span class="nav-label">Home</span>
-          </a>
-
-          <a href="#analytics" class="nav-item"
-             data-page="analytics">
-            <span class="nav-icon" aria-hidden="true">◷</span>
-            <span class="nav-label">Analytics</span>
-          </a>
-
-          <a href="#budget" class="nav-item"
-             data-page="budget">
-            <span class="nav-icon" aria-hidden="true">▤</span>
-            <span class="nav-label">Budget</span>
-          </a>
-
-          <a href="#goal" class="nav-item"
-             data-page="goal">
-            <span class="nav-icon" aria-hidden="true">◎</span>
-            <span class="nav-label">Goal</span>
-          </a>
-
-          <a href="#profile" class="nav-item"
-             data-page="profile">
-            <span class="nav-icon" aria-hidden="true">♙</span>
-            <span class="nav-label">Profile</span>
-          </a>
-
-        </nav>
+        <!-- PROFILE -->
+        <button
+          class="header-icon-button"
+          type="button"
+          id="profileButton"
+          aria-label="Profile"
+          title="Profile"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
+          </svg>
+        </button>
 
       </div>
 
     </header>
 
 
-    <!-- PAGE CONTENT -->
-    <div class="page-container">
+    <!-- =================================
+         MAIN NAVIGATION
+    ================================== -->
 
-      <section class="page-section active"
-               id="homePage"
-               data-page-content="home">
+    <nav class="main-nav" aria-label="Main navigation">
+
+      <a
+        href="#home"
+        class="nav-item active"
+        data-page="home"
+        aria-current="page"
+      >
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        <span class="nav-label">Home</span>
+      </a>
+
+
+      <a
+        href="#analytics"
+        class="nav-item"
+        data-page="analytics"
+      >
+        <span class="nav-icon" aria-hidden="true">◷</span>
+        <span class="nav-label">Analytics</span>
+      </a>
+
+
+      <a
+        href="#budget"
+        class="nav-item"
+        data-page="budget"
+      >
+        <span class="nav-icon" aria-hidden="true">▤</span>
+        <span class="nav-label">Budget</span>
+      </a>
+
+
+      <a
+        href="#goal"
+        class="nav-item"
+        data-page="goal"
+      >
+        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span class="nav-label">Goal</span>
+      </a>
+
+
+      <a
+        href="#more"
+        class="nav-item"
+        data-page="more"
+      >
+        <span class="nav-icon" aria-hidden="true">•••</span>
+        <span class="nav-label">More</span>
+      </a>
+
+    </nav>
+
+
+    <!-- =================================
+         PAGE CONTAINER
+    ================================== -->
+
+    <div class="page-container" id="pageContainer">
+
+
+      <!-- HOME PAGE -->
+      <section
+        class="page-section active"
+        id="homePage"
+        data-page-content="home"
+      >
         <div class="page-header">
           <h2>Home</h2>
           <p>Your financial overview.</p>
@@ -93,10 +161,13 @@
       </section>
 
 
-      <section class="page-section"
-               id="analyticsPage"
-               data-page-content="analytics"
-               hidden>
+      <!-- ANALYTICS PAGE -->
+      <section
+        class="page-section"
+        id="analyticsPage"
+        data-page-content="analytics"
+        hidden
+      >
         <div class="page-header">
           <h2>Analytics</h2>
           <p>Understand your financial activities.</p>
@@ -104,10 +175,13 @@
       </section>
 
 
-      <section class="page-section"
-               id="budgetPage"
-               data-page-content="budget"
-               hidden>
+      <!-- BUDGET PAGE -->
+      <section
+        class="page-section"
+        id="budgetPage"
+        data-page-content="budget"
+        hidden
+      >
         <div class="page-header">
           <h2>Budget</h2>
           <p>Plan and manage your budget.</p>
@@ -115,10 +189,13 @@
       </section>
 
 
-      <section class="page-section"
-               id="goalPage"
-               data-page-content="goal"
-               hidden>
+      <!-- GOAL PAGE -->
+      <section
+        class="page-section"
+        id="goalPage"
+        data-page-content="goal"
+        hidden
+      >
         <div class="page-header">
           <h2>Goal</h2>
           <p>Track your financial goals.</p>
@@ -126,20 +203,26 @@
       </section>
 
 
-      <section class="page-section"
-               id="profilePage"
-               data-page-content="profile"
-               hidden>
+      <!-- MORE PAGE -->
+      <section
+        class="page-section"
+        id="morePage"
+        data-page-content="more"
+        hidden
+      >
         <div class="page-header">
-          <h2>Profile</h2>
-          <p>Manage your preferences and settings.</p>
+          <h2>More</h2>
+          <p>Additional features and settings.</p>
         </div>
       </section>
 
     </div>
 
 
-    <!-- FOOTER -->
+    <!-- =================================
+         FOOTER
+    ================================== -->
+
     <footer class="footer">
       <span>Monebi.</span>
       <span>Personal Finance, Made Clear.</span>
