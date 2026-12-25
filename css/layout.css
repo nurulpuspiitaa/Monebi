@@ -1,15 +1,17 @@
 
 /* ========================================
-   MONEBI — PAGE LAYOUT
+   MONEBI — MOBILE PAGE LAYOUT
 ======================================== */
 
 /* APP SHELL */
+
 .app-shell {
   width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 0 5%;
+  padding: 0 20px 110px;
+  box-sizing: border-box;
 }
 
 
@@ -23,29 +25,31 @@
   z-index: 900;
 
   width: 100%;
-  min-height: 76px;
+  min-height: 68px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px;
 
-  padding: 12px 0;
-  margin-bottom: 40px;
+  padding: 10px 0;
+  margin-bottom: 30px;
 
   background: var(--color-background);
 }
 
 /* BRAND */
+
 .brand {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  text-decoration: none;
 }
 
 .brand h1 {
   font-family: var(--font-heading);
-  font-size: 1.75rem;
+  font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -1.2px;
 }
@@ -74,8 +78,8 @@
 }
 
 .header-icon-button {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
 
   display: flex;
   align-items: center;
@@ -86,15 +90,12 @@
 
   background: transparent;
   color: var(--color-text-secondary);
-
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
+  cursor: pointer;
 }
 
 .header-icon-button svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 
   fill: none;
   stroke: currentColor;
@@ -115,7 +116,6 @@
 
 .page-container {
   width: 100%;
-  max-width: 1440px;
   margin: 0 auto;
   flex: 1;
 }
@@ -130,11 +130,11 @@
 }
 
 .page-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .page-header h2 {
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-size: 1.6rem;
   letter-spacing: -0.8px;
   margin-bottom: 6px;
 }
@@ -144,7 +144,10 @@
 }
 
 
-/* PAGE ANIMATION */
+/* ========================================
+   PAGE ANIMATION
+======================================== */
+
 @keyframes pageFadeIn {
   from {
     opacity: 0;
@@ -164,17 +167,16 @@
 
 .footer {
   width: 100%;
-  max-width: 1440px;
 
-  margin: 64px auto 0;
-  padding: 20px 0;
+  margin: 40px auto 0;
+  padding: 20px 0 12px;
 
   border-top: 1px solid var(--color-border);
 
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -187,60 +189,14 @@
 
 
 /* ========================================
-   TABLET & MOBILE
+   SMALL MOBILE
 ======================================== */
 
-@media (max-width: 767px) {
-
-  .app-shell {
-    padding: 0 20px 110px;
-  }
-
-  .topbar {
-    min-height: 68px;
-    margin-bottom: 30px;
-    padding: 10px 0;
-  }
-
-  .brand h1 {
-    font-size: 1.55rem;
-  }
-
-  .header-icon-button {
-    width: 34px;
-    height: 34px;
-  }
-
-  .header-icon-button svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .footer {
-    margin-top: 40px;
-    padding-bottom: 12px;
-
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-}
-
-
-/* SMALL MOBILE */
 @media (max-width: 380px) {
 
   .app-shell {
     padding-left: 16px;
     padding-right: 16px;
-  }
-
-  .topbar {
-    gap: 12px;
   }
 
   .brand h1 {
