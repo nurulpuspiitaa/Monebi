@@ -81,13 +81,11 @@
 /* ACTIVE NAVIGATION */
 
 .nav-item.active {
-  background: var(--color-primary);
+  flex:1.25;
   color: #FFFFFF;
+  background: var(--color-primary);
   border-radius: var(--radius-full);
-  width: auto;
-  min-width: 0;
-  padding: 14px 24px;
-  margin: 8px 0;
+  margin: 4px 12px;
 }
 
 .nav-item.active .nav-label {
