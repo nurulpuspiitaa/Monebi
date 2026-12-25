@@ -1,49 +1,31 @@
+
 .insight-section {
   width: 100%;
   margin-bottom: 28px;
-}
-
-.insight-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.insight-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-}
-
-.insight-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.insight-period {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  color: var(--color-text-secondary);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
 }
 
 .insight-card {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
   padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
+
+/* Period */
+
+.insight-period {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Remaining Balance */
 
 .insight-balance {
   display: flex;
@@ -54,6 +36,7 @@
 .insight-label {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  font-weight: 500;
 }
 
 .insight-balance h3 {
@@ -62,7 +45,12 @@
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
 }
+
+/* Financial Health */
 
 .insight-health {
   display: flex;
@@ -75,6 +63,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  color: var(--color-text);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
@@ -83,6 +72,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
 }
 
 .insight-progress {
@@ -94,11 +86,14 @@
 }
 
 .insight-progress-bar {
+  width: 0%;
   height: 100%;
   background: var(--color-primary);
   border-radius: inherit;
   transition: width var(--transition-normal);
 }
+
+/* Insight Message */
 
 .insight-message {
   display: flex;
@@ -109,13 +104,30 @@
   border-radius: var(--radius-md);
 }
 
+.insight-message-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-secondary);
+}
+
+.insight-message-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .insight-message p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
-.insight-message-icon {
-  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  line-height: 1.6;
 }
