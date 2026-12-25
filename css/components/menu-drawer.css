@@ -330,3 +330,11 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
+
+/* =================================
+   BODY SCROLL LOCK
+================================= */
+
+body.menu-open {
+  overflow: hidden;
+}
