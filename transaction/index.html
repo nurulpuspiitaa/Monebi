@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F5F5">
+
+  <title>Transaction | MONEBI</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Shared CSS -->
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="css/transaction.css">
+</head>
+
+<body>
+
+  <main class="transaction-page">
+
+    <!-- Sticky Navigation -->
+    <div class="transaction-sticky">
+
+      <!-- Header -->
+      <header class="transaction-header">
+
+        <a href="index.html"
+           class="transaction-back-button"
+           aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </a>
+
+        <h1>Transaction</h1>
+
+        <button
+          type="button"
+          class="transaction-search-button"
+          id="transactionSearchButton"
+          aria-label="Search transactions">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-4-4"/>
+          </svg>
+        </button>
+
+      </header>
+
+      <!-- Search Field -->
+      <div class="transaction-search-wrapper" id="transactionSearchWrapper" hidden>
+        <input
+          type="search"
+          id="transactionSearchInput"
+          placeholder="Search transactions..."
+          aria-label="Search transactions">
+      </div>
+
+      <!-- Main Tabs -->
+      <nav class="transaction-tabs" aria-label="Transaction type">
+
+        <button
+          type="button"
+          class="transaction-tab active"
+          data-type="all"
+          aria-selected="true">
+          All
+        </button>
+
+        <button
+          type="button"
+          class="transaction-tab"
+          data-type="income"
+          aria-selected="false">
+          Income
+        </button>
+
+        <button
+          type="button"
+          class="transaction-tab"
+          data-type="expense"
+          aria-selected="false">
+          Expense
+        </button>
+
+        <button
+          type="button"
+          class="transaction-tab"
+          data-type="saving"
+          aria-selected="false">
+          Saving
+        </button>
+
+      </nav>
+
+      <!-- Category Pills -->
+      <div class="transaction-category-wrapper">
+
+        <div
+          class="transaction-category-list"
+          id="transactionCategoryList"
+          data-expanded="false">
+
+          <button
+            type="button"
+            class="category-pill active"
+            data-category="all"
+            aria-pressed="true">
+            All
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="food"
+            aria-pressed="false">
+            Food
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="transport"
+            aria-pressed="false">
+            Transport
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="shopping"
+            aria-pressed="false">
+            Shopping
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="bills"
+            aria-pressed="false">
+            Bills
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="entertainment"
+            aria-pressed="false">
+            Entertainment
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="health"
+            aria-pressed="false">
+            Health
+          </button>
+
+          <button
+            type="button"
+            class="category-pill"
+            data-category="others"
+            aria-pressed="false">
+            Others
+          </button>
+
+        </div>
+
+        <!-- Expand / Collapse Button -->
+        <button
+          type="button"
+          class="category-expand-button"
+          id="categoryExpandButton"
+          aria-label="Show all categories"
+          aria-expanded="false">
+
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Transaction Content -->
+    <section class="transaction-content" aria-label="Transaction history">
+
+      <!-- Date Group -->
+      <div class="transaction-date-group">
+
+        <div class="transaction-date-heading">
+          <h2>Today</h2>
+          <span class="transaction-date-total">Rp0</span>
+        </div>
+
+        <div class="transaction-list" id="todayTransactionList">
+          <!-- Transactions will be rendered here -->
+        </div>
+
+      </div>
+
+      <!-- Another Date Group -->
+      <div class="transaction-date-group">
+
+        <div class="transaction-date-heading">
+          <h2>Yesterday</h2>
+          <span class="transaction-date-total">Rp0</span>
+        </div>
+
+        <div class="transaction-list" id="yesterdayTransactionList">
+          <!-- Transactions will be rendered here -->
+        </div>
+
+      </div>
+
+      <!-- Empty State -->
+      <div class="transaction-empty-state" id="transactionEmptyState" hidden>
+        <div class="transaction-empty-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v14H4z"/>
+            <path d="M8 9h8M8 13h5"/>
+          </svg>
+        </div>
+
+        <h2>No transactions yet</h2>
+        <p>Your transactions will appear here.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Page JavaScript -->
+  <script src="js/transaction.js"></script>
+
+</body>
+</html>
