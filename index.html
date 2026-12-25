@@ -209,42 +209,69 @@
 
 
 
+
+<!-- Upcoming Bills -->
 <section class="bills-section">
+
+  <!-- Section Heading -->
   <div class="section-heading">
     <h2>Upcoming Bills</h2>
-    <a href="#bills" class="view-all">
-      View all <span>›</span>
+
+    <a href="#bills" class="section-link"
+       aria-label="View all bills">
+      <i data-lucide="chevron-right"></i>
     </a>
   </div>
 
-  <div class="bill-card bill-card--utility">
+  <!-- Bill Card -->
+  <div class="bill-card bill-card--utility"
+       data-bill-id="bill-001"
+       data-status="unpaid">
+
+    <!-- Due Date & Counter -->
     <div class="bill-card__top">
-      <div class="bill-card__icon">
+      <span class="bill-countdown">
+        Due in 3d 11:20:01
+      </span>
+
+      <span class="bill-counter">(1/1)</span>
+    </div>
+
+    <!-- Title & Amount -->
+    <div class="bill-card__middle">
+      <h3 class="bill-title">Electricity Bill</h3>
+
+      <div class="bill-price">
+        <strong>250,000</strong>
+        <span>IDR</span>
+      </div>
+    </div>
+
+    <!-- Logo & Actions -->
+    <div class="bill-card__bottom">
+
+      <div class="bill-logo">
         <i data-lucide="zap"></i>
       </div>
 
-      <span class="bill-status">UNPAID</span>
-    </div>
+      <div class="bill-card__actions">
+        <span class="bill-status">UNPAID</span>
 
-    <div class="bill-card__content">
-      <h3>Electricity Bill</h3>
-      <p class="bill-amount">Rp250.000</p>
-      <p class="bill-due">Due December 28, 2026</p>
-    </div>
-
-    <div class="bill-card__footer">
-      <div class="bill-category">
-        <span>Monthly bill</span>
-        <strong>Utilities</strong>
+        <button
+          class="mark-paid-btn"
+          type="button"
+          data-bill-id="bill-001"
+        >
+          Mark as Paid
+        </button>
       </div>
 
-      <button class="mark-paid-btn" type="button">
-        Mark as Paid
-        <i data-lucide="arrow-right"></i>
-      </button>
     </div>
+
   </div>
+
 </section>
+
 
 
 
