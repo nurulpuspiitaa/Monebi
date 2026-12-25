@@ -68,15 +68,6 @@
   font-weight: 600;
 }
 
-.insight-health-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-}
-
 .insight-progress {
   width: 100%;
   height: 7px;
