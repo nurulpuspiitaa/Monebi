@@ -16,9 +16,7 @@
   background: var(--color-surface);
 }
 
-/* ==============================
-   HEADER TITLE
-============================== */
+/* HEADER TITLE */
 
 .page-header-title {
   position: absolute;
@@ -26,7 +24,6 @@
   transform: translateX(-50%);
 
   margin: 0;
-  padding: 0;
 
   color: var(--color-text);
   font-family: var(--font-heading);
@@ -38,9 +35,7 @@
   text-align: center;
 }
 
-/* ==============================
-   HEADER BUTTONS
-============================== */
+/* HEADER BUTTONS */
 
 .page-header-button {
   display: flex;
@@ -60,22 +55,19 @@
   cursor: pointer;
   text-decoration: none;
 
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
+  transition: var(--transition-fast);
 }
 
-/* Button Hover */
+/* HOVER */
 
 .page-header-button:hover {
   background: var(--color-surface-secondary);
 }
 
-/* Button Icon */
+/* ICON */
 
 .page-header-button svg {
   display: block;
-
   width: 23px;
   height: 23px;
 
@@ -86,22 +78,19 @@
   stroke-linejoin: round;
 }
 
-/* ==============================
-   BACK & ACTION POSITION
-============================== */
+/* BACK BUTTON */
 
 .page-header-back {
-  margin-left: -4px;
+  margin-left: 0;
 }
+
+/* ACTION BUTTON */
 
 .page-header-action {
   margin-left: auto;
-  margin-right: -4px;
 }
 
-/* ==============================
-   HIDDEN ELEMENT
-============================== */
+/* HIDDEN */
 
 .page-header [hidden] {
   display: none !important;
