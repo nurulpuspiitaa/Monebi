@@ -1,8 +1,14 @@
 
+/* ==============================
+   UPCOMING BILLS
+================================ */
+
 .bills-section {
   width: 100%;
   margin-top: 28px;
 }
+
+/* Section Heading */
 
 .bills-section .section-heading {
   display: flex;
@@ -11,125 +17,198 @@
   margin-bottom: 14px;
 }
 
+.bills-section .section-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.bills-section .section-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777777;
+  text-decoration: none;
+}
+
+.bills-section .section-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Bill Card */
+
 .bill-card {
   width: 100%;
-  padding: 20px;
-  border-radius: 22px;
-  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 20px;
+  background: #F1F1EF;
+  color: #222222;
+
   display: flex;
   flex-direction: column;
   gap: 22px;
+
+  box-sizing: border-box;
 }
 
-.bill-card--utility {
-  background: #A4AD91;
-  color: #25291F;
+/* Top: Due Date & Counter */
+
+.bill-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.bill-card__top,
-.bill-card__footer {
+.bill-countdown,
+.bill-counter {
+  font-size: 12px;
+  font-weight: 500;
+  color: #666666;
+}
+
+.bill-counter {
+  white-space: nowrap;
+}
+
+/* Middle: Title & Amount */
+
+.bill-card__middle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.bill-card__icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: #FFFFFF;
+.bill-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.bill-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.bill-price strong {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #222222;
+}
+
+.bill-price span {
+  font-size: 10px;
+  font-weight: 500;
+  color: #777777;
+  letter-spacing: 0.5px;
+}
+
+/* Bottom: Logo & Actions */
+
+.bill-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Bill Logo */
+
+.bill-logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #41483A;
+
+  background: #FFFFFF;
+  border-radius: 13px;
+  color: #444444;
 }
 
-.bill-card__icon svg {
-  width: 23px;
-  height: 23px;
+.bill-logo svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Status & Button */
+
+.bill-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .bill-status {
-  background: #F3EBDD;
-  color: #665D45;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.7px;
-  padding: 7px 12px;
-  border-radius: 30px;
-}
-
-.bill-card__content h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 7px;
-}
-
-.bill-amount {
-  font-size: 27px;
-  font-weight: 700;
-  margin: 0 0 6px;
-  letter-spacing: -0.7px;
-}
-
-.bill-due {
-  font-size: 13px;
-  margin: 0;
-  color: #42483B;
-}
-
-.bill-card__footer {
-  padding-top: 16px;
-  border-top: 1px solid rgba(55, 63, 46, 0.22);
-}
-
-.bill-category {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-}
-
-.bill-category span {
-  color: #42483B;
-}
-
-.bill-category strong {
-  font-size: 13px;
-  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #777777;
+  white-space: nowrap;
 }
 
 .mark-paid-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+
   padding: 11px 14px;
   border: none;
-  border-radius: 12px;
-  background: #30362C;
+  border-radius: 11px;
+
+  background: #252525;
   color: #FFFFFF;
-  font-size: 12px;
+
+  font-family: inherit;
+  font-size: 11px;
   font-weight: 600;
+
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-.mark-paid-btn svg {
-  width: 15px;
-  height: 15px;
+.mark-paid-btn:hover {
+  background: #444444;
 }
+
+.mark-paid-btn:active {
+  transform: scale(0.97);
+}
+
+/* Mobile */
 
 @media (max-width: 480px) {
   .bill-card {
-    padding: 18px;
+    padding: 16px;
     gap: 20px;
   }
 
-  .bill-amount {
-    font-size: 25px;
+  .bill-title {
+    font-size: 16px;
+  }
+
+  .bill-price strong {
+    font-size: 20px;
+  }
+
+  .bill-card__actions {
+    gap: 8px;
   }
 
   .mark-paid-btn {
     padding: 10px 12px;
+    font-size: 10px;
   }
 }
