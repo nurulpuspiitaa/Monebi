@@ -649,17 +649,22 @@ function initSwipe() {
 
 function nav(page) {
   $$(".page-section").forEach(element => {
-    element.classList.toggle(
-      "active",
-      element.dataset.page === page
-    );
+    const isActive = element.dataset.pageContent === page;
+
+    element.classList.toggle("active", isActive);
+    element.hidden = !isActive;
   });
 
-  $$(".nav-item").forEach(element => {
-    element.classList.toggle(
-      "active",
-      element.dataset.page === page
-    );
+  $$(".nav-item[data-page]").forEach(element => {
+    const isActive = element.dataset.page === page;
+
+    element.classList.toggle("active", isActive);
+
+    if (isActive) {
+      element.setAttribute("aria-current", "page");
+    } else {
+      element.removeAttribute("aria-current");
+    }
   });
 }
 
@@ -769,6 +774,74 @@ function saveCustomCategory() {
   render();
 }
 
+// -------------------------
+// MENU DRAWER
+// -------------------------
+
+function initMenuDrawer() {
+  const menuButton = byId("menuButton");
+  const closeButton = byId("closeMenuButton");
+  const drawer = byId("menuDrawer");
+  const overlay = byId("menuOverlay");
+
+  if (!menuButton || !closeButton || !drawer || !overlay) {
+    return;
+  }
+
+  function openMenu() {
+    overlay.hidden = false;
+
+    drawer.inert = false;
+    drawer.setAttribute("aria-hidden", "false");
+
+    menuButton.setAttribute("aria-expanded", "true");
+    document.body.classList.add("menu-open");
+
+    requestAnimationFrame(() => {
+      drawer.classList.add("is-open");
+      overlay.classList.add("is-open");
+    });
+
+    closeButton.focus();
+  }
+
+  function closeMenu() {
+    drawer.classList.remove("is-open");
+    overlay.classList.remove("is-open");
+
+    menuButton.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.inert = true;
+
+    menuButton.focus();
+  }
+
+  menuButton.addEventListener("click", openMenu);
+  closeButton.addEventListener("click", closeMenu);
+  overlay.addEventListener("click", closeMenu);
+
+  // Hide overlay after fade-out finishes.
+  overlay.addEventListener("transitionend", event => {
+    if (
+      event.propertyName === "opacity" &&
+      !overlay.classList.contains("is-open")
+    ) {
+      overlay.hidden = true;
+    }
+  });
+
+  // Close with Escape key.
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      menuButton.getAttribute("aria-expanded") === "true"
+    ) {
+      closeMenu();
+    }
+  });
+}
 
 // -------------------------
 // EVENT BINDINGS
@@ -1003,7 +1076,7 @@ byId("goalList")?.addEventListener("click", event => {
 // PAGE NAVIGATION
 // -------------------------
 
-$$(".nav-item").forEach(button => {
+$$(".nav-item[data-page]").forEach(button => {
   button.addEventListener("click", () => {
     nav(button.dataset.page);
   });
@@ -1018,6 +1091,7 @@ $$(".nav-item").forEach(button => {
 function init() {
   updateTodayLabel();
   initCategoryDropdowns();
+  initMenuDrawer();
   bind();
   initSwipe();
   initDistribution();
