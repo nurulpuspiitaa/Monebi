@@ -1,0 +1,332 @@
+
+/* =================================
+   MENU OVERLAY
+================================= */
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+
+  transition:
+    opacity var(--transition-normal),
+    visibility var(--transition-normal);
+}
+
+.menu-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* =================================
+   MENU DRAWER
+================================= */
+
+.menu-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(340px, 88%);
+  height: 100%;
+  padding: 24px 20px;
+
+  overflow-y: auto;
+
+  background: var(--color-surface);
+  border-radius: 24px 0 0 24px;
+
+  box-shadow: var(--shadow-md);
+
+  transform: translateX(100%);
+  visibility: hidden;
+
+  transition:
+    transform var(--transition-normal),
+    visibility var(--transition-normal);
+}
+
+.menu-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+
+/* =================================
+   DRAWER HEADER
+================================= */
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 28px;
+}
+
+.drawer-header h2 {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+
+  color: var(--color-text);
+}
+
+.drawer-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+
+  cursor: pointer;
+}
+
+.drawer-close-button svg {
+  width: 19px;
+  height: 19px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+
+/* =================================
+   ACCOUNT SWITCHER
+================================= */
+
+.account-switcher {
+  padding-bottom: 22px;
+  margin-bottom: 20px;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.account-switcher-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 14px;
+}
+
+.account-switcher-heading > span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.account-manage-button {
+  padding: 0;
+
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.active-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px;
+
+  text-align: left;
+
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  cursor: pointer;
+}
+
+.account-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  color: #FFFFFF;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.account-avatar svg {
+  width: 21px;
+  height: 21px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.account-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.account-info strong {
+  overflow: hidden;
+
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-info > span {
+  overflow: hidden;
+
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-chevron {
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* =================================
+   ACCOUNT ACTIONS
+================================= */
+
+.account-actions {
+  display: flex;
+  gap: 10px;
+
+  margin-top: 12px;
+}
+
+.account-actions button {
+  flex: 1;
+
+  min-height: 38px;
+  padding: 8px 10px;
+
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.account-actions button:hover {
+  background: var(--color-surface-secondary);
+}
+
+#addAccountButton span {
+  margin-right: 3px;
+  font-size: 15px;
+}
+
+
+/* =================================
+   DRAWER NAVIGATION
+================================= */
+
+.drawer-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.drawer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 10px 12px;
+  color: var(--color-text);
+  background: transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--transition-fast);
+}
+
+.drawer-nav-item:hover {
+  background: var(--color-surface-secondary);
+}
+
+.drawer-nav-item svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* =================================
+   ACCESSIBILITY
+================================= */
+
+.drawer-close-button:focus-visible,
+.account-actions button:focus-visible,
+.account-manage-button:focus-visible,
+.active-account:focus-visible,
+.drawer-nav-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
