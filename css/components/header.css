@@ -16,7 +16,7 @@
   justify-content: space-between;
   width: 100%;
   height: 60px;
-  padding: 0px;
+  padding: 0 16px;
   background: var(--color-surface);
   box-sizing: border-box;
 }
@@ -38,16 +38,15 @@
 .page-header-button {
   width: 40px;
   height: 40px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  flex-shrink: 0;
   color: var(--color-text);
   background: transparent;
   border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  text-decoration: none;
+  border-radius: 0;
 }
 
 .page-header-button svg {
