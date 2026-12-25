@@ -14,45 +14,59 @@
    HEADER
 ================================= */
 
-.page-header {
+/* ========================================
+   HEADER
+======================================== */
+
+.categories-header {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   height: 64px;
+  padding: 0 20px;
   background: var(--color-surface);
 }
 
-.page-header-title {
+.categories-header h1 {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 
-.header-back,
-.header-action {
+.categories-back-button,
+.categories-add-button {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   padding: 0;
-  color: var(--color-primary);
+  color: var(--color-text);
   background: transparent;
   border: none;
+  border-radius: var(--radius-full);
   cursor: pointer;
+  transition: var(--transition-fast);
 }
 
-.header-back svg,
-.header-action svg {
-  width: 24px;
-  height: 24px;
+.categories-back-button:hover,
+.categories-add-button:hover {
+  background: var(--color-surface-secondary);
+}
+
+.categories-back-button svg,
+.categories-add-button svg {
+  width: 23px;
+  height: 23px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
