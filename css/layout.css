@@ -3,17 +3,29 @@
    MONEBI — MOBILE PAGE LAYOUT
 ======================================== */
 
+body {
+  background: var(--color-background);
+}
+
+@media (min-width: 769px) {
+  body {
+    display: flex;
+    justify-content: center;
+  }
+}
+
 /* APP SHELL */
 
 .app-shell {
   width: 100%;
+  max-width: 768px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   padding: 0 20px 110px;
+  margin: 0 auto;
   box-sizing: border-box;
 }
-
 
 /* ========================================
    STICKY HEADER
@@ -185,24 +197,6 @@
 .footer span:first-child {
   color: var(--color-text-secondary);
   font-weight: 700;
-}
-
-
-/* ========================================
-   SMALL MOBILE
-======================================== */
-
-@media (max-width: 380px) {
-
-  .app-shell {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .brand h1 {
-    font-size: 1.4rem;
-  }
-
 }
 
 
