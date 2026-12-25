@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components/navigation.css">
   <link rel="stylesheet" href="css/components/quick-add.css">
+  <link rel="stylesheet" href="css/components/bills.css">
 
   <!-- JavaScript -->
   <script type="module" src="js/app.js"></script>
@@ -205,6 +206,47 @@
 
   </div>
 </section>
+
+
+
+<section class="bills-section">
+  <div class="section-heading">
+    <h2>Upcoming Bills</h2>
+    <a href="#bills" class="view-all">
+      View all <span>›</span>
+    </a>
+  </div>
+
+  <div class="bill-card bill-card--utility">
+    <div class="bill-card__top">
+      <div class="bill-card__icon">
+        <i data-lucide="zap"></i>
+      </div>
+
+      <span class="bill-status">UNPAID</span>
+    </div>
+
+    <div class="bill-card__content">
+      <h3>Electricity Bill</h3>
+      <p class="bill-amount">Rp250.000</p>
+      <p class="bill-due">Due December 28, 2026</p>
+    </div>
+
+    <div class="bill-card__footer">
+      <div class="bill-category">
+        <span>Monthly bill</span>
+        <strong>Utilities</strong>
+      </div>
+
+      <button class="mark-paid-btn" type="button">
+        Mark as Paid
+        <i data-lucide="arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+
 
 
 <!-- Recent Transactions -->
