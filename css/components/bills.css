@@ -1,0 +1,135 @@
+
+.bills-section {
+  width: 100%;
+  margin-top: 28px;
+}
+
+.bills-section .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.bill-card {
+  width: 100%;
+  padding: 20px;
+  border-radius: 22px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.bill-card--utility {
+  background: #A4AD91;
+  color: #25291F;
+}
+
+.bill-card__top,
+.bill-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bill-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #41483A;
+}
+
+.bill-card__icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.bill-status {
+  background: #F3EBDD;
+  color: #665D45;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  padding: 7px 12px;
+  border-radius: 30px;
+}
+
+.bill-card__content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 7px;
+}
+
+.bill-amount {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.7px;
+}
+
+.bill-due {
+  font-size: 13px;
+  margin: 0;
+  color: #42483B;
+}
+
+.bill-card__footer {
+  padding-top: 16px;
+  border-top: 1px solid rgba(55, 63, 46, 0.22);
+}
+
+.bill-category {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.bill-category span {
+  color: #42483B;
+}
+
+.bill-category strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mark-paid-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 12px;
+  background: #30362C;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mark-paid-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 480px) {
+  .bill-card {
+    padding: 18px;
+    gap: 20px;
+  }
+
+  .bill-amount {
+    font-size: 25px;
+  }
+
+  .mark-paid-btn {
+    padding: 10px 12px;
+  }
+}
