@@ -29,30 +29,14 @@
     <div class="transaction-sticky">
 
       <!-- Header -->
-      <header class="transaction-header">
-
-        <a href="index.html"
-           class="transaction-back-button"
-           aria-label="Back to Home">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
-        </a>
-
-        <h1>Transaction</h1>
-
-        <button
-          type="button"
-          class="transaction-search-button"
-          id="transactionSearchButton"
-          aria-label="Search transactions">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m20 20-4-4"/>
-          </svg>
-        </button>
-
-      </header>
+     <div
+  id="pageHeaderMount"
+  data-page-title="Transaction"
+  data-show-back="true"
+  data-back-url="../index.html"
+  data-action="search"
+  data-action-label="Search transactions"
+></div>
 
       <!-- Search Field -->
       <div class="transaction-search-wrapper" id="transactionSearchWrapper" hidden>
@@ -242,6 +226,10 @@
 
   <!-- Page JavaScript -->
   <script src="js/transaction.js"></script>
+<script
+  type="module"
+  src="../components/header.js">
+</script>
 
 </body>
 </html>
