@@ -5,23 +5,14 @@
 
 @font-face {
   font-family: 'Inter';
-  src: url('../assets/fonts/Inter-Regular.woff2') format('woff2');
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('../assets/fonts/Inter-Medium.woff2') format('woff2');
-  font-weight: 500;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('../assets/fonts/Inter-Bold.woff2') format('woff2');
-  font-weight: 700;
+  src: url('../assets/fonts/InterVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
 }
 
 :root {
+  --font-body: 'Inter', sans-serif;
   --font-heading: 'Inter', sans-serif;
 }
 
