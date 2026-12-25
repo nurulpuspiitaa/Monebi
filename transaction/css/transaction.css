@@ -1,7 +1,7 @@
-
 /* ========================================
    STICKY NAVIGATION
 ======================================== */
+
 .transaction-sticky {
   position: sticky;
   top: 0;
@@ -18,9 +18,8 @@
 
 .transaction-search-wrapper {
   width: 100%;
-  padding: 0 0 14px;
+  padding: 0 20px 14px;
   background: var(--color-surface);
-  box-sizing: border-box;
 }
 
 .transaction-search-wrapper[hidden] {
@@ -38,7 +37,6 @@
   outline: none;
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
-  box-sizing: border-box;
 }
 
 .transaction-search-wrapper input:focus {
@@ -112,9 +110,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 0;
+  padding: 0 64px 0 16px;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
 .transaction-category-list[data-expanded="false"] {
@@ -126,7 +123,7 @@
   flex-wrap: wrap;
   height: auto;
   row-gap: 10px;
-  padding-right: 0;
+  padding-right: 64px;
 }
 
 .category-pill {
@@ -162,7 +159,7 @@
 .category-expand-button {
   position: absolute;
   top: 50%;
-  right: 0;
+  right: 16px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -206,8 +203,7 @@
 
 .transaction-content {
   width: 100%;
-  padding: 20px 0 32px;
-  box-sizing: border-box;
+  padding: 20px 20px 32px;
 }
 
 .transaction-date-group {
@@ -255,9 +251,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 64px 0;
+  padding: 64px 24px;
   text-align: center;
-  box-sizing: border-box;
 }
 
 .transaction-empty-state[hidden] {
