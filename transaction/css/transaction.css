@@ -1,16 +1,3 @@
-
-/* ========================================
-   TRANSACTION PAGE
-======================================== */
-
-.transaction-page {
-  width: 100%;
-  min-height: 100vh;
-  background: var(--color-background);
-  padding-bottom: 32px;
-}
-
-
 /* ========================================
    STICKY NAVIGATION
 ======================================== */
