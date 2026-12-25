@@ -1,3 +1,4 @@
+
 /* ========================================
    STICKY NAVIGATION
 ======================================== */
@@ -18,8 +19,9 @@
 
 .transaction-search-wrapper {
   width: 100%;
-  padding: 0 20px 14px;
+  padding: 0 16px 14px;
   background: var(--color-surface);
+  box-sizing: border-box;
 }
 
 .transaction-search-wrapper[hidden] {
@@ -37,6 +39,7 @@
   outline: none;
   font-family: var(--font-body);
   font-size: var(--font-size-sm);
+  box-sizing: border-box;
 }
 
 .transaction-search-wrapper input:focus {
@@ -54,9 +57,10 @@
   justify-content: space-between;
   width: 100%;
   height: 56px;
-  padding: 0;
+  padding: 0 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  box-sizing: border-box;
 }
 
 .transaction-tab {
@@ -112,6 +116,7 @@
   width: 100%;
   padding: 0 64px 0 16px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .transaction-category-list[data-expanded="false"] {
@@ -143,6 +148,7 @@
   white-space: nowrap;
   cursor: pointer;
   transition: var(--transition-fast);
+  box-sizing: border-box;
 }
 
 .category-pill.active {
@@ -203,7 +209,8 @@
 
 .transaction-content {
   width: 100%;
-  padding: 20px 20px 32px;
+  padding: 20px 0 32px;
+  box-sizing: border-box;
 }
 
 .transaction-date-group {
@@ -251,8 +258,9 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 64px 24px;
+  padding: 64px 16px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .transaction-empty-state[hidden] {
