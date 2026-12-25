@@ -1,42 +1,53 @@
 
-/* ========================================
-   MONEBI — MAIN NAVIGATION
-======================================== */
+/* =================================
+   MAIN NAVIGATION
+================================= */
 
-/* DESKTOP NAVIGATION */
 .main-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 500;
+
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
 
-  width: fit-content;
-  margin-left: auto;
-  margin-bottom: 28px;
+  width: calc(100% - 32px);
+  max-width: 480px;
+  padding: 7px;
 
-  padding: 5px;
-
-  background: var(--color-surface);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .nav-item {
+  position: relative;
+
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 3px;
 
-  padding: 10px 16px;
-
-  border-radius: var(--radius-full);
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 2px;
 
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
 
-  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
 
   transition:
     background var(--transition-fast),
@@ -44,130 +55,55 @@
 }
 
 .nav-icon {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
 
-  font-size: 18px;
+  width: 24px;
+  height: 24px;
+
+  font-size: 23px;
   line-height: 1;
 }
 
-.nav-label {
-  display: inline-block;
+.nav-icon svg {
+  width: 22px;
+  height: 22px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.nav-item:hover {
-  color: var(--color-text);
-  background: var(--color-surface-secondary);
+.nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
 }
+
+/* ACTIVE NAVIGATION */
 
 .nav-item.active {
-  background: var(--color-primary);
+  flex: 1.25;
+
   color: #FFFFFF;
+  background: #202020;
 }
 
-.nav-item[data-page="more"] .nav-icon {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 1px;
+.nav-item.active .nav-label {
+  font-weight: 600;
 }
 
+/* MENU BUTTON */
 
-/* ========================================
-   MOBILE FLOATING NAVIGATION
-======================================== */
-
-@media (max-width: 767px) {
-
-  .main-nav {
-    position: fixed;
-    z-index: 1000;
-
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-
-    width: calc(100% - 32px);
-    max-width: 420px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2px;
-
-    margin: 0;
-    padding: 8px;
-
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
-
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .nav-item {
-    flex: 1;
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-
-    padding: 10px 4px;
-
-    border-radius: var(--radius-full);
-
-    font-size: 10px;
-    font-weight: 600;
-  }
-
-  .nav-icon {
-    font-size: 19px;
-  }
-
-  .nav-label {
-    font-size: 10px;
-    line-height: 1.2;
-  }
-
-  .nav-item.active {
-    background: var(--color-primary);
-    color: #FFFFFF;
-  }
-
-  .nav-item:hover:not(.active) {
-    background: transparent;
-  }
-
+.menu-trigger {
+  font-family: inherit;
 }
 
-
-/* ========================================
-   EXTRA SMALL MOBILE
-======================================== */
-
-@media (max-width: 360px) {
-
-  .main-nav {
-    width: calc(100% - 24px);
-    padding: 6px;
-  }
-
-  .nav-item {
-    padding: 9px 2px;
-  }
-
-  .nav-icon {
-    font-size: 17px;
-  }
-
-  .nav-label {
-    font-size: 9px;
-  }
-
+.menu-trigger:focus-visible,
+.nav-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
