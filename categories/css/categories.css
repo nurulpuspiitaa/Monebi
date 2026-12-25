@@ -1,0 +1,210 @@
+
+/* =================================
+   CATEGORIES PAGE
+================================= */
+
+.categories-page {
+  min-height: 100vh;
+  padding: 0 20px 32px;
+  background: var(--color-background);
+  font-family: var(--font-body);
+}
+
+/* =================================
+   HEADER
+================================= */
+
+.page-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  background: var(--color-surface);
+}
+
+.page-header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.header-back,
+.header-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.header-back svg,
+.header-action svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =================================
+   CATEGORY TABS
+================================= */
+
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 20px 0;
+  padding: 4px;
+  background: var(--color-surface-secondary);
+  border-radius: var(--radius-full);
+}
+
+.category-tab {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 4px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.category-tab.active {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+/* =================================
+   CATEGORY LIST
+================================= */
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.category-item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.category-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: var(--color-text);
+  background: var(--color-surface-secondary);
+  border-radius: var(--radius-md);
+}
+
+.category-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.category-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.category-chevron {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition: transform var(--transition-fast);
+}
+
+.category-item.expanded .category-chevron {
+  transform: rotate(90deg);
+}
+
+/* =================================
+   SUBCATEGORY
+================================= */
+
+.subcategory-list {
+  display: none;
+  padding: 0 0 12px 52px;
+}
+
+.category-item.expanded .subcategory-list {
+  display: block;
+}
+
+.subcategory-item {
+  padding: 9px 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.add-subcategory {
+  display: block;
+  padding: 9px 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =================================
+   INTERACTION
+================================= */
+
+.header-back:focus-visible,
+.header-action:focus-visible,
+.category-tab:focus-visible,
+.add-subcategory:focus-visible,
+.category-main:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
