@@ -7,9 +7,11 @@
 .insight-card {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
-  padding: 20px;
+  height: auto;
+  min-height: 0;
+  padding: 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -18,11 +20,12 @@
 
 /* Period */
 
-.insight-period {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  line-height: 1.4;
+.insight-balance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
 }
 
 /* Remaining Balance */
@@ -33,13 +36,20 @@
   gap: 6px;
 }
 
+.insight-period {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .insight-label {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 500;
 }
 
-.insight-balance h3 {
+.insight-balance-amount {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
