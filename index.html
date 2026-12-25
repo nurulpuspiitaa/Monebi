@@ -36,19 +36,13 @@
 
   <main class="app-shell">
 
-    <!-- =================================
-         HEADER
-    ================================== -->
-
+    <!-- HEADER -->
     <header class="topbar">
 
-      <!-- BRAND -->
       <a href="#home" class="brand" aria-label="Monebi Home">
         <h1>Monebi<span>.</span></h1>
       </a>
 
-
-      <!-- HEADER ACTIONS -->
       <div class="header-actions">
 
         <!-- CALENDAR -->
@@ -65,7 +59,6 @@
           </svg>
         </button>
 
-
         <!-- PROFILE -->
         <button
           class="header-icon-button"
@@ -81,14 +74,10 @@
         </button>
 
       </div>
-
     </header>
 
 
-    <!-- =================================
-         MAIN NAVIGATION
-    ================================== -->
-
+    <!-- MAIN NAVIGATION -->
     <nav class="main-nav" aria-label="Main navigation">
 
       <a
@@ -101,7 +90,6 @@
         <span class="nav-label">Home</span>
       </a>
 
-
       <a
         href="#analytics"
         class="nav-item"
@@ -110,7 +98,6 @@
         <span class="nav-icon" aria-hidden="true">◷</span>
         <span class="nav-label">Analytics</span>
       </a>
-
 
       <a
         href="#budget"
@@ -121,7 +108,6 @@
         <span class="nav-label">Budget</span>
       </a>
 
-
       <a
         href="#goal"
         class="nav-item"
@@ -131,23 +117,27 @@
         <span class="nav-label">Goal</span>
       </a>
 
-
-      <a
-        href="#more"
-        class="nav-item"
-        data-page="more"
+      <!-- MENU -->
+      <button
+        class="nav-item menu-trigger"
+        type="button"
+        id="menuButton"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="menuDrawer"
       >
-        <span class="nav-icon" aria-hidden="true">•••</span>
-        <span class="nav-label">More</span>
-      </a>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </span>
+        <span class="nav-label">Menu</span>
+      </button>
 
     </nav>
 
 
-    <!-- =================================
-         PAGE CONTAINER
-    ================================== -->
-
+    <!-- PAGE CONTAINER -->
     <div class="page-container" id="pageContainer">
 
 
@@ -158,114 +148,108 @@
         data-page-content="home"
       >
 
+        <!-- QUICK ADD -->
+        <section class="quick-add-section">
 
-<!-- Quick Add -->
-<section class="quick-add-section">
-  <div class="section-heading">
-    <h2>Quick Add</h2>
-  </div>
+          <div class="section-heading">
+            <h2>Quick Add</h2>
+          </div>
 
-  <div class="quick-add-grid">
+          <div class="quick-add-grid">
 
-    <button class="quick-add-item" type="button" data-action="expense">
-      <span class="quick-add-icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12h14"/>
-        </svg>
-      </span>
-      <span>Expense</span>
-    </button>
+            <button class="quick-add-item" type="button" data-action="expense">
+              <span class="quick-add-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14"/>
+                </svg>
+              </span>
+              <span>Expense</span>
+            </button>
 
-    <button class="quick-add-item" type="button" data-action="income">
-      <span class="quick-add-icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
-      </span>
-      <span>Income</span>
-    </button>
+            <button class="quick-add-item" type="button" data-action="income">
+              <span class="quick-add-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </span>
+              <span>Income</span>
+            </button>
 
-    <button class="quick-add-item" type="button" data-action="saving">
-      <span class="quick-add-icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 10h18v10H3z"/>
-          <path d="M7 10V7a5 5 0 0 1 10 0v3M12 14h.01"/>
-        </svg>
-      </span>
-      <span>Saving</span>
-    </button>
+            <button class="quick-add-item" type="button" data-action="saving">
+              <span class="quick-add-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10h18v10H3z"/>
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3M12 14h.01"/>
+                </svg>
+              </span>
+              <span>Saving</span>
+            </button>
 
-    <button class="quick-add-item" type="button" data-action="bills">
-      <span class="quick-add-icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>
-          <path d="M9 8h6M9 12h6"/>
-        </svg>
-      </span>
-      <span>Bills</span>
-    </button>
+            <button class="quick-add-item" type="button" data-action="bills">
+              <span class="quick-add-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>
+                  <path d="M9 8h6M9 12h6"/>
+                </svg>
+              </span>
+              <span>Bills</span>
+            </button>
 
-  </div>
-</section>
-
-
+          </div>
+        </section>
 
 
+        <!-- UPCOMING BILLS -->
+        <section
+          class="upcoming-bills-section"
+          id="upcomingBillsSection"
+          hidden
+        >
+
+          <div class="section-heading">
+            <h2>Upcoming Bills</h2>
+
+            <a
+              href="Bills/bills.html"
+              class="section-link"
+              aria-label="View all bills"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="upcoming-bills-list" id="upcomingBillsList">
+            <!-- Bill cards generated by JavaScript -->
+          </div>
+
+        </section>
 
 
+        <!-- RECENT TRANSACTIONS -->
+        <section class="recent-transactions-section">
 
-<!-- UPCOMING BILLS -->
-<section class="upcoming-bills-section" id="upcomingBillsSection" hidden>
+          <div class="section-heading">
+            <h2>Recent Transactions</h2>
 
-  <div class="section-heading">
-    <h2>Upcoming Bills</h2>
+            <a
+              href="transactions.html"
+              class="section-link"
+              aria-label="View all transactions"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>
+          </div>
 
-    <a href="bills.html"
-       class="section-link"
-       aria-label="View all bills">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m9 18 6-6-6-6"/>
-      </svg>
-    </a>
-  </div>
+          <div class="recent-empty-state">
+            <p>No transactions yet</p>
+            <span>Your recent transactions will appear here.</span>
+          </div>
 
-  <div class="upcoming-bills-list" id="upcomingBillsList">
-    <!-- Bill cards generated by JavaScript -->
-  </div>
-
-</section>
-
-
-
-
-
-<!-- RECENT TRANSACTIONS -->
-<section class="recent-transactions-section">
-
-  <div class="section-heading">
-    <h2>Recent Transactions</h2>
-
-    <a href="transactions.html"
-       class="section-link"
-       aria-label="View all transactions">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m9 18 6-6-6-6"/>
-      </svg>
-    </a>
-  </div>
-
-  <!-- Empty State -->
-  <div class="recent-empty-state">
-
-    <p>No transactions yet</p>
-
-    <span>Your recent transactions will appear here.</span>
-
-  </div>
-
-</section>
-
-
+        </section>
 
       </section>
 
@@ -311,27 +295,157 @@
         </div>
       </section>
 
-
-      <!-- MORE PAGE -->
-      <section
-        class="page-section"
-        id="morePage"
-        data-page-content="more"
-        hidden
-      >
-        <div class="page-header">
-          <h2>More</h2>
-          <p>Additional features and settings.</p>
-        </div>
-      </section>
-
     </div>
 
 
-    <!-- =================================
-         FOOTER
-    ================================== -->
+    <!-- MENU OVERLAY -->
+    <div
+      class="menu-overlay"
+      id="menuOverlay"
+      hidden
+    ></div>
 
+
+    <!-- RIGHT SIDE MENU DRAWER -->
+    <aside
+      class="menu-drawer"
+      id="menuDrawer"
+      aria-label="Main menu"
+      aria-hidden="true"
+      inert
+    >
+
+      <!-- DRAWER HEADER -->
+      <div class="drawer-header">
+
+        <h2>Menu</h2>
+
+        <button
+          class="drawer-close-button"
+          type="button"
+          id="closeMenuButton"
+          aria-label="Close menu"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m18 6-12 12M6 6l12 12"/>
+          </svg>
+        </button>
+
+      </div>
+
+
+      <!-- ACCOUNT SWITCHER -->
+      <section class="account-switcher">
+
+        <div class="account-switcher-heading">
+          <span>ACCOUNTS</span>
+
+          <button
+            type="button"
+            class="account-manage-button"
+            id="manageAccountsButton"
+          >
+            Manage
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="active-account"
+          id="activeAccountButton"
+        >
+
+          <span class="account-avatar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
+            </svg>
+          </span>
+
+          <span class="account-info">
+            <strong id="activeAccountName">Current Account</strong>
+            <span id="activeAccountEmail">Account details</span>
+          </span>
+
+          <svg class="account-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+
+        </button>
+
+        <div class="account-actions">
+
+          <button
+            type="button"
+            id="switchAccountButton"
+          >
+            Switch Account
+          </button>
+
+          <button
+            type="button"
+            id="addAccountButton"
+          >
+            <span aria-hidden="true">+</span>
+            Add Account
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <!-- DRAWER NAVIGATION -->
+      <nav class="drawer-navigation" aria-label="Additional navigation">
+
+        <a href="Bills/bills.html" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>
+            <path d="M9 8h6M9 12h6"/>
+          </svg>
+          <span>Bills</span>
+        </a>
+
+        <a href="categories.html" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"/>
+            <rect x="13" y="3" width="8" height="8" rx="2"/>
+            <rect x="3" y="13" width="8" height="8" rx="2"/>
+            <rect x="13" y="13" width="8" height="8" rx="2"/>
+          </svg>
+          <span>Categories</span>
+        </a>
+
+        <a href="payment-methods.html" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <path d="M2 10h20M6 15h4"/>
+          </svg>
+          <span>Payment Methods</span>
+        </a>
+
+        <a href="settings.html" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/>
+          </svg>
+          <span>Settings</span>
+        </a>
+
+        <a href="help.html" class="drawer-nav-item">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.3-1.9 2.8M12 17h.01"/>
+          </svg>
+          <span>Help &amp; Support</span>
+        </a>
+
+      </nav>
+
+    </aside>
+
+
+    <!-- FOOTER -->
     <footer class="footer">
       <span>Monebi.</span>
       <span>Personal Finance, Made Clear.</span>
