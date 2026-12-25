@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,189 +18,118 @@
 
 <body>
 
-<div class="app-shell">
+  <!-- Sticky Navigation -->
+  <div class="transaction-sticky">
 
-    <!-- Sticky Navigation -->
-    <div class="transaction-sticky">
-
-      <!-- Header -->
-     <div
-  id="pageHeaderMount"
-  data-page-title="Transaction"
-  data-show-back="true"
-  data-back-url="../index.html"
-  data-action="search"
-  data-action-label="Search transactions"
-></div>
-
-      <!-- Search Field -->
-      <div class="transaction-search-wrapper" id="transactionSearchWrapper" hidden>
-        <input
-          type="search"
-          id="transactionSearchInput"
-          placeholder="Search transactions..."
-          aria-label="Search transactions">
-      </div>
-
-      <!-- Main Tabs -->
-      <nav class="transaction-tabs" aria-label="Transaction type">
-
-        <button
-          type="button"
-          class="transaction-tab active"
-          data-type="all"
-          aria-selected="true">
-          All
-        </button>
-
-        <button
-          type="button"
-          class="transaction-tab"
-          data-type="income"
-          aria-selected="false">
-          Income
-        </button>
-
-        <button
-          type="button"
-          class="transaction-tab"
-          data-type="expense"
-          aria-selected="false">
-          Expense
-        </button>
-
-        <button
-          type="button"
-          class="transaction-tab"
-          data-type="saving"
-          aria-selected="false">
-          Saving
-        </button>
-
-      </nav>
-
-      <!-- Category Pills -->
-      <div class="transaction-category-wrapper">
-
-        <div
-          class="transaction-category-list"
-          id="transactionCategoryList"
-          data-expanded="false">
-
-          <button
-            type="button"
-            class="category-pill active"
-            data-category="all"
-            aria-pressed="true">
-            All
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="food"
-            aria-pressed="false">
-            Food
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="transport"
-            aria-pressed="false">
-            Transport
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="shopping"
-            aria-pressed="false">
-            Shopping
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="bills"
-            aria-pressed="false">
-            Bills
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="entertainment"
-            aria-pressed="false">
-            Entertainment
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="health"
-            aria-pressed="false">
-            Health
-          </button>
-
-          <button
-            type="button"
-            class="category-pill"
-            data-category="others"
-            aria-pressed="false">
-            Others
-          </button>
-
-        </div>
-
-        <!-- Expand / Collapse Button -->
-        <button
-          type="button"
-          class="category-expand-button"
-          id="categoryExpandButton"
-          aria-label="Show all categories"
-          aria-expanded="false">
-
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 9 6 6 6-6"/>
-          </svg>
-
-        </button>
-
-      </div>
-
+    <!-- Header -->
+    <div
+      id="pageHeaderMount"
+      data-page-title="Transaction"
+      data-show-back="true"
+      data-back-url="../index.html"
+      data-action="search"
+      data-action-label="Search transactions">
     </div>
 
+    <!-- Search Field -->
+    <div class="transaction-search-wrapper" id="transactionSearchWrapper" hidden>
+      <input
+        type="search"
+        id="transactionSearchInput"
+        placeholder="Search transactions..."
+        aria-label="Search transactions">
+    </div>
+
+    <!-- Main Tabs -->
+    <nav class="transaction-tabs" aria-label="Transaction type">
+      <button type="button" class="transaction-tab active"
+        data-type="all" aria-selected="true">All</button>
+
+      <button type="button" class="transaction-tab"
+        data-type="income" aria-selected="false">Income</button>
+
+      <button type="button" class="transaction-tab"
+        data-type="expense" aria-selected="false">Expense</button>
+
+      <button type="button" class="transaction-tab"
+        data-type="saving" aria-selected="false">Saving</button>
+    </nav>
+
+    <!-- Category Pills -->
+    <div class="transaction-category-wrapper">
+
+      <div
+        class="transaction-category-list"
+        id="transactionCategoryList"
+        data-expanded="false">
+
+        <button type="button" class="category-pill active"
+          data-category="all" aria-pressed="true">All</button>
+
+        <button type="button" class="category-pill"
+          data-category="food" aria-pressed="false">Food</button>
+
+        <button type="button" class="category-pill"
+          data-category="transport" aria-pressed="false">Transport</button>
+
+        <button type="button" class="category-pill"
+          data-category="shopping" aria-pressed="false">Shopping</button>
+
+        <button type="button" class="category-pill"
+          data-category="bills" aria-pressed="false">Bills</button>
+
+        <button type="button" class="category-pill"
+          data-category="entertainment" aria-pressed="false">Entertainment</button>
+
+        <button type="button" class="category-pill"
+          data-category="health" aria-pressed="false">Health</button>
+
+        <button type="button" class="category-pill"
+          data-category="others" aria-pressed="false">Others</button>
+
+      </div>
+
+      <!-- Expand / Collapse Button -->
+      <button
+        type="button"
+        class="category-expand-button"
+        id="categoryExpandButton"
+        aria-label="Show all categories"
+        aria-expanded="false">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Global App Layout -->
+  <div class="app-shell">
+
     <!-- Transaction Content -->
-    <section class="transaction-content" aria-label="Transaction history">
+    <main class="transaction-content" aria-label="Transaction history">
 
-      <!-- Date Group -->
-      <div class="transaction-date-group">
-
+      <!-- Today -->
+      <section class="transaction-date-group">
         <div class="transaction-date-heading">
           <h2>Today</h2>
           <span class="transaction-date-total">Rp0</span>
         </div>
 
-        <div class="transaction-list" id="todayTransactionList">
-          <!-- Transactions will be rendered here -->
-        </div>
+        <div class="transaction-list" id="todayTransactionList"></div>
+      </section>
 
-      </div>
-
-      <!-- Another Date Group -->
-      <div class="transaction-date-group">
-
+      <!-- Yesterday -->
+      <section class="transaction-date-group">
         <div class="transaction-date-heading">
           <h2>Yesterday</h2>
           <span class="transaction-date-total">Rp0</span>
         </div>
 
-        <div class="transaction-list" id="yesterdayTransactionList">
-          <!-- Transactions will be rendered here -->
-        </div>
-
-      </div>
+        <div class="transaction-list" id="yesterdayTransactionList"></div>
+      </section>
 
       <!-- Empty State -->
       <div class="transaction-empty-state" id="transactionEmptyState" hidden>
@@ -216,14 +144,15 @@
         <p>Your transactions will appear here.</p>
       </div>
 
-    </section>
-</div>
+    </main>
 
-<!-- Shared Header -->
-<script type="module" src="../components/header.js"></script>
+  </div>
 
-<!-- Page JavaScript -->
-<script src="js/transaction.js"></script>
+  <!-- Shared Header -->
+  <script type="module" src="../components/header.js"></script>
+
+  <!-- Page JavaScript -->
+  <script src="js/transaction.js"></script>
 
 </body>
 </html>
