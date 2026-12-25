@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories | MONEBI</title>
+
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="css/categories.css">
+</head>
+<body>
+
+  <main class="categories-page">
+
+    <header class="page-header">
+      <a href="../index.html" class="header-back" aria-label="Go back">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </a>
+
+      <h1 class="page-header-title">Categories</h1>
+
+      <button class="header-action" id="addCategoryButton"
+              type="button" aria-label="Add category">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="category-tabs">
+      <button class="category-tab active" data-type="expense">
+        Expense
+      </button>
+      <button class="category-tab" data-type="income">
+        Income
+      </button>
+      <button class="category-tab" data-type="saving">
+        Saving
+      </button>
+    </section>
+
+    <section class="category-list" id="categoryList">
+      <!-- Categories rendered by JavaScript -->
+    </section>
+
+  </main>
+
+  <script src="js/categories.js"></script>
+</body>
+</html>
